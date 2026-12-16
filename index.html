@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=arrow_back,arrow_forward,calendar_month,call,chat,chevron_left,chevron_right,church,description,eco,expand_more,favorite,flag,format_quote,groups,location_on,lock,mail,menu,photo_library,schedule,target,visibility,volunteer_activism&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=add,admin_panel_settings,arrow_back,arrow_forward,article,calendar_month,call,celebration,chat,chevron_left,chevron_right,church,dashboard,description,eco,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,groups,inbox,location_on,lock,logout,mail,menu,open_in_new,photo_library,schedule,settings,slideshow,target,today,visibility,volunteer_activism,web&display=block" rel="stylesheet">
 <style>
 /* =====================================================================
    Sibol ng Buhay — shared design system (public site + admin dashboard)
@@ -376,20 +376,48 @@ button.car-slide img { width: 100%; height: 100%; object-fit: cover; }
 .lightbox .note { color: #bdc1c6; }
 
 /* calendar */
-.cal { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.4rem; max-width: 720px; margin-inline: auto; }
-.cal-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; }
-.cal-head h3 { margin: 0; font-weight: 500; }
+.cal { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(1rem, 3vw, 1.6rem); max-width: 880px; margin-inline: auto; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.cal-head h3 { margin: 0; font-weight: 500; font-size: 1.35rem; }
+.cal-head .season { display: block; font-size: .8rem; color: var(--muted); font-weight: 400; margin-top: .15rem; }
+.cal-head .ctl { display: flex; align-items: center; gap: .25rem; }
 .cal-head .icon-btn { display: grid; place-items: center; font-size: 1.2rem; color: var(--ink); }
-.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.cal-grid .dow { text-align: center; font-size: .72rem; font-weight: 500; color: var(--muted); padding: .3rem 0; text-transform: uppercase; letter-spacing: .06em; }
-.cal-grid button { aspect-ratio: 1 / .78; border: 0; background: var(--mint-soft); color: var(--deep); border-radius: 12px; font-size: .9rem; font-weight: 500; position: relative; min-width: 0; transition: background .15s, transform .15s; }
-.cal-grid button:hover:not([disabled]) { background: var(--mint); transform: scale(1.04); }
-.cal-grid button[disabled] { background: transparent; color: #bdc1c6; cursor: default; }
-.cal-grid button.booked { background: var(--green); color: #fff; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal-grid .dow { text-align: center; font-size: .72rem; font-weight: 500; color: var(--muted); padding: .3rem 0 .5rem; text-transform: uppercase; letter-spacing: .06em; }
+.cal-grid button { position: relative; aspect-ratio: 1 / .62; min-height: 40px; min-width: 0; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 12px; font-size: .92rem; font-weight: 500; transition: background .15s, border-color .15s, transform .15s; }
+.cal-grid button:hover { background: var(--mint-soft); border-color: var(--mint); transform: translateY(-1px); }
+.cal-grid button.past { color: #9aa0a6; }
+.cal-grid button.booked { background: var(--mint); border-color: var(--mint); color: var(--deep); }
 .cal-grid button.today { box-shadow: inset 0 0 0 2px var(--green); }
-.cal-grid button.picked { background: var(--blue); color: #fff; }
-.legend { display: flex; gap: 1.1rem; flex-wrap: wrap; font-size: .82rem; color: var(--muted); margin-top: 1rem; }
-.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: .35rem; vertical-align: -1px; }
+.cal-grid button.selected { background: var(--green); border-color: var(--green); color: #fff; }
+.cal-grid .dots { position: absolute; top: 5px; right: 6px; display: flex; gap: 3px; }
+.cal-grid .dots i { width: 6px; height: 6px; border-radius: 50%; }
+.cal-grid .dots .hol { background: #f9ab00; }
+.cal-grid .dots .ev { background: var(--green); }
+.cal-grid button.selected .dots .ev { background: #fff; }
+.legend { display: flex; gap: .4rem 1.1rem; flex-wrap: wrap; font-size: .82rem; color: var(--muted); margin-top: 1rem; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .35rem; }
+.cal-day { margin-top: 1.25rem; background: var(--surface); border-radius: 18px; padding: 1.1rem 1.2rem; display: grid; gap: .6rem; }
+.cal-day .top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.cal-day .top b { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.cal-row { display: flex; align-items: center; gap: .75rem; padding: .7rem .9rem; border-radius: 14px; background: #fff; border: 1px solid var(--line); text-align: left; width: 100%; font-size: .92rem; color: var(--ink); }
+.cal-row .ms { font-size: 22px; flex: none; }
+.cal-row > span:nth-child(2) { flex: 1; min-width: 0; }
+.cal-row small { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; }
+.cal-row.hol { background: var(--yellow-soft); border-color: #fde293; }
+.cal-row.hol .ms { color: #b06000; }
+.cal-row.ev .ms, .cal-row.open .ms { color: var(--green); }
+button.cal-row { transition: box-shadow .2s, transform .2s; font-weight: 500; }
+button.cal-row:hover { box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.cal-row.open { background: var(--mint-soft); border-color: var(--mint); flex-wrap: wrap; }
+.cal-row.quiet { color: var(--muted); }
+@media (max-width: 560px) { .cal-grid { gap: 4px; } .cal-grid button { aspect-ratio: 1; border-radius: 10px; font-size: .85rem; } .cal-grid .dots { top: 3px; right: 3px; } .cal-grid .dots i { width: 5px; height: 5px; } }
+
+/* live Google Slides */
+.deck { max-width: 960px; margin-inline: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(.5rem, 1.5vw, .9rem); }
+.deck .frame { position: relative; padding-bottom: calc(56.25% + 36px); border-radius: 16px; overflow: hidden; background: #f1f3f4; }
+.deck iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.deck .actions { margin: .8rem .2rem .2rem; justify-content: flex-end; }
 .form-card { max-width: 860px; margin-inline: auto; padding: clamp(1.25rem, 4vw, 2.25rem); border-radius: var(--radius-lg); }
 .note { font-size: .85rem; color: var(--muted); }
 .note .ms { font-size: 16px; color: var(--green); }
@@ -435,6 +463,26 @@ body.admin { background: var(--surface); font-size: 15px; }
 .side { background: #fff; color: var(--text); padding: 1.2rem .8rem; display: flex; flex-direction: column; gap: .2rem; position: sticky; top: 0; height: 100vh; overflow: auto; border-right: 1px solid #e8eaed; }
 .side .brandline { font-family: var(--font-head); font-weight: 500; color: var(--ink); padding: .4rem .9rem 1rem; font-size: 1.15rem; }
 .side .brandline small { display: block; font-family: var(--font-body); font-weight: 400; font-size: .78rem; color: var(--muted); }
+.side .ms { font-size: 20px; color: var(--muted); }
+.side button.active .ms { color: var(--deep); }
+.side button > span:nth-child(2), .side a > span:nth-child(2) { flex: 1; }
+.quick { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 1.4rem; }
+.quick button { display: flex; align-items: center; gap: .9rem; text-align: left; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 18px; background: #fff; transition: box-shadow .2s, transform .2s, border-color .2s; }
+.quick button:hover { box-shadow: var(--shadow); transform: translateY(-2px); border-color: transparent; }
+.quick .tile { margin: 0; width: 44px; height: 44px; border-radius: 14px; }
+.quick b { display: block; color: var(--ink); font-weight: 500; }
+.quick small { color: var(--muted); font-size: .82rem; }
+.event-row { display: flex; align-items: center; gap: 1rem; padding: .9rem 1.25rem; border-bottom: 1px solid #e8eaed; flex-wrap: wrap; }
+.event-row:last-child { border-bottom: 0; }
+.event-row .date { width: 58px; flex: none; text-align: center; background: var(--mint-soft); color: var(--deep); border-radius: 14px; padding: .45rem 0; line-height: 1.1; }
+.event-row .date b { display: block; font-size: 1.25rem; font-weight: 500; }
+.event-row .date small { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; }
+.event-row.past .date { background: #f1f3f4; color: var(--muted); }
+.event-row .info { flex: 1; min-width: 200px; }
+.event-row .info .title { font-weight: 500; color: var(--ink); }
+.event-row .info .sub { font-size: .84rem; color: var(--muted); }
+.switch { display: flex; gap: .7rem; align-items: center; font-weight: 500; color: var(--ink); background: var(--mint-soft); border-radius: 14px; padding: .8rem 1rem; }
+.switch input { width: 18px; height: 18px; accent-color: var(--green); }
 .side button, .side a { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; background: none; border: 0; color: inherit; text-align: left; padding: .65rem 1rem; border-radius: 999px; font-size: .92rem; text-decoration: none; font-weight: 500; transition: background .15s; }
 .side button:hover, .side a:hover { background: #f1f3f4; }
 .side button.active { background: var(--mint); color: var(--deep); }
@@ -770,7 +818,7 @@ var SNB = (function () {
     page: 'home', id: '',
     evTab: 'all', evCat: '', storyCat: '',
     calMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-    picked: ''
+    calSel: SNB.todayIso(), picked: ''
   };
 
   /* ---------- data helpers ---------- */
@@ -914,6 +962,16 @@ var SNB = (function () {
   };
 
   R.slides = function (s) {
+    // A Google Slides link shows the live presentation: slides added or edited in
+    // Google Slides appear here on their own. Without a link, the text items are shown.
+    var deck = /docs\.google\.com\/presentation\/d\/(e\/[\w-]+|[\w-]+)/.exec(s.linkUrl || '');
+    if (deck) {
+      var base = 'https://docs.google.com/presentation/d/' + deck[1];
+      var published = deck[1].indexOf('e/') === 0;
+      return wrapSection(s, '', head(s) + '<div class="deck"><div class="frame"><iframe src="' + esc(base + '/embed?start=false&loop=true&delayms=6000') + '" title="' + esc(s.title || 'Sibol ng Buhay presentation') + '" loading="lazy" allowfullscreen></iframe></div>' +
+        '<div class="actions"><a class="btn btn-outline btn-sm" href="' + esc(base + (published ? '/pub?start=true&loop=true&delayms=6000' : '/present')) + '" target="_blank" rel="noopener">' + icon('fullscreen') + ' Full Screen</a>' +
+        (published ? '' : '<a class="btn btn-tonal btn-sm" href="' + esc(base + '/edit?usp=sharing') + '" target="_blank" rel="noopener">' + icon('open_in_new') + ' Buksan</a>') + '</div></div>');
+    }
     var items = s.items || [];
     if (!items.length) return '';
     var slides = items.map(function (it, i) {
@@ -1046,7 +1104,8 @@ var SNB = (function () {
       '</select></label></div>';
     var body = list.length ? '<div class="grid c3">' + list.map(postCard).join('') + '</div>'
       : '<div class="empty">No activities to show here yet.</div>';
-    return wrapSection(s, 'surface', head(s) + (state.page === 'home' ? marquee() : '') + toolbar + body);
+    return wrapSection(s, 'surface', head(s) + (state.page === 'home' ? marquee() : '') + toolbar + body +
+      (state.page === 'home' ? '<div class="cal" data-cal style="margin-top:2rem">' + calendarInner() + '</div>' : ''));
   };
 
   R.programs = function (s) {
@@ -1091,42 +1150,124 @@ var SNB = (function () {
   };
 
   /* ---------- dynamic: calendar + booking form ---------- */
-  function bookedDates() {
+  function isoOf(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+  /** Published events by day: { 'YYYY-MM-DD': [post, …] } (multi-day events appear on each day). */
+  function eventsByDay() {
     var map = {};
     byType('event').forEach(function (p) {
       if (!p.date) return;
       var d = new Date(p.date + 'T00:00:00'), end = new Date((p.endDate || p.date) + 'T00:00:00'), guard = 0;
       while (d <= end && guard++ < 31) {
-        map[d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2)] = p.title;
+        var k = isoOf(d);
+        (map[k] = map[k] || []).push(p);
         d.setDate(d.getDate() + 1);
       }
     });
     return map;
   }
 
-  R.calendar = function (s) {
+  /**
+   * Philippine holidays and church observances for a year, worked out from the
+   * date rules (no internet lookup). Holidays that follow the lunar calendar or
+   * a yearly proclamation (Chinese New Year, Eid'l Fitr, Eid'l Adha, extra
+   * non-working days) are not included; add those as events from the dashboard.
+   */
+  var phCache = {};
+  function phDays(year) {
+    if (phCache[year]) return phCache[year];
+    var map = {};
+    function add(month, day, name, kind) {
+      var k = isoOf(new Date(year, month - 1, day));
+      (map[k] = map[k] || []).push({ name: name, kind: kind });
+    }
+    var REG = 'Regular holiday', SPEC = 'Special non-working day', CHURCH = 'Church calendar';
+    add(1, 1, 'New Year\u2019s Day', REG);
+    add(4, 9, 'Araw ng Kagitingan (Day of Valor)', REG);
+    add(5, 1, 'Labor Day', REG);
+    add(6, 12, 'Independence Day', REG);
+    add(11, 30, 'Bonifacio Day', REG);
+    add(12, 25, 'Christmas Day', REG);
+    add(12, 30, 'Rizal Day', REG);
+    add(2, 25, 'EDSA People Power Anniversary', 'National observance');
+    add(8, 21, 'Ninoy Aquino Day', SPEC);
+    add(11, 1, 'All Saints\u2019 Day (Undas)', SPEC);
+    add(11, 2, 'All Souls\u2019 Day', SPEC);
+    add(12, 8, 'Feast of the Immaculate Conception', SPEC);
+    add(12, 24, 'Christmas Eve', SPEC);
+    add(12, 31, 'Last Day of the Year', SPEC);
+    // National Heroes Day: last Monday of August.
+    var lastAug = new Date(year, 7, 31);
+    add(8, 31 - ((lastAug.getDay() + 6) % 7), 'National Heroes Day', REG);
+    // Easter Sunday (Gregorian computus), then Holy Week and Ash Wednesday around it.
+    var a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4,
+      f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+      i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+      eMonth = Math.floor((h + l - 7 * m + 114) / 31), eDay = ((h + l - 7 * m + 114) % 31) + 1;
+    function easter(offset, name, kind) {
+      var dt = new Date(year, eMonth - 1, eDay + offset);
+      add(dt.getMonth() + 1, dt.getDate(), name, kind);
+    }
+    easter(-46, 'Ash Wednesday', CHURCH);
+    easter(-7, 'Palm Sunday', CHURCH);
+    easter(-3, 'Maundy Thursday', REG);
+    easter(-2, 'Good Friday', REG);
+    easter(-1, 'Black Saturday', SPEC);
+    easter(0, 'Easter Sunday', CHURCH);
+    for (var n = 1; n <= 9; n++) add(12, 15 + n, 'Simbang Gabi (Day ' + n + ' of 9)', CHURCH);
+    phCache[year] = map;
+    return map;
+  }
+  var SEASONS = { 11: 'Pasko & Simbang Gabi Season', 10: 'Undas & Advent Season', 4: 'Flores de Mayo', 7: 'Buwan ng Wika' };
+
+  function calendarInner() {
     var m = state.calMonth, y = m.getFullYear(), mo = m.getMonth();
     var first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
-    var today = SNB.todayIso(), booked = bookedDates();
+    var today = SNB.todayIso(), events = eventsByDay(), hol = phDays(y);
     var cells = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (d) { return '<div class="dow">' + d + '</div>'; }).join('');
     for (var b = 0; b < first; b++) cells += '<div></div>';
     for (var d = 1; d <= days; d++) {
       var iso = y + '-' + ('0' + (mo + 1)).slice(-2) + '-' + ('0' + d).slice(-2);
-      var cls = [];
-      if (booked[iso]) cls.push('booked');
+      var cls = [], notes = [];
+      if (events[iso]) { cls.push('booked'); notes.push(events[iso].length + ' activity'); }
+      if (hol[iso]) notes.push(hol[iso][0].name);
       if (iso === today) cls.push('today');
-      if (iso === state.picked) cls.push('picked');
-      var disabled = iso < today || booked[iso];
-      cells += '<button type="button" class="' + cls.join(' ') + '" data-day="' + iso + '" data-sec="' + esc(s.id) + '" ' +
-        (disabled ? 'disabled' : '') + ' title="' + esc(booked[iso] ? 'Confirmed: ' + booked[iso] : (iso < today ? '' : 'Open for booking')) + '">' + d + '</button>';
+      if (iso === state.calSel) cls.push('selected');
+      if (iso < today) cls.push('past');
+      cells += '<button type="button" class="' + cls.join(' ') + '" data-day="' + iso + '" aria-pressed="' + (iso === state.calSel) + '" aria-label="' + esc(SNB.fmtDate(iso) + (notes.length ? ': ' + notes.join(', ') : '')) + '">' + d +
+        (events[iso] || hol[iso] ? '<span class="dots">' + (hol[iso] ? '<i class="hol"></i>' : '') + (events[iso] ? '<i class="ev"></i>' : '') + '</span>' : '') + '</button>';
     }
-    return wrapSection(s, 'surface', head(s) + '<div class="cal"><div class="cal-head">' +
-      '<button type="button" class="icon-btn" data-calnav="-1" data-sec="' + esc(s.id) + '" aria-label="Previous month">' + icon('chevron_left') + '</button>' +
-      '<h3>' + SNB.MONTHS[mo] + ' ' + y + '</h3>' +
-      '<button type="button" class="icon-btn" data-calnav="1" data-sec="' + esc(s.id) + '" aria-label="Next month">' + icon('chevron_right') + '</button></div>' +
+
+    // Panel for the selected day.
+    var sel = state.calSel, selHol = (phDays(Number(sel.substring(0, 4)))[sel]) || [], selEv = events[sel] || [];
+    var rows = selHol.map(function (hd) {
+      return '<div class="cal-row hol">' + icon('celebration') + '<span>' + esc(hd.name) + '<small>' + esc(hd.kind) + '</small></span></div>';
+    }).join('') + selEv.map(function (p) {
+      return '<button type="button" class="cal-row ev" data-post="' + esc(p.id) + '">' + icon('event_available') + '<span>' + esc(p.title) +
+        '<small>' + esc([p.time, p.location].filter(Boolean).join(' · ') || (isUpcoming(p) ? 'Confirmed activity' : 'Completed activity')) + '</small></span>' + icon('chevron_right') + '</button>';
+    }).join('');
+    if (!selEv.length && sel >= today) {
+      rows += '<div class="cal-row open">' + icon('event_available') + '<span>Open for booking<small>No activity is scheduled on this day yet.</small></span>' +
+        '<button type="button" class="btn btn-sm" data-act="book-date">Inquire / Book this date</button></div>';
+    } else if (!rows) {
+      rows = '<div class="cal-row quiet"><span>No activities were recorded on this day.</span></div>';
+    }
+
+    return '<div class="cal-head"><h3>' + SNB.MONTHS[mo] + ' ' + y + (SEASONS[mo] ? '<span class="season">' + esc(SEASONS[mo]) + '</span>' : '') + '</h3>' +
+      '<div class="ctl"><button type="button" class="btn btn-outline btn-sm" data-caltoday>' + icon('today') + ' Today</button>' +
+      '<button type="button" class="icon-btn" data-calnav="-1" aria-label="Previous month">' + icon('chevron_left') + '</button>' +
+      '<button type="button" class="icon-btn" data-calnav="1" aria-label="Next month">' + icon('chevron_right') + '</button></div></div>' +
       '<div class="cal-grid">' + cells + '</div>' +
-      '<div class="legend"><span><i style="background:var(--mint-soft)"></i>Open for Booking</span>' +
-      '<span><i style="background:var(--green)"></i>Confirmed Activity</span><span><i style="background:var(--blue)"></i>Selected</span></div></div>');
+      '<div class="legend"><span><i style="background:var(--mint)"></i>Confirmed activity</span><span><i style="background:#f9ab00"></i>Holiday / observance</span>' +
+      '<span><i style="box-shadow:inset 0 0 0 2px var(--green)"></i>Today</span><span><i style="background:var(--green)"></i>Selected day</span></div>' +
+      '<div class="cal-day" aria-live="polite"><div class="top"><b>Activities on selected date</b><span class="badge">' + esc(SNB.fmtDate(sel)) + '</span></div>' + rows + '</div>';
+  }
+  function redrawCalendars() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cal]'), function (el) { el.innerHTML = calendarInner(); });
+  }
+
+  R.calendar = function (s) {
+    return wrapSection(s, 'surface', head(s) + '<div class="cal" data-cal>' + calendarInner() + '</div>');
   };
 
   function field(id, label, control, hint, full) {
@@ -1148,7 +1289,7 @@ var SNB = (function () {
       field('bk-phone', 'Mobile Number / Hotline *', '<input id="bk-phone" name="phone" type="tel" maxlength="20" required autocomplete="tel">', 'For urgent calls and SMS confirmation') +
       field('bk-email', 'Email Address (Optional)', '<input id="bk-email" name="email" type="email" maxlength="200" autocomplete="email">', 'To send formal proposal or module outlines') +
       field('bk-track', 'Selected Program Track *', select('bk-track', 'category', PROGRAM_TRACKS, true), '', true) +
-      field('bk-date', 'Preferred Target Date *', '<input id="bk-date" name="date" type="date" min="' + SNB.todayIso() + '" value="' + esc(state.picked) + '" required>', 'Or pick a day on the calendar above') +
+      field('bk-date', 'Preferred Target Date *', '<input id="bk-date" name="date" type="date" min="' + SNB.todayIso() + '" value="' + esc(state.picked) + '" required>', 'Or pick a day on the calendar') +
       field('bk-end', 'Target End Date (Optional)', '<input id="bk-end" name="endDate" type="date" min="' + SNB.todayIso() + '">', 'For camps, retreats, or multi-day modules') +
       field('bk-time', 'Preferred Time &amp; Schedule Window', select('bk-time', 'timeWindow', ['Full Day (8:30 AM – 4:30 PM)', 'Morning Session (8:00 AM – 12:00 PM)', 'Afternoon Session (1:00 PM – 5:00 PM)', 'Overnight / Multi-Day Camp', 'Flexible / Coordinate Schedule with Team'])) +
       field('bk-size', 'Estimated Participants', select('bk-size', 'participants', ['15–25 participants (Core Leaders / Officers)', '25–50 participants (Youth Ministry / Single Batch)', '50–100 participants (Multiple Classes / Parish-Wide)', '100+ participants (School Assembly / Large Camp)'])) +
@@ -1475,7 +1616,7 @@ var SNB = (function () {
      EVENTS (delegated)
      ===================================================================== */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-nav],[data-post],[data-act],[data-car-step],[data-car-dot],[data-evtab],[data-storycat],[data-day],[data-calnav],[data-person],[data-light],#nav-toggle');
+    var t = e.target.closest('[data-nav],[data-post],[data-act],[data-car-step],[data-car-dot],[data-evtab],[data-storycat],[data-day],[data-calnav],[data-caltoday],[data-person],[data-light],#nav-toggle');
     if (!t) return;
     var a = function (name) { return t.getAttribute(name); };
     if (t.id === 'nav-toggle') {
@@ -1498,18 +1639,32 @@ var SNB = (function () {
       state.evTab = a('data-evtab'); rerender(a('data-sec'));
     } else if (t.hasAttribute('data-storycat')) {
       state.storyCat = a('data-storycat'); rerender(a('data-sec'));
+    } else if (a('data-act') === 'book-date') {
+      state.picked = state.calSel;
+      if (!document.getElementById('booking-form')) navigate('contact');
+      var form = document.getElementById('booking-form');
+      if (form) {
+        var dateInput = document.getElementById('bk-date');
+        if (dateInput) dateInput.value = state.picked;
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     } else if (t.hasAttribute('data-calnav')) {
       state.calMonth = new Date(state.calMonth.getFullYear(), state.calMonth.getMonth() + Number(a('data-calnav')), 1);
-      rerender(a('data-sec'));
+      redrawCalendars();
+    } else if (t.hasAttribute('data-caltoday')) {
+      var now = new Date();
+      state.calMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      state.calSel = SNB.todayIso();
+      redrawCalendars();
     } else if (t.hasAttribute('data-day')) {
-      state.picked = a('data-day');
-      rerender(a('data-sec'));
-      var input = document.getElementById('bk-date');
-      if (input) {
-        input.value = state.picked;
-        document.getElementById('booking-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        SNB.toast('Date selected: ' + SNB.fmtDate(state.picked), 'info');
+      state.calSel = a('data-day');
+      // A free day in the future also becomes the preferred date in the booking form.
+      if (state.calSel >= SNB.todayIso() && !eventsByDay()[state.calSel]) {
+        state.picked = state.calSel;
+        var input = document.getElementById('bk-date');
+        if (input) input.value = state.picked;
       }
+      redrawCalendars();
     } else if (t.hasAttribute('data-person')) {
       openPerson(a('data-person'), Number(a('data-index')));
     } else if (t.hasAttribute('data-light')) {
@@ -1557,6 +1712,9 @@ function snbStartAdmin() {
   var TOKEN_KEY = 'snb_admin_token';
 
   var state = { token: '', me: null, data: null, view: 'overview', queueTab: 'Pending', postType: 'all', secPage: 'home' };
+  var EVENT_TRACKS = ['Team Building', 'Leadership Trainings', 'Guide and Retreats', 'Holistic Formation Activities', 'Organizational Planning and Development', 'Youth Camp', 'Recollection', 'Community Activity'];
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function icon(name) { return '<span class="ms" aria-hidden="true">' + name + '</span>'; }
   try { state.token = sessionStorage.getItem(TOKEN_KEY) || ''; } catch (err) { state.token = ''; }
 
   var TYPE_LABELS = { event: 'Event', announcement: 'Announcement', article: 'Article', program: 'Program', gallery: 'Gallery album', story: 'Story' };
@@ -1683,27 +1841,28 @@ function snbStartAdmin() {
      ===================================================================== */
   function render() {
     var n = pendingSubs().length + drafts().length;
-    function nav(view, label, count) {
+    function nav(view, label, count, ico) {
       return '<button type="button" data-view="' + view + '" class="' + (state.view === view ? 'active' : '') + '" id="nav-' + view + '">' +
-        '<span>' + label + '</span>' + (count ? '<span class="count">' + count + '</span>' : '') + '</button>';
+        icon(ico) + '<span>' + label + '</span>' + (count ? '<span class="count">' + count + '</span>' : '') + '</button>';
     }
     var site = safeUrl(state.data.appUrl || boot.appUrl);
     root.innerHTML = '<div class="shell"><aside class="side">' +
       '<div class="brandline">Sibol ng Buhay<small>Admin Dashboard</small></div>' +
-      nav('overview', 'Overview') + nav('queue', 'Pending Approval', n) + nav('content', 'Content') +
-      nav('pages', 'Pages &amp; Sections') + nav('settings', 'Site Settings') + nav('admins', 'Admins &amp; Security') +
+      nav('overview', 'Overview', 0, 'dashboard') + nav('events', 'Events &amp; Calendar', 0, 'event') + nav('queue', 'Pending Approval', n, 'inbox') +
+      nav('content', 'Other Content', 0, 'article') + nav('pages', 'Pages &amp; Sections', 0, 'web') +
+      nav('settings', 'Site Settings', 0, 'settings') + nav('admins', 'Admins &amp; Security', 0, 'admin_panel_settings') +
       '<div class="spacer"></div>' +
-      (site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">View website ↗</a>' : '') +
-      (safeUrl(state.data.spreadsheetUrl) ? '<a href="' + esc(safeUrl(state.data.spreadsheetUrl)) + '" target="_blank" rel="noopener">Open Google Sheet ↗</a>' : '') +
+      (site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">' + icon('open_in_new') + '<span>View website</span></a>' : '') +
+      (safeUrl(state.data.spreadsheetUrl) ? '<a href="' + esc(safeUrl(state.data.spreadsheetUrl)) + '" target="_blank" rel="noopener">' + icon('open_in_new') + '<span>Open Google Sheet</span></a>' : '') +
       '<div class="who">Signed in: ' + esc(state.me.email) + (state.me.method === 'pin' ? ' (PIN)' : '') + '</div>' +
-      '<button type="button" data-act="logout" id="btn-logout">Sign out</button>' +
+      '<button type="button" data-act="logout" id="btn-logout">' + icon('logout') + '<span>Sign out</span></button>' +
       '</aside><div class="main" id="view"></div></div>';
     renderView();
   }
 
   function renderView() {
     var view = document.getElementById('view');
-    view.innerHTML = ({ overview: vOverview, queue: vQueue, content: vContent, pages: vPages, settings: vSettings, admins: vAdmins }[state.view] || vOverview)();
+    view.innerHTML = ({ overview: vOverview, events: vEvents, queue: vQueue, content: vContent, pages: vPages, settings: vSettings, admins: vAdmins }[state.view] || vOverview)();
     document.querySelectorAll('.side [data-view]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === state.view); });
   }
 
@@ -1716,11 +1875,19 @@ function snbStartAdmin() {
     var d = state.data;
     var published = d.posts.filter(function (p) { return p.status === 'Published'; });
     var upcoming = published.filter(function (p) { return p.type === 'event' && (!p.date || (p.endDate || p.date) >= SNB.todayIso()); });
+    function quick(act, ico, tone, title, sub) {
+      return '<button type="button" data-act="' + act + '" data-type="announcement" id="quick-' + act + '"><span class="tile ' + tone + '">' + icon(ico) + '</span><span><b>' + title + '</b><small>' + sub + '</small></span></button>';
+    }
     function kpi(n, label) { return '<div class="card kpi"><strong>' + n + '</strong><span>' + label + '</span></div>'; }
     var queue = pendingSubs().slice(0, 4).map(queueItem).join('');
     return pageHead('Overview', 'Everything on the public site is read from the Google Sheet. Changes you save here go live immediately.',
       '<button type="button" class="btn btn-outline btn-sm" data-act="refresh" id="btn-refresh" data-busy="Refreshing…">Refresh</button>' +
       '<button type="button" class="btn btn-sm" data-act="new-post" data-type="announcement" id="btn-new-announcement">+ New announcement</button>') +
+      '<div class="quick">' +
+      quick('new-event', 'event', 't-green', 'Add an event', 'Post an upcoming activity') +
+      quick('new-post', 'article', 't-blue', 'Add an announcement', 'News for the home page') +
+      quick('go-queue', 'inbox', 't-yellow', 'Review submissions', pendingSubs().length + ' waiting for approval') +
+      quick('go-pages', 'web', 't-red', 'Edit page text', 'Headings, photos and sections') + '</div>' +
       '<div class="kpis">' + kpi(pendingSubs().length, 'Submissions awaiting approval') + kpi(drafts().length, 'Drafts not yet published') +
       kpi(published.length, 'Published items') + kpi(upcoming.length, 'Upcoming events') + kpi(d.sections.length, 'Page sections') + '</div>' +
       '<div class="panel"><div class="panel-head"><h2>Needs your review</h2><button type="button" class="btn btn-ghost btn-sm" data-view="queue">Open full queue →</button></div>' +
@@ -1767,6 +1934,77 @@ function snbStartAdmin() {
       '<div class="' + (state.queueTab === 'Drafts' && dr.length ? '' : 'panel-body') + '">' + body + '</div></div>';
   }
 
+  /* ---------- Events & Calendar ---------- */
+  function eventRow(p, past) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(p.date || '');
+    var pub = p.status === 'Published';
+    return '<div class="event-row ' + (past ? 'past' : '') + '"><div class="date">' + (m ? '<small>' + MON[Number(m[2]) - 1] + ' ' + m[1] + '</small><b>' + Number(m[3]) + '</b>' : '<small>No date</small><b>–</b>') + '</div>' +
+      '<div class="info"><div class="title">' + esc(p.title || '(untitled)') + '</div><div class="sub">' + esc([p.category, p.time, p.location].filter(Boolean).join(' · ')) + '</div></div>' +
+      statusBadge(pub ? 'Published' : 'Draft') +
+      '<span><button type="button" class="btn btn-ghost btn-sm" data-act="edit-event" data-id="' + esc(p.id) + '">Edit</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-post" data-id="' + esc(p.id) + '" data-busy="Saving…">' + (pub ? 'Hide' : 'Publish') + '</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-act="delete-post" data-id="' + esc(p.id) + '" style="color:var(--danger)">Delete</button></span></div>';
+  }
+
+  function vEvents() {
+    var today = SNB.todayIso();
+    var all = state.data.posts.filter(function (p) { return p.type === 'event'; });
+    var upcoming = all.filter(function (p) { return !p.date || (p.endDate || p.date) >= today; })
+      .sort(function (a, b) { return String(a.date || '9999').localeCompare(String(b.date || '9999')); });
+    var past = all.filter(function (p) { return p.date && (p.endDate || p.date) < today; })
+      .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    return pageHead('Events &amp; Calendar', 'Events you publish appear in the website’s events list and on its calendar. Philippine holidays are shown on the calendar automatically.',
+      '<button type="button" class="btn" data-act="new-event" id="btn-new-event">' + icon('add') + ' New event</button>') +
+      '<div class="panel"><div class="panel-head"><h2>Upcoming events (' + upcoming.length + ')</h2></div>' +
+      (upcoming.map(function (p) { return eventRow(p, false); }).join('') ||
+        '<div class="panel-body"><div class="empty">No upcoming events yet. Click “New event” to announce your next activity.</div></div>') + '</div>' +
+      '<div class="panel"><div class="panel-head"><h2>Past events (' + past.length + ')</h2></div>' +
+      (past.map(function (p) { return eventRow(p, true); }).join('') || '<div class="panel-body"><div class="empty">No past events.</div></div>') + '</div>';
+  }
+
+  /** Short, plain-language form just for events. */
+  function eventEditor(post) {
+    var p = post;
+    var isNew = !p.id;
+    var tracks = EVENT_TRACKS.slice();
+    if (p.category && tracks.indexOf(p.category) === -1) tracks.unshift(p.category);
+    var m = SNB.modal({
+      title: isNew ? 'New event' : 'Edit event', wide: true,
+      body: '<form id="event-form" novalidate><div class="form-grid">' +
+        fld('title', 'Event name *', p.title, { required: true, max: 300, full: true, placeholder: 'e.g. St. Mary’s Parish Youth Recollection' }) +
+        fld('date', 'Date *', p.date, { type: 'date', required: true }) +
+        fld('endDate', 'Last day (only if more than one day)', p.endDate, { type: 'date' }) +
+        fld('time', 'Time', p.time, { max: 80, placeholder: '8:30 AM – 3:00 PM' }) +
+        fld('location', 'Venue', p.location, { max: 200, placeholder: 'School, parish or retreat house' }) +
+        fld('category', 'Type of activity', p.category || tracks[0], { type: 'select', options: tracks }) +
+        fld('author', 'Facilitators', p.author, { max: 200, placeholder: 'Kuya Gani, Ate Ana' }) +
+        fld('summary', 'Short description (shown on the event card)', p.summary, { type: 'textarea', rows: 80, max: 2000, full: true }) +
+        fld('body', 'Full write-up (optional — add after the event)', p.body, { type: 'textarea', rows: 150, full: true, hint: MD_HINT }) +
+        fld('gallery', 'Photo links, one per line (optional)', (p.gallery || []).join('\n'), { type: 'textarea', rows: 90, full: true, hint: 'Share each photo in Google Drive as “Anyone with the link”, then paste https://lh3.googleusercontent.com/d/FILE_ID' }) +
+        '<div class="field full"><label class="switch"><input type="checkbox" name="publish" ' + (isNew || p.status === 'Published' ? 'checked' : '') + '> Show this event on the website now</label>' +
+        '<span class="hint">Untick to save it as a draft; it will wait under Pending Approval → Drafts.</span></div>' +
+        '</div></form>',
+      footer: '<button type="button" class="btn btn-outline" data-close>Cancel</button>' +
+        '<button type="submit" form="event-form" class="btn" id="event-save" data-busy="Saving…">Save event</button>'
+    });
+    var form = m.el.querySelector('#event-form');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      var v = values(form);
+      if (v.endDate && v.endDate < v.date) { SNB.toast('The last day cannot be before the first day.', 'error'); return; }
+      var gallery = v.gallery.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      var payload = { id: p.id || '', type: 'event', title: v.title, date: v.date, endDate: v.endDate, time: v.time, location: v.location,
+        category: v.category, author: v.author, summary: v.summary, body: v.body, gallery: gallery,
+        imageUrl: p.imageUrl || '', featured: p.featured || 'no', status: v.publish ? 'Published' : 'Draft' };
+      SNB.withButton(m.el.querySelector('#event-save'), api('adminSavePost', payload)).then(function (saved) {
+        replaceIn(state.data.posts, 'id', saved);
+        m.close(); state.view = 'events'; render();
+        SNB.toast(saved.status === 'Published' ? 'Event saved — it is now on the website and calendar.' : 'Event saved as a draft.');
+      }).catch(fail);
+    });
+  }
+
   /* ---------- Content ---------- */
   function postTable(list) {
     var rows = list.map(function (p) {
@@ -1781,15 +2019,16 @@ function snbStartAdmin() {
   }
 
   function vContent() {
-    var types = ['all'].concat(state.data.postTypes);
-    var list = state.data.posts.filter(function (p) { return state.postType === 'all' || p.type === state.postType; })
+    var others = state.data.posts.filter(function (p) { return p.type !== 'event'; });
+    var types = ['all'].concat(state.data.postTypes.filter(function (t) { return t !== 'event'; }));
+    var list = others.filter(function (p) { return state.postType === 'all' || p.type === state.postType; })
       .sort(function (a, b) { return String(b.date || b.createdAt).localeCompare(String(a.date || a.createdAt)); });
     var chips = types.map(function (t) {
-      var n = t === 'all' ? state.data.posts.length : state.data.posts.filter(function (p) { return p.type === t; }).length;
+      var n = t === 'all' ? others.length : others.filter(function (p) { return p.type === t; }).length;
       return '<button type="button" class="chip ' + (state.postType === t ? 'active' : '') + '" data-ptype="' + t + '">' + (t === 'all' ? 'All' : TYPE_PLURALS[t]) + ' (' + n + ')</button>';
     }).join('');
     var addType = state.postType === 'all' ? 'announcement' : state.postType;
-    return pageHead('Content', 'Articles, announcements, programs, events, gallery albums and stories.',
+    return pageHead('Other Content', 'Announcements, articles, programs, gallery albums and stories. Events have their own screen.',
       '<button type="button" class="btn btn-sm" data-act="new-post" data-type="' + addType + '" id="btn-new-post">+ Add ' + TYPE_LABELS[addType].toLowerCase() + '</button>') +
       '<div class="panel"><div class="panel-head"><div class="tabs">' + chips + '</div></div>' +
       (list.length ? postTable(list) : '<div class="panel-body"><div class="empty">Nothing here yet. Use the Add button to create one.</div></div>') + '</div>';
@@ -1828,6 +2067,8 @@ function snbStartAdmin() {
       v.gallery = v.gallery.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
       SNB.withButton(m.el.querySelector('#post-save'), api('adminSavePost', v)).then(function (saved) {
         replaceIn(state.data.posts, 'id', saved);
+        // After adding something new, show it in its list so the admin can see it landed.
+        if (isNew) { state.view = 'content'; state.postType = saved.type; }
         m.close(); render();
         SNB.toast(saved.status === 'Published' ? 'Saved and published.' : 'Saved as draft.');
       }).catch(fail);
@@ -1936,6 +2177,16 @@ function snbStartAdmin() {
   }
 
   /* ---------- Site Settings ---------- */
+  function slidesSection() { return state.data.sections.filter(function (x) { return x.type === 'slides'; })[0] || null; }
+  function slidesPanel() {
+    var sec = slidesSection();
+    if (!sec) return '';
+    return '<div class="panel"><div class="panel-head"><h2>' + icon('slideshow') + ' Google Slides presentation</h2></div><div class="panel-body">' +
+      '<form id="slides-form" class="form-grid">' + fld('slidesUrl', 'Link to your Google Slides', sec.linkUrl, { type: 'url', full: true, placeholder: 'https://docs.google.com/presentation/d/…' }) +
+      '<div class="full"><button type="submit" class="btn btn-sm" id="slides-save" data-busy="Saving…">Save presentation link</button></div></form>' +
+      '<p class="note" style="margin:1rem 0 0">The website shows this presentation live on the ' + esc(PAGE_LABELS[sec.page] || sec.page) + ' page. When you add or change slides in Google Slides, the website updates by itself; you only come back here to switch to a different presentation. The presentation must be shared as “Anyone with the link – Viewer”.</p></div></div>';
+  }
+
   function vSettings() {
     var groups = {};
     var order = [];
@@ -1956,7 +2207,7 @@ function snbStartAdmin() {
     }).join('');
     return pageHead('Site Settings', 'Title, hero banner, mission and vision, contact details, images and social links.',
       '<button type="button" class="btn btn-sm" data-act="save-config" id="btn-save-config" data-busy="Saving…">Save changes</button>') +
-      '<div class="panel"><div class="panel-body" id="config-form">' + html + '</div></div>';
+      slidesPanel() + '<div class="panel"><div class="panel-body" id="config-form">' + html + '</div></div>';
   }
 
   /* ---------- Admins & Security ---------- */
@@ -2023,12 +2274,26 @@ function snbStartAdmin() {
       case 'refresh':
         SNB.withButton(t, load()).then(function () { SNB.toast('Data refreshed.'); }).catch(fail);
         break;
+      case 'new-event':
+        eventEditor({ type: 'event', status: 'Published', gallery: [] });
+        break;
+      case 'edit-event':
+        eventEditor(state.data.posts.filter(function (p) { return p.id === id; })[0]);
+        break;
+      case 'go-queue':
+        state.view = 'queue'; renderView(); window.scrollTo(0, 0);
+        break;
+      case 'go-pages':
+        state.view = 'pages'; renderView(); window.scrollTo(0, 0);
+        break;
       case 'new-post':
         postEditor({ type: a('data-type') || 'announcement', status: 'Draft', date: '', gallery: [] });
         break;
-      case 'edit-post':
-        postEditor(state.data.posts.filter(function (p) { return p.id === id; })[0]);
+      case 'edit-post': {
+        var target = state.data.posts.filter(function (p) { return p.id === id; })[0];
+        if (target.type === 'event') eventEditor(target); else postEditor(target);
         break;
+      }
       case 'toggle-post': {
         var post = state.data.posts.filter(function (p) { return p.id === id; })[0];
         var next = post.status === 'Published' ? 'Draft' : 'Published';
@@ -2100,6 +2365,14 @@ function snbStartAdmin() {
       var v = values(e.target);
       SNB.withButton(document.getElementById('admin-add'), api('adminSaveAdmin', { email: v.email, name: v.name, role: 'Admin', active: 'yes' })).then(function (saved) {
         replaceIn(state.data.admins, 'email', saved); renderView(); SNB.toast('Admin added.');
+      }).catch(fail);
+    } else if (e.target.id === 'slides-form') {
+      e.preventDefault();
+      var link = values(e.target).slidesUrl;
+      if (link && !/^https:\/\/docs\.google\.com\/presentation\/d\//.test(link)) { SNB.toast('Paste the full Google Slides link (it starts with https://docs.google.com/presentation/d/).', 'error'); return; }
+      var copy = Object.assign({}, slidesSection(), { linkUrl: link });
+      SNB.withButton(document.getElementById('slides-save'), api('adminSaveSection', copy)).then(function (saved) {
+        replaceIn(state.data.sections, 'id', saved); renderView(); SNB.toast('Presentation link saved.');
       }).catch(fail);
     } else if (e.target.id === 'pin-form') {
       e.preventDefault();
