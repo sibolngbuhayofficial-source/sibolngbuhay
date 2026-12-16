@@ -319,6 +319,10 @@ button.car-slide img { width: 100%; height: 100%; object-fit: cover; }
 .person { text-align: center; padding: 1.75rem 1.25rem; }
 .avatar { position: relative; width: 104px; height: 104px; border-radius: 50%; margin: 0 auto 1rem; display: grid; place-items: center; font-family: var(--font-head); font-size: 2rem; font-weight: 500; overflow: hidden; }
 .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* A real portrait gets a taller rounded frame so nothing is cropped off. */
+.avatar.has-photo:not(.sm) { width: 172px; height: 204px; border-radius: 24px; }
+.avatar.has-photo img { object-position: top center; }
+.avatar { transition: width .3s var(--ease), height .3s var(--ease), border-radius .3s var(--ease); }
 .avatar.sm { width: 40px; height: 40px; font-size: 1rem; margin: 0; flex: none; }
 .person h3 { font-size: 1.05rem; }
 .person .role { color: var(--muted); font-size: .9rem; display: block; }
@@ -858,7 +862,7 @@ var SNB = (function () {
   /** A box with a designed fallback (icon or initials) underneath; the photo covers it only if it loads. */
   function media(cls, tone, fallbackHtml, url, alt, width) {
     return '<div class="media ' + cls + ' ' + tone + '">' + fallbackHtml +
-      img(width ? sized(url, width) : url, alt, 'onerror="this.remove()"') + '</div>';
+      img(width ? sized(url, width) : url, alt, 'onload="this.parentNode.classList.add(\'has-photo\')" onerror="this.remove()"') + '</div>';
   }
   function linkButton(label, url, cls) {
     if (!label || !url) return '';
@@ -1013,7 +1017,7 @@ var SNB = (function () {
   R.team = function (s) {
     var cards = (s.items || []).map(function (it, i) {
       return '<button type="button" class="card person" data-person="' + esc(s.id) + '" data-index="' + i + '">' +
-        media('avatar', TONES[i % TONES.length], esc(SNB.initials(it.title)), it.image, it.title, 400) +
+        media('avatar', TONES[i % TONES.length], esc(SNB.initials(it.title)), it.image, it.title, 600) +
         '<h3>' + esc(it.title) + '</h3><span class="role">' + esc(it.subtitle) + '</span>' +
         '<span class="more">Read profile ' + icon('arrow_forward') + '</span></button>';
     }).join('');
@@ -1582,7 +1586,7 @@ var SNB = (function () {
     if (!it) return;
     SNB.modal({
       title: it.title, wide: true,
-      body: '<div class="center" style="margin-bottom:1.25rem">' + media('avatar', TONES[index % TONES.length], esc(SNB.initials(it.title)), it.image, it.title, 400) +
+      body: '<div class="center" style="margin-bottom:1.25rem">' + media('avatar', TONES[index % TONES.length], esc(SNB.initials(it.title)), it.image, it.title, 600) +
         '<span class="badge">' + esc(it.subtitle) + '</span>' + (it.tag ? ' <span class="badge gray">' + esc(it.tag) + '</span>' : '') + '</div>' +
         '<div class="prose">' + md(it.body) + '</div>' +
         (it.linkLabel ? '<div class="actions">' + linkButton(it.linkLabel, it.linkUrl, 'btn btn-outline btn-sm') + '</div>' : '')
