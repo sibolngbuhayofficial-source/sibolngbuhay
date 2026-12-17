@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=account_tree,add,admin_panel_settings,arrow_back,arrow_forward,article,calendar_month,call,celebration,chat,check_circle,chevron_left,chevron_right,church,dashboard,delete,description,eco,edit,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,grid_view,groups,hiking,inbox,location_on,lock,logout,mail,menu,open_in_new,pause,photo_library,play_arrow,public,rate_review,schedule,search,search_off,self_improvement,settings,slideshow,spa,target,today,view_carousel,view_list,visibility,volunteer_activism,web&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=account_tree,add,admin_panel_settings,arrow_back,arrow_forward,article,calendar_month,call,celebration,chat,check_circle,chevron_left,chevron_right,church,dashboard,delete,description,eco,edit,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,grid_view,groups,hiking,inbox,location_on,lock,logout,mail,map,menu,open_in_new,pause,photo_library,play_arrow,public,rate_review,schedule,search,search_off,self_improvement,settings,slideshow,spa,target,today,view_carousel,view_list,visibility,volunteer_activism,web&display=block" rel="stylesheet">
 <style>
 /* =====================================================================
    Sibol ng Buhay — design system (public site + admin dashboard)
@@ -946,7 +946,7 @@ table.data .sub { font-size: .8rem; color: var(--muted); }
 .pv-screen { background: #fff; padding: 1rem; max-height: min(50vh, 560px); overflow: auto; font-size: .93rem; }
 .pv-label { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 1rem 0 .5rem; }
 .pv-label:first-child { margin-top: 0; }
-.pv-blank { color: #8a958e; font-style: italic; font-weight: 400; }
+.pv-blank { color: #636e67; font-style: italic; font-weight: 400; }
 .pv-hint { font-size: .82rem; color: var(--muted); margin: .8rem 0 0; }
 .pv-title { font-family: var(--font-head); font-weight: 600; font-size: 1.05rem; color: var(--ink); line-height: 1.25; margin: .15rem 0 .3rem; overflow-wrap: anywhere; }
 .pv-meta { font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
@@ -1011,6 +1011,43 @@ table.data .sub { font-size: .8rem; color: var(--muted); }
 .pc-actions { display: flex; align-items: center; gap: .25rem; padding: .6rem .75rem .75rem; }
 .pc-actions .btn .ms { font-size: 18px; }
 .pc-actions .pc-del { margin-left: auto; color: var(--danger); padding-inline: .55rem; }
+
+/* ---- v2.12: compact calendar with a month list beside it, venue map, event-form notes ---- */
+.cal-month { display: grid; gap: .45rem; margin-top: 1.1rem; }
+.cal-month > b { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.cal-item { display: flex; align-items: center; gap: .75rem; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); text-decoration: none; }
+.cal-item:hover { border-color: var(--green); color: var(--green); }
+.cal-item .d { flex: none; width: 2.9rem; text-align: center; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--green); line-height: 1.1; }
+.cal-item .d b { display: block; font-family: var(--font-display, inherit); font-size: 1.25rem; letter-spacing: 0; }
+.cal-item .t { min-width: 0; font-weight: 600; font-size: .92rem; line-height: 1.3; overflow-wrap: anywhere; }
+.cal-item .t small { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); }
+.cal-none { margin: 0; font-size: .9rem; color: var(--muted); }
+.cal-split { max-width: 940px; padding: clamp(1rem, 2.2vw, 1.4rem); }
+.cal-split .cal-head h3 { font-size: 1.15rem; }
+.cal-split .cal-grid { gap: 4px; }
+.cal-split .cal-grid button { aspect-ratio: 1; min-height: 0; font-size: .86rem; border-radius: 9px; }
+.cal-split .cal-grid .dots { top: 4px; right: 4px; }
+.cal-split .cal-grid .dots i { width: 5px; height: 5px; }
+.cal-split .legend { font-size: .78rem; gap: .3rem .9rem; margin-top: .8rem; }
+.cal-split .cal-day { margin-top: 0; padding: .9rem; }
+.cal-split .cal-row { padding: .6rem .75rem; font-size: .9rem; }
+@media (min-width: 761px) {
+  .cal-split { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 2rem); align-items: start; }
+}
+@media (max-width: 760px) {
+  .cal-split .cal-main { max-width: 400px; margin-inline: auto; }
+  .cal-split .cal-side { margin-top: 1.1rem; }
+  .cal-split .cal-grid button { min-height: 40px; }
+}
+.cal-row.open > span:nth-child(2) { min-width: 11rem; }   /* the button drops below instead of squeezing the words */
+.pick-cal .cal-month { display: none; }   /* beside the inquiry form the calendar only picks a date */
+.venue { margin: 1.5rem 0 0; display: grid; gap: .6rem; justify-items: start; }
+.venue-map { width: 100%; height: 260px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.venue .link-arrow .ms { font-size: 20px; }
+.when-hint { display: block; line-height: 1.5; }
+.when-hint .badge { margin-right: .35rem; }
+.pv-map { margin-top: .5rem; padding: .7rem .8rem; border: 1px dashed var(--line); border-radius: 10px; font-size: .8rem; color: var(--muted); display: flex; align-items: center; gap: .4rem; overflow-wrap: anywhere; }
+.pv-map .ms { font-size: 18px; flex: none; }
 </style>
 
 <style>
@@ -1078,6 +1115,9 @@ table.data .sub { font-size: .8rem; color: var(--muted); }
   };
   window.google = { script: { run: runner(null, null), history: history_ } };
   window.SNB_ROUTE = fromSearch;
+  window.SNB_SAVE_PUBLIC = function (data) {
+    try { localStorage.setItem('snb_public_v2', JSON.stringify(data)); } catch (err) { /* storage full or disabled */ }
+  };
   window.SNB_FETCH_PUBLIC = function () {
     return fetch(API + '?api=public', { credentials: 'omit' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
@@ -1274,7 +1314,12 @@ var SNB = (function () {
     return (all || []).some(function (x) { return x.page === 'contact' && x.type === 'steps' && (x.status || 'Published') === 'Published'; });
   }
 
+  /** Google Maps search for a venue written as plain text ("St. Mary's Parish, Dasmariñas"). No API key needed. */
+  function mapUrl(place) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(place || '').trim()); }
+  function mapEmbedUrl(place) { return 'https://www.google.com/maps?q=' + encodeURIComponent(String(place || '').trim()) + '&output=embed'; }
+
   return {
+    mapUrl: mapUrl, mapEmbedUrl: mapEmbedUrl,
     MONTHS: MONTHS, esc: esc, safeUrl: safeUrl, md: md, inline: inline, fmtDate: fmtDate, todayIso: todayIso,
     initials: initials, toast: toast, call: call, withButton: withButton, modal: modal, confirm: confirmBox, shownOnContactInstead: shownOnContactInstead
   };
@@ -1919,7 +1964,7 @@ var SNB = (function () {
       '<label><span class="sr-only">Filter by type of activity</span><select data-evcat data-sec="' + esc(s.id) + '"><option value="">All types of activity</option>' +
       cats.map(function (c) { return '<option ' + (c === state.evCat ? 'selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label></div>';
     return wrapSection(s, '', head(s) + toolbar + '<div id="ev-results">' + eventResults() + '</div>' +
-      '<div style="margin-top:clamp(2rem,5vw,3.5rem)"><h3>Calendar</h3><p class="note" style="margin-bottom:1rem">Select a day to see activities and Philippine holidays, or to ask for that date.</p><div class="cal" data-cal>' + calendarInner() + '</div></div>');
+      '<div style="margin-top:clamp(2rem,5vw,3.5rem)"><h3>Calendar</h3><p class="note" style="margin-bottom:1rem">Select a day to see activities and Philippine holidays, or to ask for that date.</p><div class="cal cal-split" data-cal>' + calendarInner() + '</div></div>');
   };
 
   R.programs = function (s) {
@@ -2068,14 +2113,27 @@ var SNB = (function () {
       rows = '<div class="cal-row quiet"><span>No activities were recorded on this day.</span></div>';
     }
 
-    return '<div class="cal-head"><h3>' + SNB.MONTHS[mo] + ' ' + y + (SEASONS[mo] ? '<span class="season">' + esc(SEASONS[mo]) + '</span>' : '') + '</h3>' +
+    // Everything happening in the month on show, so visitors do not have to tap day by day.
+    var prefix = y + '-' + ('0' + (mo + 1)).slice(-2) + '-';
+    var seen = {}, monthEv = [];
+    Object.keys(events).sort().forEach(function (k) {
+      if (k.indexOf(prefix) !== 0) return;
+      events[k].forEach(function (p) { if (!seen[p.id]) { seen[p.id] = 1; monthEv.push(p); } });
+    });
+    var monthList = '<div class="cal-month"><b>Activities in ' + SNB.MONTHS[mo] + '</b>' + (monthEv.length ? monthEv.map(function (p) {
+      var dd = /^\d{4}-(\d{2})-(\d{2})/.exec(p.date) || [];
+      return '<a class="cal-item" href="' + esc(href('post', p.id)) + '" data-post="' + esc(p.id) + '"><span class="d"><b>' + Number(dd[2]) + '</b>' + MON[Number(dd[1]) - 1] + '</span>' +
+        '<span class="t">' + esc(p.title) + '<small>' + esc([p.time, p.location].filter(Boolean).join(' · ') || (isUpcoming(p) ? 'Upcoming' : 'Completed')) + '</small></span></a>';
+    }).join('') : '<p class="cal-none">None listed this month. Use the arrows to see other months.</p>') + '</div>';
+
+    return '<div class="cal-main"><div class="cal-head"><h3>' + SNB.MONTHS[mo] + ' ' + y + (SEASONS[mo] ? '<span class="season">' + esc(SEASONS[mo]) + '</span>' : '') + '</h3>' +
       '<div class="ctl"><button type="button" class="btn btn-outline btn-sm" data-caltoday>Today</button>' +
       '<button type="button" class="icon-btn" data-calnav="-1" aria-label="Previous month">' + icon('chevron_left') + '</button>' +
       '<button type="button" class="icon-btn" data-calnav="1" aria-label="Next month">' + icon('chevron_right') + '</button></div></div>' +
       '<div class="cal-grid">' + cells + '</div>' +
       '<div class="legend"><span><i style="background:var(--mint)"></i>Confirmed activity</span><span><i style="background:#e09b00"></i>Holiday / observance</span>' +
       '<span><i style="box-shadow:inset 0 0 0 2px var(--green)"></i>Today</span><span><i style="background:var(--green)"></i>Selected day</span></div>' +
-      '<div class="cal-day" aria-live="polite"><div class="top"><b>Activities on selected date</b><span class="badge">' + esc(SNB.fmtDate(sel)) + '</span></div>' + rows + '</div>';
+      '</div><div class="cal-side"><div class="cal-day" aria-live="polite"><div class="top"><b>Selected date</b><span class="badge">' + esc(SNB.fmtDate(sel)) + '</span></div>' + rows + '</div>' + monthList + '</div>';
   }
   function redrawCalendars(focusDay) {
     Array.prototype.forEach.call(document.querySelectorAll('[data-cal]'), function (el) {
@@ -2089,7 +2147,7 @@ var SNB = (function () {
   }
 
   R.calendar = function (s) {
-    return wrapSection(s, 'sand', head(s) + '<div class="cal" data-cal>' + calendarInner() + '</div>');
+    return wrapSection(s, 'sand', head(s) + '<div class="cal cal-split" data-cal>' + calendarInner() + '</div>');
   };
 
   /* ---------- dynamic: inquiry form ---------- */
@@ -2255,6 +2313,11 @@ var SNB = (function () {
     if (p.location) meta.push(icon('location_on') + esc(p.location));
     if (p.author) meta.push(icon('groups') + esc((p.type === 'event' ? 'Facilitators: ' : 'By ') + p.author));
     var upcoming = p.type === 'event' && isUpcoming(p);
+    // Venue on Google Maps: a link for every event, and the map itself while the event is still ahead.
+    var place = p.type === 'event' ? String(p.location || '').trim() : '';
+    var mapHtml = !place ? '' : '<div class="venue">' +
+      (upcoming ? '<iframe class="venue-map" title="Map: ' + esc(place) + '" src="' + esc(SNB.mapEmbedUrl(place)) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>' : '') +
+      '<a class="link-arrow" href="' + esc(SNB.mapUrl(place)) + '" target="_blank" rel="noopener">' + icon('map') + ' ' + (upcoming ? 'Open in Google Maps' : 'See the venue on Google Maps') + '</a></div>';
     var cta = p.type === 'event' ? '<div class="actions">' + (upcoming ? inquireLink(p.category, 'Ask about this activity', 'btn') : inquireLink(p.category, 'Plan a similar activity', 'btn btn-outline')) + '</div>' : '';
     return '<section class="section tight"><div class="wrap">' +
       navLink(back[0], icon('arrow_back') + ' ' + back[1], 'crumb link-arrow') +
@@ -2263,7 +2326,7 @@ var SNB = (function () {
       (p.type === 'event' ? '<span class="badge ' + (upcoming ? 'upcoming' : 'gray') + '">' + (upcoming ? 'Upcoming' : 'Completed') + '</span>' : '') + '</div>' +
       '<h1>' + esc(p.title) + '</h1>' +
       (meta.length ? '<div class="meta" style="margin-bottom:1.5rem">' + meta.map(function (m) { return '<span>' + m + '</span>'; }).join('') + '</div>' : '') +
-      md(p.body || p.summary) + cta + '</article></div></div></section>';
+      md(p.body || p.summary) + mapHtml + cta + '</article></div></div></section>';
   }
 
   /* =====================================================================
@@ -2501,6 +2564,28 @@ var SNB = (function () {
     if (!silent) { var y = window.scrollY; render(); window.scrollTo(0, y); }
   }
   window.SNB_APPLY = applyData;
+
+  /*
+   * Keeps a page that is already open up to date: when a visitor comes back to the tab, and every
+   * couple of minutes while it is on screen, the latest content is fetched and the page redrawn
+   * only if something changed. Nothing is fetched while the tab is in the background.
+   */
+  var lastFetch = Date.now(), fetching = false;
+  function refreshData(minGap) {
+    if (fetching || document.hidden || boot.setupRequired || Date.now() - lastFetch < minGap) return;
+    fetching = true; lastFetch = Date.now();
+    var done = function (data) { fetching = false; if (data && data.sections) { if (window.SNB_SAVE_PUBLIC) window.SNB_SAVE_PUBLIC(data); applyData(data); } };
+    var quiet = function () { fetching = false; };
+    try {
+      if (window.SNB_FETCH_PUBLIC) window.SNB_FETCH_PUBLIC().then(function (j) { done(j && j.ok ? j.result : null); }, quiet);
+      else google.script.run.withSuccessHandler(done).withFailureHandler(quiet).getPublicData();
+    } catch (err) { quiet(); }
+  }
+  document.addEventListener('visibilitychange', function () { refreshData(5000); });
+  window.addEventListener('focus', function () { refreshData(5000); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) refreshData(0); });
+  setInterval(function () { refreshData(120000); }, 30000);
+  window.SNB_REFRESH = function () { refreshData(0); };
 
   /* =====================================================================
      FORMS
@@ -3167,20 +3252,52 @@ function snbStartAdmin() {
         : cards ? cardGrid(past) : past.map(function (p) { return eventRow(p, true); }).join('')) + '</div>';
   }
 
+  /* Event times are stored as plain text ("8:30 AM – 3:00 PM"), so older entries and the website keep working. */
+  function clock(hhmm) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || '');
+    if (!m) return '';
+    var h = Number(m[1]);
+    return ((h + 11) % 12 + 1) + ':' + m[2] + ' ' + (h < 12 ? 'AM' : 'PM');
+  }
+  /** "8:30 AM – 3 PM" → { start: '08:30', end: '15:00', other: '' }; text with no clock time is kept in "other". */
+  function parseTimes(text) {
+    text = String(text || '').trim();
+    var found = [], re = /(\d{1,2})(?::(\d{2}))?\s*([AP])\.?M\.?/gi, m;
+    while ((m = re.exec(text)) && found.length < 2) {
+      var h = Number(m[1]) % 12 + (m[3].toUpperCase() === 'P' ? 12 : 0);
+      if (Number(m[1]) >= 1 && Number(m[1]) <= 12) found.push(('0' + h).slice(-2) + ':' + (m[2] || '00'));
+    }
+    if (!found.length) return { start: '', end: '', other: text };
+    if (found.length === 1 && /^until/i.test(text)) return { start: '', end: found[0], other: '' };
+    return { start: found[0], end: found[1] || '', other: '' };
+  }
+  function timeText(start, end, other) {
+    var a = clock(start), b = clock(end);
+    return a && b ? a + ' – ' + b : a ? a : b ? 'Until ' + b : (other || '');
+  }
+
   /** Short, plain-language form just for events. */
   function eventEditor(post) {
     var p = post;
     var isNew = !p.id;
     var tracks = EVENT_TRACKS.slice();
     if (p.category && tracks.indexOf(p.category) === -1) tracks.unshift(p.category);
+    var times = parseTimes(p.time);
     var m = SNB.modal({
       title: isNew ? 'New event' : 'Edit event', wide: true,
       body: '<form id="event-form" novalidate><div class="form-grid">' +
         fld('title', 'Event name *', p.title, { required: true, max: 300, full: true, placeholder: 'e.g. St. Mary’s Parish Youth Recollection' }) +
         fld('date', 'Date *', p.date, { type: 'date', required: true }) +
         fld('endDate', 'Last day (only if more than one day)', p.endDate, { type: 'date' }) +
-        fld('time', 'Time', p.time, { max: 80, placeholder: '8:30 AM – 3:00 PM' }) +
-        fld('location', 'Venue', p.location, { max: 200, placeholder: 'School, parish or retreat house' }) +
+        '<div class="field full"><span class="hint when-hint" id="ev-when" role="status"></span></div>' +
+        fld('timeStart', 'Starts at', times.start, { type: 'time' }) +
+        fld('timeEnd', 'Ends at', times.end, { type: 'time' }) +
+        '<input type="hidden" name="time" value="' + esc(p.time) + '">' +
+        (times.other ? '<div class="field full"><span class="hint">Time currently shown as “' + esc(times.other) + '”. Choosing a start or end time replaces it.</span></div>' : '') +
+        '<div class="field full"><label for="f-location">Venue / location</label>' +
+        '<input id="f-location" name="location" maxlength="200" type="text" value="' + esc(p.location) + '" placeholder="e.g. De La Salle Bahay Pag-asa, Dasmariñas, Cavite">' +
+        '<span class="hint">Include the town or city. The event page shows this place on Google Maps. ' +
+        '<a id="ev-map" href="#" target="_blank" rel="noopener" hidden>Check it on Google Maps</a></span></div>' +
         fld('category', 'Type of activity', p.category || tracks[0], { type: 'select', options: tracks }) +
         fld('author', 'Facilitators', p.author, { max: 200, placeholder: 'Kuya Gani, Ate Ana' }) +
         fld('summary', 'Short description (shown on the event card)', p.summary, { type: 'textarea', rows: 80, max: 2000, full: true }) +
@@ -3193,12 +3310,26 @@ function snbStartAdmin() {
         '<button type="submit" form="event-form" class="btn" id="event-save" data-busy="Saving…">Save event</button>'
     });
     var form = m.el.querySelector('#event-form');
+    // Keeps the stored time text, the map link and the Upcoming/Past note in step with what is typed.
+    var sync = function () {
+      var el = form.elements, today = SNB.todayIso();
+      el.time.value = timeText(el.timeStart.value, el.timeEnd.value, times.other);
+      var place = el.location.value.trim(), link = form.querySelector('#ev-map');
+      link.hidden = !place; link.href = place ? SNB.mapUrl(place) : '#';
+      var last = el.endDate.value || el.date.value;
+      form.querySelector('#ev-when').innerHTML = !el.date.value
+        ? 'You do not choose “upcoming” or “past”. The website decides from the date.'
+        : last >= today ? '<span class="badge">Upcoming</span> This will be listed under <b>Upcoming</b> on the website, and moves to <b>Past</b> by itself the day after it ends.'
+        : '<span class="badge gray">Past</span> This date has passed, so it will be listed under <b>Past</b> as a completed activity.';
+    };
+    form.addEventListener('input', sync); form.addEventListener('change', sync); sync();
     attachPreview(m, form, { type: 'event', imageUrl: p.imageUrl });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var v = values(form);
       if (v.endDate && v.endDate < v.date) { SNB.toast('The last day cannot be before the first day.', 'error'); return; }
+      if (v.timeStart && v.timeEnd && v.timeEnd <= v.timeStart && !(v.endDate && v.endDate > v.date)) { SNB.toast('The end time must be after the start time.', 'error'); return; }
       var gallery = v.gallery.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
       var payload = { id: p.id || '', type: 'event', title: v.title, date: v.date, endDate: v.endDate, time: v.time, location: v.location,
         category: v.category, author: v.author, summary: v.summary, body: v.body, gallery: gallery,
@@ -3272,6 +3403,7 @@ function snbStartAdmin() {
         var card = type === 'event'
           ? '<div class="pv-row">' + (chip || '<span class="pv-date"><b>–</b><small>date</small></span>') +
             '<div><div class="pv-title">' + title + '</div>' + (v.category ? '<span class="badge">' + esc(v.category) + '</span> ' : '') +
+            (v.date ? ((v.endDate || v.date) >= SNB.todayIso() ? '<span class="badge">Upcoming</span>' : '<span class="badge gray">Completed</span>') : '') +
             '<div class="pv-meta">' + ([v.time, v.location].filter(Boolean).map(esc).join(' · ') || blank('Time and venue')) + '</div>' +
             (v.summary ? '<p class="pv-sum">' + esc(v.summary) + '</p>' : '') + '</div></div>'
           : '<div class="pv-card">' + (cover ? '<div class="pv-thumb">' + photo(cover, '') + '</div>' : '<div class="pv-thumb empty">' + esc(SNB.initials(v.title || 'S')) + '</div>') +
@@ -3284,6 +3416,7 @@ function snbStartAdmin() {
           '<div class="pv-page">' + (v.category ? '<span class="eyebrow">' + esc(v.category) + '</span>' : '') +
           '<h4 class="pv-h">' + title + '</h4>' + (meta ? '<div class="pv-meta">' + meta + '</div>' : '') +
           (v.author ? '<div class="pv-meta">' + (type === 'event' ? 'Facilitators: ' : 'By ') + esc(v.author) + '</div>' : '') +
+          (type === 'event' && v.location ? '<div class="pv-map">' + icon('map') + ' Map of “' + esc(v.location) + '” · Open in Google Maps</div>' : '') +
           (cover ? '<div class="pv-cover">' + photo(cover, '') + '</div>' : '') +
           (v.summary ? '<p class="pv-lead">' + esc(v.summary) + '</p>' : '') +
           (v.body ? '<div class="prose">' + SNB.md(v.body) + '</div>' : (v.summary ? '' : '<p>' + blank('The full text appears here.') + '</p>')) +
