@@ -1149,6 +1149,23 @@ var SNB = (function () {
     return /^(https?:\/\/|mailto:|tel:|viber:\/\/)/i.test(url) ? url : '';
   }
 
+  /**
+   * Turns the link Google Drive gives you ("Share → Copy link") into one a web page can show as a
+   * picture. Drive's own links open a viewer page, not the image, so they are rewritten to Google's
+   * image address for the same file. Other image links are returned unchanged.
+   */
+  function photoUrl(url) {
+    url = safeUrl(url);
+    if (!/^https?:/i.test(url)) return '';
+    var m = /^https?:\/\/(?:drive|docs)\.google\.com\/file\/d\/([\w-]{20,})/i.exec(url) ||
+      /^https?:\/\/(?:drive|docs)\.google\.com\/(?:u\/\d+\/)?(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([\w-]{20,})/i.exec(url) ||
+      /^https?:\/\/drive\.usercontent\.google\.com\/(?:u\/\d+\/)?download\?(?:[^#]*&)?id=([\w-]{20,})/i.exec(url) ||
+      /^https?:\/\/lh3\.googleusercontent\.com\/d\/([\w-]{20,})\/?$/i.exec(url);
+    return m ? 'https://lh3.googleusercontent.com/d/' + m[1] + '=w1600' : url;
+  }
+  /** A Drive folder (or other non-photo Drive page) cannot be shown as a picture. */
+  function notAPhoto(url) { return /^https?:\/\/(drive|docs|photos)\.google\.com\/(drive\/|folderview|document|presentation|spreadsheets|share|album)/i.test(String(url || '').trim()) || /^https?:\/\/photos\.app\.goo\.gl\//i.test(String(url || '').trim()); }
+
   function inline(text) {
     var html = esc(text);
     html = html.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, label, url) {
@@ -1319,7 +1336,7 @@ var SNB = (function () {
   function mapEmbedUrl(place) { return 'https://www.google.com/maps?q=' + encodeURIComponent(String(place || '').trim()) + '&output=embed'; }
 
   return {
-    mapUrl: mapUrl, mapEmbedUrl: mapEmbedUrl,
+    mapUrl: mapUrl, mapEmbedUrl: mapEmbedUrl, photoUrl: photoUrl, notAPhoto: notAPhoto,
     MONTHS: MONTHS, esc: esc, safeUrl: safeUrl, md: md, inline: inline, fmtDate: fmtDate, todayIso: todayIso,
     initials: initials, toast: toast, call: call, withButton: withButton, modal: modal, confirm: confirmBox, shownOnContactInstead: shownOnContactInstead
   };
@@ -1389,14 +1406,14 @@ var SNB = (function () {
   function findPost(id) { return posts.filter(function (p) { return p.id === id; })[0] || null; }
   function pageSections(page) { return sections.filter(function (s) { return s.page === page; }); }
   function isUpcoming(p) { return !p.date || (p.endDate || p.date) >= SNB.todayIso(); }
-  function thumbOf(p) { return safeUrl(p.imageUrl) || safeUrl((p.gallery || [])[0]); }
+  function thumbOf(p) { return SNB.photoUrl(p.imageUrl) || SNB.photoUrl((p.gallery || [])[0]); }
   function dateRange(p) {
     if (!p.date) return 'Date to be announced';
     return p.endDate && p.endDate !== p.date ? SNB.fmtDate(p.date) + ' – ' + SNB.fmtDate(p.endDate) : SNB.fmtDate(p.date);
   }
   function photosOf(p) {
-    var pics = (p.gallery || []).map(safeUrl).filter(Boolean);
-    if (!pics.length && safeUrl(p.imageUrl)) pics = [safeUrl(p.imageUrl)];
+    var pics = (p.gallery || []).map(SNB.photoUrl).filter(Boolean);
+    if (!pics.length && SNB.photoUrl(p.imageUrl)) pics = [SNB.photoUrl(p.imageUrl)];
     return pics;
   }
   function eventsNewestFirst() {
@@ -1469,11 +1486,11 @@ var SNB = (function () {
   // PNG, and "-rj" asks Google for a JPEG that is five to six times lighter. Never use it for the
   // logo or other artwork that may be transparent (a JPEG would fill the transparency with black).
   function sized(url, width, jpeg) {
-    url = safeUrl(url);
+    url = SNB.photoUrl(url);
     return /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+=w\d+$/.test(url) ? url.replace(/=w\d+$/, '=w' + width + (jpeg ? '-rj' : '')) : url;
   }
   function img(url, alt, extra) {
-    var u = safeUrl(url);
+    var u = SNB.photoUrl(url);
     extra = extra || '';
     return u ? '<img src="' + esc(u) + '" alt="' + esc(alt || '') + '" ' + (/loading=/.test(extra) ? '' : 'loading="lazy" ') + 'decoding="async" referrerpolicy="no-referrer" ' + extra + '>' : '';
   }
@@ -3202,7 +3219,7 @@ function snbStartAdmin() {
   }
   var TYPE_ICONS = { event: 'event', announcement: 'article', article: 'description', program: 'spa', gallery: 'photo_library', story: 'format_quote' };
   function thumbUrl(p) {
-    var u = safeUrl(p.imageUrl) || safeUrl((p.gallery || [])[0]);
+    var u = SNB.photoUrl(p.imageUrl) || SNB.photoUrl((p.gallery || [])[0]);
     // Drive photos are requested small and as JPEG so a screen full of cards stays light.
     return /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+=w\d+$/.test(u) ? u.replace(/=w\d+$/, '=w480-rj') : u;
   }
@@ -3251,6 +3268,19 @@ function snbStartAdmin() {
       (!past.length ? '<div class="panel-body"><div class="empty">No past events.</div></div>'
         : cards ? cardGrid(past) : past.map(function (p) { return eventRow(p, true); }).join('')) + '</div>';
   }
+
+  /** Photo links as typed (one per line) → links the website can show; null (with a message) if one is not a photo. */
+  function photoLinks(text) {
+    var lines = String(text || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+    var bad = lines.filter(function (x) { return SNB.notAPhoto(x) || !SNB.photoUrl(x); })[0];
+    if (bad) {
+      SNB.toast(SNB.notAPhoto(bad) ? 'One photo link is a folder or album, not a single photo. In Google Drive, right-click the photo itself → Share → Copy link.'
+        : 'One photo link is not a web address: “' + bad.substring(0, 40) + '”. It should start with https://', 'error');
+      return null;
+    }
+    return lines.map(SNB.photoUrl);
+  }
+  var PHOTO_HINT = 'In Google Drive: right-click the photo → Share → General access “Anyone with the link” → Copy link, then paste it here. One link per line; the first photo is the cover.';
 
   /* Event times are stored as plain text ("8:30 AM – 3:00 PM"), so older entries and the website keep working. */
   function clock(hhmm) {
@@ -3302,7 +3332,7 @@ function snbStartAdmin() {
         fld('author', 'Facilitators', p.author, { max: 200, placeholder: 'Kuya Gani, Ate Ana' }) +
         fld('summary', 'Short description (shown on the event card)', p.summary, { type: 'textarea', rows: 80, max: 2000, full: true }) +
         fld('body', 'Full write-up (optional — add after the event)', p.body, { type: 'textarea', rows: 150, full: true, hint: MD_HINT }) +
-        fld('gallery', 'Photo links, one per line (optional)', (p.gallery || []).join('\n'), { type: 'textarea', rows: 90, full: true, hint: 'Share each photo in Google Drive as “Anyone with the link”, then paste https://lh3.googleusercontent.com/d/FILE_ID' }) +
+        fld('gallery', 'Photo links, one per line (optional)', (p.gallery || []).join('\n'), { type: 'textarea', rows: 90, full: true, hint: PHOTO_HINT }) +
         '<div class="field full"><label class="switch"><input type="checkbox" name="publish" ' + (isNew || p.status === 'Published' ? 'checked' : '') + '> Show this event on the website now</label>' +
         '<span class="hint">Untick to save it as a draft; it will wait under Pending Approval → Drafts.</span></div>' +
         '</div></form>',
@@ -3330,7 +3360,8 @@ function snbStartAdmin() {
       var v = values(form);
       if (v.endDate && v.endDate < v.date) { SNB.toast('The last day cannot be before the first day.', 'error'); return; }
       if (v.timeStart && v.timeEnd && v.timeEnd <= v.timeStart && !(v.endDate && v.endDate > v.date)) { SNB.toast('The end time must be after the start time.', 'error'); return; }
-      var gallery = v.gallery.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      var gallery = photoLinks(v.gallery);
+      if (!gallery) return;
       var payload = { id: p.id || '', type: 'event', title: v.title, date: v.date, endDate: v.endDate, time: v.time, location: v.location,
         category: v.category, author: v.author, summary: v.summary, body: v.body, gallery: gallery,
         imageUrl: p.imageUrl || '', featured: p.featured || 'no', status: v.publish ? 'Published' : 'Draft' };
@@ -3366,7 +3397,7 @@ function snbStartAdmin() {
 
     var screen = pane.querySelector('#pv-screen'), stage = pane.querySelector('#pv-stage'), note = pane.querySelector('#pv-note');
     var photo = function (url, cls) {
-      url = safeUrl(url);
+      url = SNB.photoUrl(url);
       return url ? '<img class="' + cls + '" src="' + esc(url) + '" alt="" referrerpolicy="no-referrer" onerror="this.classList.add(\'bad\')">' : '';
     };
     var blank = function (text) { return '<span class="pv-blank">' + esc(text) + '</span>'; };
@@ -3491,8 +3522,8 @@ function snbStartAdmin() {
         fld('location', 'Location', p.location, { max: 200 }) +
         fld('summary', 'Short summary (shown on cards)', p.summary, { type: 'textarea', rows: 80, max: 2000, full: true }) +
         fld('body', 'Full text', p.body, { type: 'textarea', rows: 220, full: true, hint: MD_HINT }) +
-        fld('imageUrl', 'Cover image link', p.imageUrl, { type: 'url', full: true, placeholder: 'https://…', hint: 'Paste a public image link (e.g. a Google Drive image shared as “Anyone with the link”).' }) +
-        fld('gallery', 'Gallery photo links (one per line)', (p.gallery || []).join('\n'), { type: 'textarea', rows: 110, full: true }) +
+        fld('imageUrl', 'Cover photo link', p.imageUrl, { type: 'url', full: true, placeholder: 'https://drive.google.com/file/d/…', hint: 'In Google Drive: right-click the photo → Share → General access “Anyone with the link” → Copy link, then paste it here.' }) +
+        fld('gallery', 'More photo links (one per line)', (p.gallery || []).join('\n'), { type: 'textarea', rows: 110, full: true, hint: 'Same kind of link as the cover photo. Optional.' }) +
         '<div class="field full"><label style="display:flex;gap:.6rem;align-items:center;font-weight:400"><input type="checkbox" name="featured" style="width:auto" ' + (p.featured === 'yes' ? 'checked' : '') + '> Feature this item first on the home page</label></div>' +
         '</div></form>',
       footer: '<button type="button" class="btn btn-outline" data-close>Cancel</button>' +
@@ -3505,7 +3536,10 @@ function snbStartAdmin() {
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var v = values(form);
       v.id = p.id || '';
-      v.gallery = v.gallery.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+      v.gallery = photoLinks(v.gallery);
+      if (!v.gallery) return;
+      if (v.imageUrl && SNB.notAPhoto(v.imageUrl)) { SNB.toast('The cover photo link is a folder or album, not a single photo. In Google Drive, right-click the photo itself → Share → Copy link.', 'error'); return; }
+      v.imageUrl = SNB.photoUrl(v.imageUrl);
       SNB.withButton(m.el.querySelector('#post-save'), api('adminSavePost', v)).then(function (saved) {
         replaceIn(state.data.posts, 'id', saved);
         // After adding something new, show it in its list so the admin can see it landed.
