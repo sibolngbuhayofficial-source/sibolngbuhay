@@ -884,6 +884,56 @@ table.data .sub { font-size: .8rem; color: var(--muted); }
   .side .brandline, .side .spacer, .side .who { display: none; }
   .side button, .side a { width: auto; padding: .5rem .8rem; font-size: .85rem; }
 }
+/* ---------- editor with live preview ---------- */
+.modal.with-preview { width: min(1320px, 100%); }
+.modal.with-preview .modal-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 1.5rem; align-items: start; }
+.pv { position: sticky; top: 0; align-self: start; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 1rem; }
+.pv > summary { display: none; }
+.pv-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .6rem; }
+.pv-top strong { font-family: var(--font-head); font-size: 1.05rem; color: var(--ink); }
+.pv .seg { padding: 3px; }
+.pv .seg button { min-height: 30px; padding: .15rem .75rem; font-size: .82rem; }
+.pv-note { margin: 0 0 .8rem; font-size: .84rem; color: var(--muted); line-height: 1.45; }
+.pv-note .badge { margin-right: .35rem; }
+.pv-stage { margin: 0 auto; transition: max-width .25s var(--ease); }
+.pv-stage.phone { max-width: 320px; }
+.pv-stage.phone .pv-screen { border: 8px solid #1c2420; border-radius: 30px; }
+.pv-stage.desktop .pv-screen { border: 1px solid var(--line); border-radius: 12px; }
+.pv-screen { background: #fff; padding: 1rem; max-height: min(50vh, 560px); overflow: auto; font-size: .93rem; }
+.pv-label { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 1rem 0 .5rem; }
+.pv-label:first-child { margin-top: 0; }
+.pv-blank { color: #8a958e; font-style: italic; font-weight: 400; }
+.pv-hint { font-size: .82rem; color: var(--muted); margin: .8rem 0 0; }
+.pv-title { font-family: var(--font-head); font-weight: 600; font-size: 1.05rem; color: var(--ink); line-height: 1.25; margin: .15rem 0 .3rem; overflow-wrap: anywhere; }
+.pv-meta { font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+.pv-sum { margin: .4rem 0 0; font-size: .88rem; color: var(--text); line-height: 1.5; overflow-wrap: anywhere; }
+.pv-row { display: flex; gap: .8rem; align-items: flex-start; padding: .8rem; border: 1px solid var(--line); border-radius: 14px; }
+.pv-date { flex: none; width: 52px; text-align: center; background: var(--mint-soft); color: var(--deep); border-radius: 12px; padding: .4rem 0; line-height: 1.1; }
+.pv-date b { display: block; font-size: 1.15rem; font-weight: 600; }
+.pv-date small { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; }
+.pv-card { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.pv-thumb { aspect-ratio: 16 / 9; background: var(--mint-soft); display: grid; place-items: center; color: var(--green); font-family: var(--font-head); font-size: 1.6rem; font-weight: 600; overflow: hidden; }
+.pv-thumb img, .pv-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pv-card-body { padding: .8rem .9rem .9rem; }
+.pv-page { border: 1px solid var(--line); border-radius: 14px; padding: .9rem; }
+.pv-page .eyebrow { font-size: .7rem; margin-bottom: .4rem; }
+.pv-h { font-family: var(--font-head); font-size: 1.3rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin: 0 0 .35rem; color: var(--ink); overflow-wrap: anywhere; }
+.pv-cover { aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: var(--mint-soft); margin: .7rem 0; }
+.pv-lead { font-size: .95rem; color: var(--ink); margin: .6rem 0; overflow-wrap: anywhere; }
+.pv-page .prose { font-size: .9rem; overflow-wrap: anywhere; }
+.pv-page .prose h2, .pv-page .prose h3 { font-size: 1.05rem; margin-top: 1em; }
+.pv-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; margin-top: .7rem; }
+.pv-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--mint-soft); display: block; }
+.pv img.bad { visibility: hidden; }
+.pv .review { box-shadow: none; }
+.pv .review:hover { transform: none; }
+@media (max-width: 1000px) {
+  .modal.with-preview .modal-body { display: block; }
+  .pv { position: static; margin-top: 1.25rem; }
+  .pv > summary { display: block; cursor: pointer; font-weight: 700; color: var(--green); padding: .2rem 0; }
+  .pv[open] > summary { margin-bottom: .6rem; }
+  .pv-top strong { display: none; }
+}
 </style>
 
 <style>
@@ -2962,6 +3012,7 @@ function snbStartAdmin() {
         '<button type="submit" form="event-form" class="btn" id="event-save" data-busy="Saving…">Save event</button>'
     });
     var form = m.el.querySelector('#event-form');
+    attachPreview(m, form, { type: 'event', imageUrl: p.imageUrl });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
@@ -2977,6 +3028,104 @@ function snbStartAdmin() {
         SNB.toast(saved.status === 'Published' ? 'Event saved — it is now on the website and calendar.' : 'Event saved as a draft.');
       }).catch(fail);
     });
+  }
+
+  /* ---------- Live preview beside the editor ---------- */
+  /**
+   * Shows, next to a post or event form, how the item will look on the website while it is being
+   * typed. It reads the form on every change and never saves anything. The layout mirrors the public
+   * site closely (same fonts, colours and card shapes) but is a preview, not the page itself.
+   */
+  function attachPreview(m, form, base) {
+    var modalEl = m.el.querySelector('.modal'), body = m.el.querySelector('.modal-body');
+    modalEl.classList.add('with-preview');
+    var pane = document.createElement('details');
+    pane.className = 'pv';
+    pane.innerHTML = '<summary>Preview</summary>' +
+      '<div class="pv-top"><strong>Preview</strong>' +
+      '<div class="seg" role="group" aria-label="Preview size">' +
+      '<button type="button" data-pv-size="phone" aria-pressed="true">Phone</button><button type="button" data-pv-size="desktop" aria-pressed="false">Desktop</button></div></div>' +
+      '<p class="pv-note" id="pv-note"></p><div class="pv-stage phone" id="pv-stage"><div class="pv-screen" id="pv-screen" tabindex="0" role="region" aria-label="Preview of how this item will look"></div></div>';
+    body.appendChild(pane);
+    var wide = window.matchMedia('(min-width: 1001px)');
+    var syncOpen = function () { if (wide.matches) pane.open = true; };
+    syncOpen();
+    if (wide.addEventListener) wide.addEventListener('change', syncOpen);
+
+    var screen = pane.querySelector('#pv-screen'), stage = pane.querySelector('#pv-stage'), note = pane.querySelector('#pv-note');
+    var photo = function (url, cls) {
+      url = safeUrl(url);
+      return url ? '<img class="' + cls + '" src="' + esc(url) + '" alt="" referrerpolicy="no-referrer" onerror="this.classList.add(\'bad\')">' : '';
+    };
+    var blank = function (text) { return '<span class="pv-blank">' + esc(text) + '</span>'; };
+    var label = function (text) { return '<div class="pv-label">' + esc(text) + '</div>'; };
+    var dateText = function (v) {
+      var d = SNB.fmtDate(v.date) || '';
+      return d && v.endDate && v.endDate !== v.date ? d + ' – ' + SNB.fmtDate(v.endDate) : d;
+    };
+    var stars = function (n) {
+      n = Number(n);
+      return n >= 1 && n <= 5 ? '<span class="stars" role="img" aria-label="Rated ' + n + ' out of 5">' + new Array(n + 1).join('★') + '<span class="off">' + new Array(6 - n).join('★') + '</span></span>' : '';
+    };
+
+    function draw() {
+      var v = values(form);
+      var type = v.type || base.type || 'announcement';
+      var gallery = String(v.gallery || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      var cover = v.imageUrl || base.imageUrl || gallery[0] || '';
+      var live = v.status ? v.status === 'Published' : !!v.publish;
+      var title = v.title ? esc(v.title) : blank(type === 'event' ? 'Event name' : 'Title');
+      var meta = [dateText(v), v.time, v.location].filter(Boolean).map(esc).join(' · ');
+      var html;
+
+      if (type === 'story') {
+        html = label('In “Stories of Sibol”') +
+          '<article class="review rv-green"><header><span class="avatar sm" aria-hidden="true">' + esc(SNB.initials(v.author || 'A')) + '</span>' +
+          '<div class="by"><h3>' + esc(v.author || 'Anonymous') + '</h3>' + (v.date ? '<span class="when">' + esc(SNB.fmtDate(v.date)) + '</span>' : '') + '</div></header>' +
+          stars(base.rating) + (v.category ? '<span class="tag">' + esc(v.category) + '</span>' : '') +
+          '<p class="text">' + (v.body ? SNB.inline(v.body) : blank('The story text appears here.')) + '</p></article>' +
+          '<p class="pv-hint">Stories show the name, date, activity and text. The title is only used in this dashboard.</p>';
+      } else {
+        var d = v.date ? new Date(v.date + 'T00:00:00') : null;
+        var chip = d && !isNaN(d) ? '<span class="pv-date"><b>' + d.getDate() + '</b><small>' + d.toLocaleString('en-US', { month: 'short' }) + '</small></span>' : '';
+        var card = type === 'event'
+          ? '<div class="pv-row">' + (chip || '<span class="pv-date"><b>–</b><small>date</small></span>') +
+            '<div><div class="pv-title">' + title + '</div>' + (v.category ? '<span class="badge">' + esc(v.category) + '</span> ' : '') +
+            '<div class="pv-meta">' + ([v.time, v.location].filter(Boolean).map(esc).join(' · ') || blank('Time and venue')) + '</div>' +
+            (v.summary ? '<p class="pv-sum">' + esc(v.summary) + '</p>' : '') + '</div></div>'
+          : '<div class="pv-card">' + (cover ? '<div class="pv-thumb">' + photo(cover, '') + '</div>' : '<div class="pv-thumb empty">' + esc(SNB.initials(v.title || 'S')) + '</div>') +
+            '<div class="pv-card-body">' + (v.category ? '<span class="badge">' + esc(v.category) + '</span>' : '') +
+            '<div class="pv-title">' + title + '</div>' + (v.summary ? '<p class="pv-sum">' + esc(v.summary) + '</p>' : '<p class="pv-sum">' + blank('Short summary') + '</p>') +
+            (dateText(v) ? '<div class="pv-meta">' + esc(dateText(v)) + '</div>' : '') + '</div></div>';
+        var thumbs = gallery.slice(0, 6).map(function (u) { return photo(u, ''); }).join('');
+        html = label(type === 'event' ? 'In the events list and calendar' : type === 'program' ? 'In the list of programs' : 'In lists on the website') + card +
+          label('When a visitor opens it') +
+          '<div class="pv-page">' + (v.category ? '<span class="eyebrow">' + esc(v.category) + '</span>' : '') +
+          '<h4 class="pv-h">' + title + '</h4>' + (meta ? '<div class="pv-meta">' + meta + '</div>' : '') +
+          (v.author ? '<div class="pv-meta">' + (type === 'event' ? 'Facilitators: ' : 'By ') + esc(v.author) + '</div>' : '') +
+          (cover ? '<div class="pv-cover">' + photo(cover, '') + '</div>' : '') +
+          (v.summary ? '<p class="pv-lead">' + esc(v.summary) + '</p>' : '') +
+          (v.body ? '<div class="prose">' + SNB.md(v.body) + '</div>' : (v.summary ? '' : '<p>' + blank('The full text appears here.') + '</p>')) +
+          (thumbs ? '<div class="pv-gallery">' + thumbs + '</div>' + (gallery.length > 6 ? '<div class="pv-meta">+ ' + (gallery.length - 6) + ' more photo(s)</div>' : '') : '') +
+          '</div>';
+      }
+      screen.innerHTML = html;
+      note.innerHTML = live ? '<span class="badge">Will be visible</span> Visitors see this as soon as you save.'
+        : '<span class="badge warn">Draft</span> Saved but hidden from visitors until you publish it.';
+    }
+
+    var timer = null;
+    var queue = function () { clearTimeout(timer); timer = setTimeout(draw, 120); };
+    form.addEventListener('input', queue);
+    form.addEventListener('change', queue);
+    pane.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pv-size]');
+      if (!b) return;
+      var size = b.getAttribute('data-pv-size');
+      stage.className = 'pv-stage ' + size;
+      Array.prototype.forEach.call(pane.querySelectorAll('[data-pv-size]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+    draw();
   }
 
   /* ---------- Content ---------- */
@@ -3033,6 +3182,7 @@ function snbStartAdmin() {
         '<button type="submit" form="post-form" class="btn" id="post-save" data-busy="Saving…">Save</button>'
     });
     var form = m.el.querySelector('#post-form');
+    attachPreview(m, form, { type: p.type, rating: p.rating });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
