@@ -811,6 +811,33 @@ h2 { letter-spacing: -.025em; }
 .site-footer a[href^="mailto:"] { font-size: .92rem; overflow-wrap: normal; word-break: normal; }
 @media (max-width: 1100px) { .site-footer a[href^="mailto:"] { overflow-wrap: anywhere; } }
 
+/* inquiry form with the date calendar beside it */
+.contact-layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(1.5rem, 3.5vw, 3rem); }
+.contact-aside { display: grid; gap: 2rem; align-content: start; min-width: 0; }
+.contact-aside h3 { margin-bottom: .5em; }
+.pick-cal-help { margin: 0 0 .9rem; color: var(--muted); font-size: .93rem; }
+.pick-cal .cal { max-width: none; padding: 1rem; }
+.pick-cal .cal-head h3 { font-size: 1.15rem; }
+.pick-cal .cal-grid { gap: 4px; }
+.pick-cal .cal-grid button { aspect-ratio: 1 / .82; font-size: .88rem; border-radius: 9px; }
+.pick-cal .legend { font-size: .78rem; gap: .3rem .9rem; }
+.pick-cal .cal-day { margin-top: 1rem; padding: .9rem; }
+.pick-cal [data-act="book-date"] { display: none; }   /* the day itself already fills the form here */
+.pick-cal-status { margin: .8rem 0 0; min-height: 1.5em; font-size: .92rem; font-weight: 600; color: var(--green); display: flex; align-items: center; gap: .35rem; }
+.pick-cal-status .ms { font-size: 20px; }
+@keyframes just-set { from { box-shadow: 0 0 0 4px rgba(0, 168, 89, .45); background: var(--mint-soft); } }
+.field input.just-set { animation: just-set 1.6s ease-out; }
+@media (max-width: 920px) { .contact-layout { grid-template-columns: 1fr; } }
+
+/* long-form text blocks: centred column, justified on screens wide enough for it */
+.feature-card .section-head { margin-inline: auto; text-align: center; }
+.feature-card .section-head .eyebrow { justify-content: center; }
+.feature-card .prose { margin-inline: auto; }
+.feature-card .actions { justify-content: center; }
+@media (min-width: 560px) {
+  .feature-card .prose p, .modal .prose.center-block p { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal-pending { opacity: 1; transform: none; }
@@ -2052,12 +2079,22 @@ var SNB = (function () {
       options.map(function (o) { return '<option' + (o === selected ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
   }
 
+  function pickedText(iso) { return icon('check_circle') + ' Preferred schedule set to ' + esc(SNB.fmtDate(iso)) + '.'; }
+
   R.booking_form = function (s) {
     var gf = safeUrl(cfg.google_form_url);
     var services = serviceNames().concat(['Not sure yet / General inquiry']);
     var side = contactItems().map(function (c) {
       return '<div class="item">' + icon(c[0]) + '<div><b>' + esc(c[1]) + '</b><a href="' + esc(safeUrl(c[3])) + '"' + (/^https?:/.test(c[3]) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(c[2]) + '</a></div></div>';
     }).join('') + (cfg.contact_address ? '<div class="item">' + icon('location_on') + '<div><b>Based in</b><span>' + esc(cfg.contact_address) + '</span><small>We travel to your school, parish or venue.</small></div></div>' : '');
+    // When the page also has a calendar section, the calendar sits beside the form instead of in a
+    // block of its own: choosing an open day fills in "Preferred schedule".
+    var calSec = pageSections(s.page).filter(function (x) { return x.type === 'calendar'; })[0];
+    var pickCal = calSec ? '<section class="pick-cal" id="sec-' + esc(calSec.id) + '" aria-labelledby="pick-cal-title">' +
+      '<h3 id="pick-cal-title">' + esc(calSec.title || 'Choose a date') + '</h3>' +
+      '<p class="pick-cal-help">Tap an open day and it is filled in as your preferred schedule in the form.</p>' +
+      '<div class="cal" data-cal>' + calendarInner() + '</div>' +
+      '<p class="pick-cal-status" id="pick-cal-status" role="status">' + (state.picked ? pickedText(state.picked) : '') + '</p></section>' : '';
     var form = '<form class="form-card" id="booking-form" novalidate aria-labelledby="booking-title">' +
       '<div class="form-error" id="bk-summary" role="alert" tabindex="-1" hidden></div>' +
       '<fieldset><legend>About you</legend><div class="form-grid">' +
@@ -2077,7 +2114,8 @@ var SNB = (function () {
       (gf ? '<a class="btn btn-ghost" href="' + esc(gf) + '" target="_blank" rel="noopener">Use our Google Form instead</a>' : '') + '</div></form>';
     return wrapSection(s, '', '<div class="contact-layout"><div><div class="section-head"><span class="eyebrow">' + esc(s.subtitle || 'Inquiry form') + '</span><h2 id="booking-title">' + esc(s.title || 'Tell us about your group') + '</h2>' +
       (s.body ? '<p>' + SNB.inline(s.body) + '</p>' : '') + '</div>' + form + '</div>' +
-      '<aside aria-label="Other ways to reach us"><h3>Reach us directly</h3><div class="contact-side">' + side + '</div></aside></div>');
+      '<aside class="contact-aside">' + pickCal +
+      '<section aria-label="Other ways to reach us"><h3>Reach us directly</h3><div class="contact-side">' + side + '</div></section></aside></div>');
   };
 
   /* =====================================================================
@@ -2371,8 +2409,10 @@ var SNB = (function () {
         var lead = list.filter(function (s) { return s.type === 'intro' || s.type === 'hero'; });
         var formSec = list.filter(function (s) { return s.type === 'booking_form'; });
         // The calendar comes straight after the form because choosing a day fills in the form's date.
+        // The calendar is drawn beside the form (see R.booking_form), so its own block is skipped.
         var calSec = formSec.length ? list.filter(function (s) { return s.type === 'calendar'; }) : [];
         var rest = list.filter(function (s) { return lead.indexOf(s) === -1 && formSec.indexOf(s) === -1 && calSec.indexOf(s) === -1; });
+        calSec = [];
         if (formSec.length) {
           // Text written when the form sat at the bottom ("fill out the form below") is corrected for display only.
           var up = function (t) { return String(t || '').replace(/\b(form|request) below\b/gi, '$1 above'); };
@@ -2725,7 +2765,16 @@ var SNB = (function () {
       if (state.calSel >= SNB.todayIso() && !eventsByDay()[state.calSel]) {
         state.picked = state.calSel;
         var input = document.getElementById('bk-date');
-        if (input) input.value = state.picked;
+        if (input) {
+          input.value = state.picked;
+          input.classList.remove('just-set'); void input.offsetWidth; input.classList.add('just-set');
+        }
+      }
+      var pickStatus = document.getElementById('pick-cal-status');
+      if (pickStatus) {
+        pickStatus.innerHTML = state.calSel < SNB.todayIso() ? 'That day has passed. Please choose a later date.'
+          : eventsByDay()[state.calSel] ? 'We already have an activity that day. Please choose another date, or tell us in the form if it must be this one.'
+          : pickedText(state.calSel);
       }
       redrawCalendars(state.calSel);
     } else if (t.hasAttribute('data-person')) {
