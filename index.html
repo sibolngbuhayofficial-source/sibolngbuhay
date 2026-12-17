@@ -51,21 +51,21 @@
   --text: #33423a;           /* body */
   --muted: #586860;          /* secondary text (AA on white and sand) */
   --paper: #ffffff;
-  --surface: #f3f8f4;        /* light neutral band with a hint of the brand green */
-  --sand: #f3f8f4;
+  --surface: #f8f9fa;        /* light neutral band: white pages with soft grey bands */
+  --sand: #f8f9fa;
   --white: #ffffff;
-  --line: #dde2db;
-  --line-soft: #e9ece6;
+  --line: #dadce0;
+  --line-soft: #e8eaed;
   --danger: #b3261e;
   --warn: #8a5300;
   /* Supporting tones, all taken from the outdoors so they sit beside the brand green: sky, sun and
      leaf. The first value of each pair is dark enough for text (AA on white and on its own soft
      tint); the "pop" values are for decoration only. Red is kept for errors and warnings alone. */
-  --blue: #1f5fa8;   --blue-soft: #e7f1fa;   --blue-pop: #5b9bd8;    /* sky */
-  --yellow: #7a5200; --yellow-soft: #fbf3dc; --yellow-pop: #d9a520;  /* sun */
+  --blue: #1f5fa8;   --blue-soft: #e8f0fe;   --blue-pop: #5b9bd8;    /* sky */
+  --yellow: #7a5200; --yellow-soft: #fef7e0; --yellow-pop: #d9a520;  /* sun */
   --leaf: #4a6400;   --leaf-soft: #eef4d8;   --leaf-pop: #8aa62a;    /* leaf */
   --red: #b3261e;    --red-soft: #fce8e6;
-  --green-soft: #e3f4ea;                     --green-pop: #2f9e63;
+  --green-soft: #e6f4ea;                     --green-pop: #2f9e63;
   --radius: 14px;
   --radius-sm: 10px;
   --radius-lg: 22px;
@@ -253,7 +253,7 @@ main a, main p, main li, main h1, main h2, main h3 { overflow-wrap: break-word; 
 .center .actions, .section-head.center .actions { justify-content: center; }
 
 /* inner page header */
-.page-head { padding: clamp(2.25rem, 5vw, 3.75rem) 0 clamp(1.25rem, 3vw, 2rem); background: var(--surface); border-bottom: 1px solid var(--line-soft); }
+.page-head { padding: clamp(2.25rem, 5vw, 3.75rem) 0 clamp(1.25rem, 3vw, 2rem); background-color: var(--surface); }
 .page-head h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); max-width: 18ch; margin-bottom: .35em; }
 .page-head p { color: var(--muted); font-size: 1.1rem; max-width: 62ch; margin: 0; }
 .crumb { display: flex; width: fit-content; align-items: center; gap: .3rem; font-size: .9rem; font-weight: 600; text-decoration: none; margin-bottom: 1.1rem; }
@@ -336,7 +336,7 @@ button.chip.active, button.chip[aria-pressed="true"] { background: var(--green);
 .btn:hover .ms, .link-arrow:hover .ms { transform: translateX(3px); }
 
 /* ---------- HOME: hero ---------- */
-.hero-home { padding: clamp(2rem, 5vw, 4.25rem) 0 clamp(2.5rem, 6vw, 4.75rem); background: linear-gradient(180deg, var(--surface), #fff); overflow: hidden; }
+.hero-home { padding: clamp(2rem, 5vw, 4.25rem) 0 clamp(2.5rem, 6vw, 4.75rem); background: #fff; overflow: hidden; }
 .hero-home .grid2 { display: grid; gap: clamp(2rem, 5vw, 4rem); grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; }
 .hero-home h1 { font-size: clamp(2.4rem, 6vw, 4.3rem); line-height: 1.04; margin-bottom: .45em; }
 .hero-home h1 em { font-style: normal; color: var(--green); font-weight: 600; background: linear-gradient(transparent 70%, var(--mint) 70%, var(--mint) 93%, transparent 93%); padding: 0 .08em; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -624,10 +624,13 @@ a.cal-row:hover { border-color: var(--green); color: var(--green); }
 .deck-notes li { border-top: 1px solid var(--line); padding-top: 1.1rem; }
 .deck-notes h3 { font-family: var(--font-body, inherit); font-size: 1rem; font-weight: 700; color: var(--green); margin: 0 0 .3rem; letter-spacing: 0; }
 .deck-notes p { margin: 0; color: var(--muted); font-size: .96rem; line-height: 1.6; }
+.deck-split.brief { grid-template-rows: 1fr auto auto 1fr; grid-template-areas: "deck ." "deck head" "deck notes" "deck ."; }
+.deck-split.brief .deck-notes li { border-top: 0; padding-top: 0; }
+.deck-split.brief .deck-notes p { font-size: 1.05rem; }
 .deck-split.solo { display: block; }
 .deck-split.solo .deck { max-width: 720px; margin: 0 auto; }
 @media (max-width: 900px) {
-  .deck-split { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "deck" "notes"; grid-template-rows: auto; row-gap: 1.5rem; }
+  .deck-split, .deck-split.brief { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "deck" "notes"; grid-template-rows: auto; row-gap: 1.5rem; }
   .deck-split .deck-head .section-head { margin-bottom: 0; }
 }
 .deck { max-width: 720px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(.5rem, 1.5vw, .9rem); }
@@ -659,7 +662,7 @@ a.cal-row:hover { border-color: var(--green); color: var(--green); }
 
 /* footer */
 .site-footer { background: var(--ink); color: #c9d6ce; margin-top: auto; }
-.site-footer .cols { display: grid; gap: 2rem 2.5rem; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); padding: clamp(2.5rem, 6vw, 4rem) 0 2.5rem; align-items: start; }
+.site-footer .cols { display: grid; gap: 2rem 2.5rem; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1.25fr); padding: clamp(2.5rem, 6vw, 4rem) 0 2.5rem; align-items: start; }
 .site-footer .about { max-width: 34ch; }
 .site-footer .f-brand { display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem; }
 .site-footer .logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: #fff; }
@@ -697,7 +700,7 @@ h2 { letter-spacing: -.025em; }
 .collage .art.kite { right: -9%; top: -13%; width: 27%; color: var(--green); opacity: .55; transform: rotate(10deg); }
 .collage .art.plane { left: -30%; bottom: -13%; width: 44%; color: var(--green-2); opacity: .8; }
 .collage.enter > .art { animation: rise-in .9s var(--ease) .55s both; }
-.hero-home { background: linear-gradient(180deg, var(--surface), #fff); }
+.hero-home { background: #fff; }
 .hero-meta .ms { color: var(--green-2); }
 @media (max-width: 900px) { .collage .art.kite { right: -4%; } .collage .art.plane { left: -7%; bottom: -15%; width: 40%; } .collage { margin-bottom: 2.5rem; } }
 
@@ -796,6 +799,17 @@ h2 { letter-spacing: -.025em; }
 .story-form .check.consent { padding: .85rem 1rem; border-radius: 14px; background: var(--green-soft); color: var(--ink); margin: 0; }
 .story-form input:disabled { background: #f1f3f4; color: var(--muted); }
 
+
+/* home: events beside a short prompt (the calendar itself lives on the Events and Contact pages) */
+.ev-layout.home { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.ev-aside { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 1.6rem 1.6rem 1.7rem; }
+.ev-aside > svg { width: 150px; height: auto; color: var(--green-2); display: block; margin: -.2rem 0 .6rem -.4rem; }
+.ev-aside h3 { font-size: 1.25rem; margin-bottom: .4em; }
+.ev-aside p { color: var(--muted); margin: 0 0 1.1rem; }
+.ev-aside .actions { margin-top: 0; }
+@media (max-width: 960px) { .ev-layout.home { grid-template-columns: 1fr; } }
+.site-footer a[href^="mailto:"] { font-size: .92rem; overflow-wrap: normal; word-break: normal; }
+@media (max-width: 1100px) { .site-footer a[href^="mailto:"] { overflow-wrap: anywhere; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -933,6 +947,16 @@ table.data .sub { font-size: .8rem; color: var(--muted); }
   .pv > summary { display: block; cursor: pointer; font-weight: 700; color: var(--green); padding: .2rem 0; }
   .pv[open] > summary { margin-bottom: .6rem; }
   .pv-top strong { display: none; }
+}
+/* dashboard lists on phones: each row becomes a card, so status and actions are never off-screen */
+@media (max-width: 700px) {
+  table.data.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  table.data.stack, table.data.stack tbody, table.data.stack tr, table.data.stack td { display: block; width: auto; }
+  table.data.stack tr { padding: .85rem 1rem; border-bottom: 1px solid var(--line-soft); }
+  table.data.stack td { padding: .15rem 0; border: 0; }
+  table.data.stack td[data-label]:not([data-label="Title"]):not([data-label="Section"]) { display: flex; gap: .6rem; align-items: baseline; font-size: .9rem; }
+  table.data.stack td[data-label]:not([data-label="Title"]):not([data-label="Section"])::before { content: attr(data-label); flex: none; width: 4.2rem; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  table.data.stack td.actions-cell { display: flex; flex-wrap: wrap; gap: .25rem; margin: .4rem 0 0 -.6rem; white-space: normal; }
 }
 </style>
 
@@ -1187,9 +1211,19 @@ var SNB = (function () {
     });
   }
 
+  /**
+   * The "how scheduling works" steps live on the Contact page, next to the inquiry form. When the
+   * Contact page has a published steps section, a steps section on Home is not repeated there.
+   * The dashboard uses the same rule to tell the admin where the section appears.
+   */
+  function shownOnContactInstead(section, all) {
+    if (!section || section.page !== 'home' || section.type !== 'steps') return false;
+    return (all || []).some(function (x) { return x.page === 'contact' && x.type === 'steps' && (x.status || 'Published') === 'Published'; });
+  }
+
   return {
     MONTHS: MONTHS, esc: esc, safeUrl: safeUrl, md: md, inline: inline, fmtDate: fmtDate, todayIso: todayIso,
-    initials: initials, toast: toast, call: call, withButton: withButton, modal: modal, confirm: confirmBox
+    initials: initials, toast: toast, call: call, withButton: withButton, modal: modal, confirm: confirmBox, shownOnContactInstead: shownOnContactInstead
   };
 })();
 
@@ -1553,14 +1587,20 @@ var SNB = (function () {
     var all = byType('event');
     var up = all.filter(isUpcoming).sort(function (a, b) { return String(a.date || '9999').localeCompare(String(b.date || '9999')); });
     var past = eventsNewestFirst().filter(function (p) { return !isUpcoming(p); });
-    var list = '<div><h3 class="ev-sub">Upcoming</h3>' + (up.length ? '<div class="ev-list">' + up.slice(0, 4).map(eventRow).join('') + '</div>'
-      : '<p class="note" style="margin:.5rem 0 0">No public activities are scheduled yet. Dates are added here as they are confirmed, or you can ' +
-        '<a href="' + esc(href('contact')) + '" data-inquire="">request a schedule for your group</a>.</p>') +
-      (past.length ? '<h3 class="ev-sub">Recently completed</h3><div class="ev-list">' + past.slice(0, 4).map(eventRow).join('') + '</div>' : '') + '</div>';
+    // Upcoming activities when there are any; otherwise the most recent ones, so the section is never empty.
+    // The full calendar is on the Events page (and beside the inquiry form), so it is linked rather than repeated.
+    var rows = up.length ? up.slice(0, 4) : past.slice(0, 4);
+    var label = up.length ? 'Upcoming' : 'Recently completed';
+    var side = '<aside class="ev-aside">' + ART.plane + '<h3>' + (up.length ? 'Want to join or host one?' : 'Planning your next activity?') + '</h3>' +
+      '<p>' + (up.length ? 'See every date on the calendar, or ask about a schedule for your own group.'
+        : 'New dates appear here as they are confirmed. Check the calendar for open days, or tell us the date you have in mind.') + '</p>' +
+      '<div class="actions">' + navLink('events', icon('calendar_month') + ' Open the calendar', 'btn btn-outline btn-sm') +
+      inquireLink('', 'Request a schedule', 'btn btn-sm') + '</div></aside>';
     return '<section class="section sand" id="sec-' + esc(s.id) + '"><div class="wrap"><div class="head-row">' +
       head({ subtitle: s.subtitle || 'Events and Activities', title: s.title || 'Events and Activities', body: s.body }) +
       navLink('events', 'All events and photos ' + icon('arrow_forward'), 'link-arrow') + '</div>' +
-      '<div class="ev-layout">' + list + '<div class="cal" data-cal>' + calendarInner() + '</div></div></div></section>';
+      '<div class="ev-layout home"><div><h3 class="ev-sub">' + label + '</h3>' +
+      (rows.length ? '<div class="ev-list">' + rows.map(eventRow).join('') + '</div>' : '<p class="note">No activities have been posted yet.</p>') + '</div>' + side + '</div></div></section>';
   }
 
   /**
@@ -1615,7 +1655,7 @@ var SNB = (function () {
     html += identityBlock(mission, pillars);
     html += impactBlock(stats);
     // Any other section an admin has placed on the home page keeps its place here.
-    html += list.filter(function (s) { return !used[s.id]; }).map(renderSection).join('');
+    html += list.filter(function (s) { return !used[s.id] && !SNB.shownOnContactInstead(s, sections); }).map(renderSection).join('');
     if (events) html += homeEvents(events);
     if (stories) html += R.stories(stories);
     return html + ctaBlock();
@@ -1680,12 +1720,16 @@ var SNB = (function () {
       // Presentation on the left; the section's heading and its text items (the same content the deck
       // summarises, editable in Pages & Sections) on the right. On narrow screens: heading, deck, details.
       var norm = function (t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); };
-      var notes = (s.items || []).filter(function (it) { return it.title || it.body; }).map(function (it) {
+      // Points that only restate a pillar already shown on this page ("Pananampalataya …") are left out.
+      var pillarNames = [];
+      pageSections(s.page).forEach(function (x) { if (x.type === 'pillars') (x.items || []).forEach(function (it) { if (it.title) pillarNames.push(norm(it.title)); }); });
+      var repeatsPillar = function (it) { var t = norm(it.title); return !!t && pillarNames.some(function (n) { return n && t.indexOf(n) === 0; }); };
+      var notes = (s.items || []).filter(function (it) { return (it.title || it.body) && !repeatsPillar(it); }).map(function (it) {
         // An item that only repeats the section heading keeps its text but not a second copy of the title.
         var repeat = norm(it.title) === norm(s.title);
         return '<li>' + (it.title && !repeat ? '<h3>' + esc(it.title) + '</h3>' : '') + (it.body ? '<p>' + SNB.inline(it.body) + '</p>' : '') + '</li>';
       }).join('');
-      return wrapSection(s, '', '<div class="deck-split' + (notes ? '' : ' solo') + '">' +
+      return wrapSection(s, '', '<div class="deck-split' + (notes ? (notes.split('<li>').length <= 2 ? ' brief' : '') : ' solo') + '">' +
         '<div class="deck"><div class="frame"><iframe src="' + esc(base + '/embed?start=' + (reduceMotion ? 'false' : 'true') + '&loop=true&delayms=5000') + '" title="' + esc((s.title || 'Sibol ng Buhay') + ' — presentation slides') + '" loading="lazy" allowfullscreen></iframe></div>' +
         '<div class="actions"><a class="btn btn-outline btn-sm" href="' + esc(base + (published ? '/pub?start=true&loop=true&delayms=5000' : '/present')) + '" target="_blank" rel="noopener">' + icon('fullscreen') + ' Full screen</a></div></div>' +
         '<div class="deck-head">' + head(s) + '</div>' +
@@ -2326,8 +2370,21 @@ var SNB = (function () {
         // Inquiry first: the form follows the page introduction, the supporting information comes after it.
         var lead = list.filter(function (s) { return s.type === 'intro' || s.type === 'hero'; });
         var formSec = list.filter(function (s) { return s.type === 'booking_form'; });
-        var rest = list.filter(function (s) { return lead.indexOf(s) === -1 && formSec.indexOf(s) === -1; });
-        list = lead.concat(formSec, rest);
+        // The calendar comes straight after the form because choosing a day fills in the form's date.
+        var calSec = formSec.length ? list.filter(function (s) { return s.type === 'calendar'; }) : [];
+        var rest = list.filter(function (s) { return lead.indexOf(s) === -1 && formSec.indexOf(s) === -1 && calSec.indexOf(s) === -1; });
+        if (formSec.length) {
+          // Text written when the form sat at the bottom ("fill out the form below") is corrected for display only.
+          var up = function (t) { return String(t || '').replace(/\b(form|request) below\b/gi, '$1 above'); };
+          var fix = function (sec) {
+            var c = {}; for (var k in sec) c[k] = sec[k];
+            c.body = up(sec.body); c.subtitle = up(sec.subtitle);
+            c.items = (sec.items || []).map(function (it) { var n = {}; for (var k2 in it) n[k2] = it[k2]; n.body = up(it.body); return n; });
+            return c;
+          };
+          calSec = calSec.map(fix); rest = rest.map(fix);
+        }
+        list = lead.concat(formSec, calSec, rest);
       }
       var opens = list[0] && ['intro', 'hero', 'richtext'].indexOf(list[0].type) !== -1;
       var meta = PAGES[state.page] || {};
@@ -3132,13 +3189,16 @@ function snbStartAdmin() {
   function postTable(list) {
     var rows = list.map(function (p) {
       var pub = p.status === 'Published';
-      return '<tr><td><div class="title">' + esc(p.title || '(untitled)') + '</div><div class="sub">' + esc(p.category || p.author || '') + '</div></td>' +
-        '<td>' + esc(TYPE_LABELS[p.type] || p.type) + '</td><td>' + esc(SNB.fmtDate(p.date) || '—') + '</td><td>' + statusBadge(p.status || 'Draft') + '</td>' +
+      // Stories have no title of their own: show who wrote it and how it starts.
+      var words = String(p.body || '').replace(/\s+/g, ' ').trim();
+      var name = p.title || (p.type === 'story' ? (p.author || 'Anonymous') + (words ? ': “' + words.substring(0, 60) + (words.length > 60 ? '…' : '') + '”' : '') : '(untitled)');
+      return '<tr><td data-label="Title"><div class="title">' + esc(name) + '</div><div class="sub">' + esc(p.category || p.author || '') + '</div></td>' +
+        '<td data-label="Type">' + esc(TYPE_LABELS[p.type] || p.type) + '</td><td data-label="Date">' + esc(SNB.fmtDate(p.date) || '—') + '</td><td data-label="Status">' + statusBadge(p.status || 'Draft') + '</td>' +
         '<td class="actions-cell"><button type="button" class="btn btn-ghost btn-sm" data-act="edit-post" data-id="' + esc(p.id) + '">Edit</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-post" data-id="' + esc(p.id) + '" data-busy="Saving…">' + (pub ? 'Unpublish' : 'Publish') + '</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-act="delete-post" data-id="' + esc(p.id) + '" style="color:var(--danger)">Delete</button></td></tr>';
     }).join('');
-    return '<div class="table-wrap"><table class="data"><thead><tr><th>Title</th><th>Type</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    return '<div class="table-wrap"><table class="data stack"><thead><tr><th>Title</th><th>Type</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
   function vContent() {
@@ -3207,8 +3267,11 @@ function snbStartAdmin() {
     var list = state.data.sections.filter(function (s) { return s.page === state.secPage; }).sort(function (a, b) { return a.order - b.order; });
     var rows = list.map(function (s) {
       var typeLabel = (SECTION_TYPES.filter(function (t) { return t[0] === s.type; })[0] || [s.type, s.type])[1].split(' — ')[0];
-      return '<tr><td>' + esc(s.order) + '</td><td><div class="title">' + esc(s.title || s.subtitle || '(no heading)') + '</div><div class="sub">' + esc(typeLabel) +
-        (s.items.length ? ' · ' + s.items.length + ' item(s)' : '') + '</div></td><td>' + statusBadge(s.status) + '</td>' +
+      var moved = SNB.shownOnContactInstead(s, state.data.sections) && s.status === 'Published';
+      return '<tr><td data-label="Order">' + esc(s.order) + '</td><td data-label="Section"><div class="title">' + esc(s.title || s.subtitle || '(no heading)') + '</div><div class="sub">' + esc(typeLabel) +
+        (s.items.length ? ' · ' + s.items.length + ' item(s)' : '') + '</div>' +
+        (moved ? '<div class="sub" style="color:var(--warn)">Not repeated on Home: these steps are shown on the Contact page.</div>' : '') +
+        '</td><td data-label="Status">' + statusBadge(s.status) + '</td>' +
         '<td class="actions-cell"><button type="button" class="btn btn-ghost btn-sm" data-act="edit-section" data-id="' + esc(s.id) + '">Edit</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-section" data-id="' + esc(s.id) + '" data-busy="Saving…">' + (s.status === 'Published' ? 'Hide' : 'Show') + '</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-act="delete-section" data-id="' + esc(s.id) + '" style="color:var(--danger)">Delete</button></td></tr>';
@@ -3216,7 +3279,7 @@ function snbStartAdmin() {
     return pageHead('Pages &amp; Sections', 'Each page is a stack of sections shown in “Order”. Edit text and images, hide a section, or add a new one.',
       '<button type="button" class="btn btn-sm" data-act="new-section" id="btn-new-section">+ Add section</button>') +
       '<div class="panel"><div class="panel-head"><div class="tabs">' + chips + '</div></div>' +
-      (rows ? '<div class="table-wrap"><table class="data"><thead><tr><th>Order</th><th>Section</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+      (rows ? '<div class="table-wrap"><table class="data stack"><thead><tr><th>Order</th><th>Section</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
         : '<div class="panel-body"><div class="empty">This page has no sections yet.</div></div>') + '</div>' +
       (state.secPage === 'home' ? '<p class="note">The home page banner image is set in Site Settings → Hero banner.</p>' : '');
   }
@@ -3315,6 +3378,8 @@ function snbStartAdmin() {
     var groups = {};
     var order = [];
     state.data.config.forEach(function (c) {
+      if (RETIRED_SETTINGS.indexOf(c.key) !== -1) return;   // kept in the Sheet, no longer used by the design
+      if (SETTING_LABELS[c.key]) { var copy = {}; for (var k in c) copy[k] = c[k]; copy.label = SETTING_LABELS[c.key]; c = copy; }
       var g = c.group || 'General';
       if (!groups[g]) { groups[g] = []; order.push(g); }
       groups[g].push(c);
@@ -3329,10 +3394,18 @@ function snbStartAdmin() {
           preview + '</div>';
       }).join('') + '</div>';
     }).join('');
-    return pageHead('Site Settings', 'Title, hero banner, mission and vision, contact details, images and social links.',
+    return pageHead('Site Settings', 'Title, home page headline, mission and vision, contact details, logo and social links.',
       '<button type="button" class="btn btn-sm" data-act="save-config" id="btn-save-config" data-busy="Saving…">Save changes</button>') +
       slidesPanel() + '<div class="panel"><div class="panel-body" id="config-form">' + html + '</div></div>';
   }
+
+  // The home page no longer uses a banner image; its row stays in the Sheet untouched but is not offered for editing.
+  var RETIRED_SETTINGS = ['hero_image_url'];
+  // Clearer wording for settings whose label in older Sheets describes the previous design.
+  var SETTING_LABELS = {
+    hero_title: 'Home page headline (leave empty to use “Growing Together. Leading with Purpose.”)',
+    hero_subtitle: 'Home page text under the headline (leave empty to use the standard text)'
+  };
 
   /* ---------- Admins & Security ---------- */
   function vAdmins() {
