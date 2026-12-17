@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=account_tree,add,admin_panel_settings,arrow_back,arrow_forward,article,calendar_month,call,celebration,chat,check_circle,chevron_left,chevron_right,church,dashboard,description,eco,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,grid_view,groups,hiking,inbox,location_on,lock,logout,mail,menu,open_in_new,pause,photo_library,play_arrow,public,rate_review,schedule,search,search_off,self_improvement,settings,slideshow,spa,target,today,view_carousel,visibility,volunteer_activism,web&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=account_tree,add,admin_panel_settings,arrow_back,arrow_forward,article,calendar_month,call,celebration,chat,check_circle,chevron_left,chevron_right,church,dashboard,delete,description,eco,edit,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,grid_view,groups,hiking,inbox,location_on,lock,logout,mail,menu,open_in_new,pause,photo_library,play_arrow,public,rate_review,schedule,search,search_off,self_improvement,settings,slideshow,spa,target,today,view_carousel,view_list,visibility,volunteer_activism,web&display=block" rel="stylesheet">
 <style>
 /* =====================================================================
    Sibol ng Buhay — design system (public site + admin dashboard)
@@ -988,6 +988,29 @@ table.data .sub { font-size: .8rem; color: var(--muted); }
   table.data.stack td[data-label]:not([data-label="Title"]):not([data-label="Section"])::before { content: attr(data-label); flex: none; width: 4.2rem; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   table.data.stack td.actions-cell { display: flex; flex-wrap: wrap; gap: .25rem; margin: .4rem 0 0 -.6rem; white-space: normal; }
 }
+/* dashboard: card view for events and other content */
+.page-actions, .adm-head .actions { align-items: center; }
+.pc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 1rem; padding: 1.1rem 1.25rem 1.3rem; }
+.pc { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; transition: box-shadow .2s var(--ease), border-color .2s; }
+.pc:hover { box-shadow: var(--shadow-sm); border-color: #c4c9ce; }
+.pc.draft { background: #fffdf6; border-style: dashed; }
+.pc-top { position: relative; aspect-ratio: 16 / 9; background: var(--mint-soft); display: grid; place-items: center; color: var(--green); overflow: hidden; }
+.pc-top > .ms { font-size: 40px; opacity: .8; }
+.pc-top img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pc-top.story { aspect-ratio: auto; display: flex; justify-content: space-between; align-items: center; padding: .9rem 1rem; background: var(--green-soft); }
+.pc-top.story .avatar.sm { background: var(--green); color: #fff; }
+.pc-top.story > .ms { font-size: 30px; }
+.pc-date { position: absolute; left: .7rem; top: .7rem; min-width: 52px; text-align: center; background: #fff; color: var(--deep); border-radius: 12px; padding: .35rem .5rem; line-height: 1.1; box-shadow: var(--shadow-sm); }
+.pc-date b { display: block; font-size: 1.2rem; font-weight: 600; }
+.pc-date small { font-size: .66rem; text-transform: uppercase; letter-spacing: .05em; }
+.pc-body { padding: .9rem 1rem .4rem; flex: 1; min-width: 0; }
+.pc-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .55rem; }
+.pc h3 { font-family: var(--font-body); font-size: 1rem; font-weight: 700; letter-spacing: 0; line-height: 1.35; margin: 0 0 .25rem; overflow-wrap: anywhere; }
+.pc-meta { margin: 0 0 .4rem; font-size: .84rem; color: var(--muted); overflow-wrap: anywhere; }
+.pc-text { margin: 0; font-size: .88rem; color: var(--text); line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.pc-actions { display: flex; align-items: center; gap: .25rem; padding: .6rem .75rem .75rem; }
+.pc-actions .btn .ms { font-size: 18px; }
+.pc-actions .pc-del { margin-left: auto; color: var(--danger); padding-inline: .55rem; }
 </style>
 
 <style>
@@ -2847,7 +2870,8 @@ function snbStartAdmin() {
   var boot = window.__BOOT__ || {};
   var TOKEN_KEY = 'snb_admin_token';
 
-  var state = { token: '', me: null, data: null, view: 'overview', queueTab: 'Pending', postType: 'all', secPage: 'home' };
+  var state = { token: '', me: null, data: null, view: 'overview', queueTab: 'Pending', postType: 'all', secPage: 'home', listView: 'cards' };
+  try { if (localStorage.getItem('snb_admin_view') === 'list') state.listView = 'list'; } catch (err) { /* private mode: cards */ }
   var EVENT_TRACKS = ['Team Building', 'Leadership Trainings', 'Guide and Retreats', 'Holistic Formation Activities', 'Organizational Planning and Development', 'Youth Camp', 'Recollection', 'Community Activity'];
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function icon(name) { return '<span class="ms" aria-hidden="true">' + name + '</span>'; }
@@ -3003,7 +3027,7 @@ function snbStartAdmin() {
   }
 
   function pageHead(title, sub, actions) {
-    return '<header><div><h1>' + title + '</h1><p>' + sub + '</p></div><div class="row-actions" style="display:flex;gap:.5rem;flex-wrap:wrap">' + (actions || '') + '</div></header>';
+    return '<header><div><h1>' + title + '</h1><p>' + sub + '</p></div><div class="row-actions" style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">' + (actions || '') + '</div></header>';
   }
 
   /* ---------- Overview ---------- */
@@ -3084,6 +3108,47 @@ function snbStartAdmin() {
       '<button type="button" class="btn btn-ghost btn-sm" data-act="delete-post" data-id="' + esc(p.id) + '" style="color:var(--danger)">Delete</button></span></div>';
   }
 
+  /* ---------- Cards / List switch for events and other content ---------- */
+  function viewSwitch() {
+    var btn = function (v, label, ic) {
+      return '<button type="button" aria-pressed="' + (state.listView === v) + '" data-listview="' + v + '">' + icon(ic) + '<span>' + label + '</span></button>';
+    };
+    return '<div class="seg" role="group" aria-label="How to show this list">' + btn('cards', 'Cards', 'grid_view') + btn('list', 'List', 'view_list') + '</div>';
+  }
+  var TYPE_ICONS = { event: 'event', announcement: 'article', article: 'description', program: 'spa', gallery: 'photo_library', story: 'format_quote' };
+  function thumbUrl(p) {
+    var u = safeUrl(p.imageUrl) || safeUrl((p.gallery || [])[0]);
+    // Drive photos are requested small and as JPEG so a screen full of cards stays light.
+    return /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+=w\d+$/.test(u) ? u.replace(/=w\d+$/, '=w480-rj') : u;
+  }
+  function postName(p) {
+    var words = String(p.body || '').replace(/\s+/g, ' ').trim();
+    return p.title || (p.type === 'story' ? (p.author || 'Anonymous') + (words ? ': “' + words.substring(0, 60) + (words.length > 60 ? '…' : '') + '”' : '') : '(untitled)');
+  }
+  /** One event, program, story or other item as a card: picture, what it is, whether it is live, and its actions. */
+  function postCard(p) {
+    var pub = p.status === 'Published', isEvent = p.type === 'event', isStory = p.type === 'story';
+    var thumb = thumbUrl(p);
+    var words = String(isStory ? p.body : (p.summary || p.body || '')).replace(/[#*\[\]]/g, '').replace(/\s+/g, ' ').trim();
+    var when = p.date ? SNB.fmtDate(p.date) + (p.endDate && p.endDate !== p.date ? ' – ' + SNB.fmtDate(p.endDate) : '') : '';
+    var meta = (isEvent ? [when || 'No date yet', p.location] : isStory ? [when, p.category] : [p.category, when]).filter(Boolean).join(' · ');
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(p.date || '');
+    var top = isStory
+      ? '<div class="pc-top story"><span class="avatar sm" aria-hidden="true">' + esc(SNB.initials(p.author || 'A')) + '</span>' + icon('format_quote') + '</div>'
+      : '<div class="pc-top' + (thumb ? '' : ' plain') + '">' + icon(TYPE_ICONS[p.type] || 'article') +
+        (thumb ? '<img src="' + esc(thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+        (isEvent && m ? '<span class="pc-date"><b>' + Number(m[3]) + '</b><small>' + MON[Number(m[2]) - 1] + ' ' + m[1] + '</small></span>' : '') + '</div>';
+    return '<article class="pc' + (pub ? '' : ' draft') + '">' + top +
+      '<div class="pc-body"><div class="pc-tags"><span class="badge gray">' + esc(TYPE_LABELS[p.type] || p.type) + '</span>' + statusBadge(pub ? 'Published' : (p.status || 'Draft')) + '</div>' +
+      '<h3>' + esc(isStory ? (p.author || 'Anonymous') : (p.title || '(untitled)')) + '</h3>' +
+      (meta ? '<p class="pc-meta">' + esc(meta) + '</p>' : '') +
+      (words ? '<p class="pc-text">' + esc(words.substring(0, 180)) + '</p>' : '') + '</div>' +
+      '<div class="pc-actions"><button type="button" class="btn btn-tonal btn-sm" data-act="' + (isEvent ? 'edit-event' : 'edit-post') + '" data-id="' + esc(p.id) + '">' + icon('edit') + ' Edit</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-post" data-id="' + esc(p.id) + '" data-busy="Saving…">' + (pub ? (isEvent ? 'Hide' : 'Unpublish') : 'Publish') + '</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm pc-del" data-act="delete-post" data-id="' + esc(p.id) + '" aria-label="Delete ' + esc(postName(p)) + '">' + icon('delete') + '</button></div></article>';
+  }
+  function cardGrid(list) { return '<div class="pc-grid">' + list.map(postCard).join('') + '</div>'; }
+
   function vEvents() {
     var today = SNB.todayIso();
     var all = state.data.posts.filter(function (p) { return p.type === 'event'; });
@@ -3091,13 +3156,15 @@ function snbStartAdmin() {
       .sort(function (a, b) { return String(a.date || '9999').localeCompare(String(b.date || '9999')); });
     var past = all.filter(function (p) { return p.date && (p.endDate || p.date) < today; })
       .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    var cards = state.listView === 'cards';
     return pageHead('Events &amp; Calendar', 'Events you publish appear in the website’s events list and on its calendar. Philippine holidays are shown on the calendar automatically.',
-      '<button type="button" class="btn" data-act="new-event" id="btn-new-event">' + icon('add') + ' New event</button>') +
+      viewSwitch() + '<button type="button" class="btn" data-act="new-event" id="btn-new-event">' + icon('add') + ' New event</button>') +
       '<div class="panel"><div class="panel-head"><h2>Upcoming events (' + upcoming.length + ')</h2></div>' +
-      (upcoming.map(function (p) { return eventRow(p, false); }).join('') ||
-        '<div class="panel-body"><div class="empty">No upcoming events yet. Click “New event” to announce your next activity.</div></div>') + '</div>' +
+      (!upcoming.length ? '<div class="panel-body"><div class="empty">No upcoming events yet. Click “New event” to announce your next activity.</div></div>'
+        : cards ? cardGrid(upcoming) : upcoming.map(function (p) { return eventRow(p, false); }).join('')) + '</div>' +
       '<div class="panel"><div class="panel-head"><h2>Past events (' + past.length + ')</h2></div>' +
-      (past.map(function (p) { return eventRow(p, true); }).join('') || '<div class="panel-body"><div class="empty">No past events.</div></div>') + '</div>';
+      (!past.length ? '<div class="panel-body"><div class="empty">No past events.</div></div>'
+        : cards ? cardGrid(past) : past.map(function (p) { return eventRow(p, true); }).join('')) + '</div>';
   }
 
   /** Short, plain-language form just for events. */
@@ -3269,9 +3336,9 @@ function snbStartAdmin() {
     }).join('');
     var addType = state.postType === 'all' ? 'announcement' : state.postType;
     return pageHead('Other Content', 'Announcements, articles, programs, gallery albums and stories. Events have their own screen.',
-      '<button type="button" class="btn btn-sm" data-act="new-post" data-type="' + addType + '" id="btn-new-post">+ Add ' + TYPE_LABELS[addType].toLowerCase() + '</button>') +
+      viewSwitch() + '<button type="button" class="btn btn-sm" data-act="new-post" data-type="' + addType + '" id="btn-new-post">+ Add ' + TYPE_LABELS[addType].toLowerCase() + '</button>') +
       '<div class="panel"><div class="panel-head"><div class="tabs">' + chips + '</div></div>' +
-      (list.length ? postTable(list) : '<div class="panel-body"><div class="empty">Nothing here yet. Use the Add button to create one.</div></div>') + '</div>';
+      (list.length ? (state.listView === 'cards' ? cardGrid(list) : postTable(list)) : '<div class="panel-body"><div class="empty">Nothing here yet. Use the Add button to create one.</div></div>') + '</div>';
   }
 
   function postEditor(post) {
@@ -3509,13 +3576,21 @@ function snbStartAdmin() {
   }
 
   root.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-view],[data-act],[data-mod],[data-qtab],[data-ptype],[data-spage]');
+    var t = e.target.closest('[data-view],[data-act],[data-mod],[data-qtab],[data-ptype],[data-spage],[data-listview]');
     if (!t) return;
     var a = function (n) { return t.getAttribute(n); };
     var id = a('data-id');
     if (t.hasAttribute('data-view')) { state.view = a('data-view'); renderView(); window.scrollTo(0, 0); return; }
     if (t.hasAttribute('data-qtab')) { state.queueTab = a('data-qtab'); renderView(); return; }
     if (t.hasAttribute('data-ptype')) { state.postType = a('data-ptype'); renderView(); return; }
+    if (t.hasAttribute('data-listview')) {
+      state.listView = a('data-listview') === 'list' ? 'list' : 'cards';
+      try { localStorage.setItem('snb_admin_view', state.listView); } catch (err) { /* not remembered in private mode */ }
+      renderView();
+      var again = document.querySelector('[data-listview="' + state.listView + '"]');
+      if (again) again.focus();
+      return;
+    }
     if (t.hasAttribute('data-spage')) { state.secPage = a('data-spage'); renderView(); return; }
     if (t.hasAttribute('data-mod')) { moderate(t, a('data-mod'), id); return; }
 
