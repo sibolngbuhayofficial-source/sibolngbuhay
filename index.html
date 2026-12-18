@@ -3005,7 +3005,7 @@ var SNB = (function () {
         '<h3 tabindex="-1" id="booking-done-title">Salamat! We received your inquiry.</h3>' +
         '<p>Reference code: <span class="ref">' + esc(res.reference) + '</span></p>' +
         (res.emailed ? '<p>We emailed a copy of this reference to <strong>' + esc(data.email) + '</strong>. If it is not in your inbox in a few minutes, please check your Spam folder.</p>'
-          : '<p>Please take note of this code; you can mention it when you follow up.</p>') +
+          : '<p>We could not email you a copy this time, so please take note of this code; you can mention it when you follow up.</p>') +
         '<p>Our team will review your request and get back to you using the contact details you provided.</p>' +
         '<div class="actions" style="justify-content:center">' + navLink('home', 'Back to home', 'btn btn-outline') + '</div></div></div>';
       var done = document.getElementById('booking-done-title');
@@ -3719,7 +3719,7 @@ function snbStartAdmin() {
     var rows = [['From', s.name], ['Organization', s.organization], ['Phone', s.phone, 'tel:' + String(s.phone || '').replace(/[^0-9+]/g, '')], ['Email', s.email, 'mailto:' + s.email], ['Program / activity', s.category], ['Rating', data.rating >= 1 && data.rating <= 5 ? new Array(Number(data.rating) + 1).join('★') + ' (' + Number(data.rating) + ' of 5)' : ''],
       ['Preferred date', data.date ? SNB.fmtDate(data.date) + (data.endDate ? ' – ' + SNB.fmtDate(data.endDate) : '') : ''],
       ['Time window', data.timeWindow], ['Participants', data.participants], ['Venue preference', data.venuePreference], ['Venue details', data.venueDetails],
-      ['Last handled by', s.reviewedBy]]
+      ['Receipt email', data.receipt], ['Last handled by', s.reviewedBy]]
       .filter(function (r) { return r[1]; })
       .map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[2] && safeUrl(r[2]) ? '<a href="' + esc(safeUrl(r[2])) + '">' + esc(r[1]) + '</a>' : esc(r[1])) + '</dd></div>'; }).join('');
     var actions = '';
