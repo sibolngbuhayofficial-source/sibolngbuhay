@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=account_tree,add,admin_panel_settings,arrow_back,arrow_forward,article,calendar_month,call,celebration,chat,check_circle,chevron_left,chevron_right,church,dashboard,delete,description,eco,edit,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,grid_view,groups,hiking,inbox,location_on,lock,logout,mail,map,menu,open_in_new,pause,photo_library,play_arrow,public,rate_review,schedule,search,search_off,self_improvement,settings,slideshow,spa,target,today,view_carousel,view_list,visibility,visibility_off,volunteer_activism,web&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=account_tree,add,add_photo_alternate,admin_panel_settings,arrow_back,arrow_forward,article,calendar_month,call,campaign,celebration,chat,check_circle,chevron_left,chevron_right,church,close,dashboard,delete,description,download,eco,edit,edit_note,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,grid_view,groups,hiking,history,inbox,key,location_on,lock,logout,mail,map,menu,open_in_new,pause,photo_library,play_arrow,public,rate_review,schedule,search,search_off,self_improvement,settings,share,slideshow,spa,target,today,undo,upload,view_carousel,view_list,visibility,visibility_off,volunteer_activism,web&display=block" rel="stylesheet">
 <style>
 /* =====================================================================
    Sibol ng Buhay — design system (public site + admin dashboard)
@@ -843,7 +843,10 @@ h2 { letter-spacing: -.025em; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .reveal-pending { opacity: 1; transform: none; }
+  /* Gentle mode: nothing slides, zooms or scrolls by itself, but blocks still fade in softly. */
+  .reveal { transition: opacity .6s ease !important; }
+  .reveal-pending { opacity: 0; transform: none; }
+  .enter > *, .collage.enter > figure, .collage.enter > .art, main.page-in, .abar-text.swap { animation: soft-in .6s ease both !important; }
   .strip-view { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
   .strip-set[aria-hidden="true"] { display: none; }
 }
@@ -1082,6 +1085,41 @@ fieldset.fac legend { padding: 0; margin-bottom: .45rem; font-weight: 600; font-
 .field[hidden] { display: none !important; }
 .pc-actions .btn { white-space: nowrap; padding-inline: .7rem; min-width: 0; }
 
+
+/* ---- v2.18: announcement bar, calendar and share buttons, gentle motion ---- */
+@keyframes soft-in { from { opacity: 0; } }
+#announce-bar[hidden] { display: none; }
+.abar { background: var(--green); color: #fff; font-size: .9rem; }
+.abar-in { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding-block: .3rem; }
+.abar-tag { display: inline-flex; align-items: center; gap: .35rem; flex: none; font-weight: 700; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; }
+.abar-tag .ms { font-size: 20px; }
+.abar-n { font-weight: 500; letter-spacing: 0; text-transform: none; opacity: .9; }
+.abar-text { flex: 1; min-width: 0; }
+.abar-text.swap { animation: soft-in .5s ease both; }
+.abar-link { display: block; color: #fff; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: .35rem 0; }
+.abar-link b { font-weight: 700; }
+.abar-link:hover b, .abar-link:focus-visible b { text-decoration: underline; }
+.abar-btn { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; }
+.abar-btn:hover { background: rgba(255, 255, 255, .18); }
+.abar-btn .ms { font-size: 20px; }
+.abar a:focus-visible, .abar button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 640px) { .abar-tag > span { display: none; } .abar-link span { display: none; } .abar-in { gap: .3rem; } }
+.post-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.post-tools .chip { cursor: pointer; text-decoration: none; }
+.post-tools .chip svg { width: 18px; height: 18px; }
+@media print { #announce-bar, .post-tools { display: none; } }
+
+/* ---- v2.18 dashboard: notes, upload, activity, PIN badge ---- */
+.qnote { border: 1px solid var(--line); border-radius: 12px; padding: .5rem .8rem; background: #fff; }
+.qnote summary { cursor: pointer; font-weight: 600; font-size: .88rem; color: var(--green); display: flex; align-items: center; gap: .3rem; min-height: 32px; }
+.qnote summary .ms { font-size: 20px; }
+.qnote textarea { width: 100%; min-height: 76px; margin: .5rem 0; }
+.upload-row { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin-top: .5rem; }
+.upload-row .btn .ms { font-size: 18px; }
+.upload-status { font-size: .84rem; color: var(--muted); }
+.badge .ms { font-size: 14px; vertical-align: -2px; }
+table.log td { font-size: .88rem; }
+.panel-head h2 .ms { font-size: 20px; vertical-align: -4px; color: var(--green); }
 </style>
 
 <style>
@@ -1592,7 +1630,7 @@ var SNB = (function () {
       '<div class="car-track" tabindex="0">' + slidesHtml.join('') + '</div>' +
       (n > 1 ? '<button type="button" class="car-btn prev" data-car-step="-1" aria-label="Previous photo">' + icon('chevron_left') + '</button>' +
         '<button type="button" class="car-btn next" data-car-step="1" aria-label="Next photo">' + icon('chevron_right') + '</button>' +
-        (opts.auto && !reduceMotion ? '<button type="button" class="car-pause" data-car-pause aria-label="Pause slideshow" aria-pressed="false">' + icon('pause') + '</button>' : '') +
+        (opts.auto ? '<button type="button" class="car-pause" data-car-pause aria-label="Pause slideshow" aria-pressed="false">' + icon('pause') + '</button>' : '') +
         (opts.count ? '<span class="car-count" aria-live="polite">1 / ' + n + '</span>' : '') +
         (dots ? '<div class="car-dots" aria-hidden="true">' + dots + '</div>' : '') : '') +
       '</div>';
@@ -2268,6 +2306,7 @@ var SNB = (function () {
       '<span class="brand-name">' + esc(cfg.site_title || 'Sibol ng Buhay') + '</span></a>' +
       '<button type="button" class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav">' + icon('menu') + '</button>' +
       '<nav class="nav" id="main-nav" aria-label="Main">' + links + inquireLink('', 'Work With Us', 'btn btn-sm') + '</nav></div>';
+    renderBar();
   }
 
   function renderFooter() {
@@ -2346,6 +2385,130 @@ var SNB = (function () {
   }
 
   /* ---------- event / article page ---------- */
+  /* ---------- add to calendar / share ---------- */
+  /** "8:30 AM – 3 PM" → ['0830', '1500'] (24-hour HHMM); [] when the text has no clock time. */
+  function clockTimes(text) {
+    var out = [], re = /(\d{1,2})(?::(\d{2}))?\s*([AP])\.?M\.?/gi, m;
+    while ((m = re.exec(String(text || ''))) && out.length < 2) {
+      var h = Number(m[1]);
+      if (h < 1 || h > 12) continue;
+      out.push(('0' + (h % 12 + (m[3].toUpperCase() === 'P' ? 12 : 0))).slice(-2) + (m[2] || '00'));
+    }
+    return out;
+  }
+  function plusDays(iso, n) { var d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return isoOf(d); }
+  /** Start and end for calendar apps, as local Philippine time: { start, end, allDay }. */
+  function calendarSpan(p) {
+    var first = p.date, last = p.endDate && p.endDate >= p.date ? p.endDate : p.date, t = clockTimes(p.time);
+    var d = function (iso) { return iso.replace(/-/g, ''); };
+    if (!t.length) return { start: d(first), end: d(plusDays(last, 1)), allDay: true };
+    var endT = t[1] || ('0' + Math.min(23, Number(t[0].substring(0, 2)) + 2)).slice(-2) + t[0].substring(2);
+    return { start: d(first) + 'T' + t[0] + '00', end: d(last) + 'T' + endT + '00', allDay: false };
+  }
+  function postUrl(p) { return (BASE || location.href.replace(/[?#].*$/, '')) + '?p=post&id=' + encodeURIComponent(p.id); }
+  function googleCalendarUrl(p) {
+    var s = calendarSpan(p);
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(p.title) +
+      '&dates=' + s.start + '/' + s.end + (s.allDay ? '' : '&ctz=Asia/Manila') +
+      '&details=' + encodeURIComponent((p.summary ? p.summary + '\n\n' : '') + postUrl(p)) +
+      (p.location ? '&location=' + encodeURIComponent(p.location) : '');
+  }
+  /** The same event as a calendar file, for Apple Calendar, Outlook and others. */
+  function icsText(p) {
+    var s = calendarSpan(p), esc2 = function (v) { return String(v || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1'); };
+    var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sibol ng Buhay//Website//EN', 'BEGIN:VEVENT',
+      'UID:' + p.id + '@sibolngbuhay', 'DTSTAMP:' + stamp,
+      s.allDay ? 'DTSTART;VALUE=DATE:' + s.start : 'DTSTART;TZID=Asia/Manila:' + s.start,
+      s.allDay ? 'DTEND;VALUE=DATE:' + s.end : 'DTEND;TZID=Asia/Manila:' + s.end,
+      'SUMMARY:' + esc2(p.title), p.location ? 'LOCATION:' + esc2(p.location) : '', 'DESCRIPTION:' + esc2((p.summary ? p.summary + '\n\n' : '') + postUrl(p)),
+      'URL:' + postUrl(p), 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+  }
+  function postTools(p, upcoming) {
+    if (p.type !== 'event' && p.type !== 'announcement' && p.type !== 'article') return '';
+    var cal = p.type === 'event' && upcoming && p.date
+      ? '<a class="chip" href="' + esc(googleCalendarUrl(p)) + '" target="_blank" rel="noopener">' + icon('event') + 'Add to Google Calendar</a>' +
+        (window.SNB_FETCH_PUBLIC ? '<button type="button" class="chip" data-act="ics" data-id="' + esc(p.id) + '">' + icon('download') + 'Other calendars (.ics)</button>' : '')
+      : '';
+    return '<div class="post-tools">' + cal +
+      '<button type="button" class="chip" data-act="share" data-id="' + esc(p.id) + '">' + icon('share') + 'Share</button>' +
+      '<a class="chip" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(postUrl(p)) + '" target="_blank" rel="noopener">' + svg('facebook') + 'Share on Facebook</a></div>';
+  }
+  function copyText(text) {
+    var done = function () { SNB.toast('Link copied. You can paste it anywhere.'); };
+    var manual = function () {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) { SNB.toast('Copy this link: ' + text); }
+      ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, manual); else manual();
+  }
+  function sharePost(p) {
+    var data = { title: p.title, text: p.title + ' — Sibol ng Buhay', url: postUrl(p) };
+    if (navigator.share) navigator.share(data).catch(function (err) { if (err && err.name !== 'AbortError') copyText(data.url); });
+    else copyText(data.url);
+  }
+  function downloadIcs(p) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([icsText(p)], { type: 'text/calendar;charset=utf-8' }));
+    a.download = (p.title || 'event').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').substring(0, 60) + '.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  }
+
+  /* ---------- announcement bar ----------
+   * A thin line above the menu for announcements ticked "Feature this item first". It shows on
+   * every page, disappears when there is nothing to announce, and a visitor who closes it does not
+   * see it again until a different announcement is featured. An announcement whose date has passed
+   * drops out by itself.
+   */
+  var barTimer = null, barIndex = 0;
+  function barItems() {
+    var today = SNB.todayIso();
+    return posts.filter(function (p) { return p.type === 'announcement' && p.featured === 'yes' && (!p.date || (p.endDate || p.date) >= today); }).slice(0, 5);
+  }
+  function renderBar() {
+    if (barTimer) { clearInterval(barTimer); barTimer = null; }
+    var host = document.getElementById('announce-bar');
+    var header = document.getElementById('site-header');
+    if (!host && header) { host = document.createElement('div'); host.id = 'announce-bar'; header.parentNode.insertBefore(host, header); }
+    if (!host) return;
+    var list = barItems(), sig = list.map(function (p) { return p.id; }).join(',');
+    var closed = ''; try { closed = localStorage.getItem('snb_bar_closed') || ''; } catch (err) { closed = ''; }
+    if (!list.length || closed === sig) { host.innerHTML = ''; host.hidden = true; return; }
+    host.hidden = false;
+    if (barIndex >= list.length) barIndex = 0;
+    var many = list.length > 1;
+    var line = function (p) { return '<a class="abar-link" href="' + esc(href('post', p.id)) + '" data-post="' + esc(p.id) + '"><b>' + esc(p.title) + '</b>' + (p.summary ? '<span> ' + esc(p.summary) + '</span>' : '') + '</a>'; };
+    host.innerHTML = '<div class="abar" role="region" aria-label="Announcement"><div class="wrap abar-in">' +
+      '<span class="abar-tag">' + icon('campaign') + '<span>Announcement' + (many ? ' <span class="abar-n" id="abar-n">' + (barIndex + 1) + ' of ' + list.length + '</span>' : '') + '</span></span>' +
+      '<div class="abar-text" id="abar-text"' + (many ? ' aria-live="off"' : '') + '>' + line(list[barIndex]) + '</div>' +
+      (many ? '<button type="button" class="abar-btn" data-act="bar-step" data-step="-1" aria-label="Previous announcement">' + icon('chevron_left') + '</button>' +
+        '<button type="button" class="abar-btn" data-act="bar-step" data-step="1" aria-label="Next announcement">' + icon('chevron_right') + '</button>' : '') +
+      '<button type="button" class="abar-btn" data-act="bar-close" data-sig="' + esc(sig) + '" aria-label="Close announcement">' + icon('close') + '</button></div></div>';
+    var show = function (i) {
+      barIndex = ((i % list.length) + list.length) % list.length;
+      var box = document.getElementById('abar-text'), n = document.getElementById('abar-n');
+      if (!box) return;
+      box.classList.remove('swap'); void box.offsetWidth;
+      box.innerHTML = line(list[barIndex]); box.classList.add('swap');
+      if (n) n.textContent = (barIndex + 1) + ' of ' + list.length;
+    };
+    host.barStep = function (step) { show(barIndex + step); };
+    if (many && !reduceMotion) {
+      var hold = false, bar = host.firstChild;
+      bar.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hold = true; });
+      bar.addEventListener('pointerleave', function () { hold = false; });
+      barTimer = setInterval(function () {
+        if (!document.getElementById('abar-text')) { clearInterval(barTimer); barTimer = null; return; }
+        if (hold || document.hidden || bar.contains(document.activeElement) || document.querySelector('.modal-backdrop')) return;
+        show(barIndex + 1);
+      }, 7000);
+    }
+  }
+
   function renderPost(p) {
     if (!p) {
       return pageHead('Page not found', 'That item may have been moved or removed.') +
@@ -2377,7 +2540,7 @@ var SNB = (function () {
       (p.type === 'event' ? '<span class="badge ' + (upcoming ? 'upcoming' : 'gray') + '">' + (upcoming ? 'Upcoming' : 'Completed') + '</span>' : '') + '</div>' +
       '<h1>' + esc(p.title) + '</h1>' +
       (meta.length ? '<div class="meta" style="margin-bottom:1.5rem">' + meta.map(function (m) { return '<span>' + m + '</span>'; }).join('') + '</div>' : '') +
-      md(p.body || p.summary) + mapHtml + cta + '</article></div></div></section>';
+      md(p.body || p.summary) + mapHtml + cta + postTools(p, upcoming) + '</article></div></div></section>';
   }
 
   /* =====================================================================
@@ -2431,7 +2594,7 @@ var SNB = (function () {
       // "mouse enter" and leaves focus on the tapped button with nothing to undo either, so only a real
       // mouse and real keyboard focus count here (otherwise one tap would stop the slideshow forever).
       var every = Number(car.getAttribute('data-auto'));
-      if (every && !reduceMotion) {
+      if (every) {   // with reduced motion the photo still changes, but instantly instead of sliding
         var touchUntil = 0;
         car.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hover = true; });
         car.addEventListener('pointerleave', function () { hover = false; });
@@ -2478,7 +2641,7 @@ var SNB = (function () {
 
   /** Gentle fade-and-rise as blocks scroll into view. Content is never hidden unless the observer is available. */
   function initReveal(root) {
-    if (reduceMotion || !('IntersectionObserver' in window)) return;
+    if (!('IntersectionObserver' in window)) return;   // with reduced motion the blocks still fade in, they just do not slide (see Styles)
     var items = root.querySelectorAll('.section-head, .svc, .identity article, .pillar, .stat, .mosaic, .photo-strip, .quote, .card, .split > *, .cal, .deck, .deck-head, .deck-notes li, .feature-card, .album, .event-row, .welcome-strip, .cta .wrap, .gallery button, .contact-side .item, .form-card');
     if (!items.length) return;
     var observer = new IntersectionObserver(function (entries) {
@@ -2874,6 +3037,15 @@ var SNB = (function () {
       navigate('post', a('data-post'));
     } else if (a('data-act') === 'share-story') {
       openStoryForm();
+    } else if (a('data-act') === 'share') {
+      var sp = findPost(a('data-id')); if (sp) sharePost(sp);
+    } else if (a('data-act') === 'ics') {
+      var ip = findPost(a('data-id')); if (ip) downloadIcs(ip);
+    } else if (a('data-act') === 'bar-step') {
+      var bh = document.getElementById('announce-bar'); if (bh && bh.barStep) bh.barStep(Number(a('data-step')));
+    } else if (a('data-act') === 'bar-close') {
+      try { localStorage.setItem('snb_bar_closed', a('data-sig')); } catch (err) { /* closes for this visit only */ }
+      renderBar();
     } else if (a('data-act') === 'book-date') {
       state.picked = state.calSel;
       goInquire('');
@@ -3087,8 +3259,13 @@ function snbStartAdmin() {
     if (me.method === 'pin') return savedName();
     return /@/.test(email) ? email.split('@')[0] : '';
   }
+  /** "Ate Ana Reyes" → "Ate Ana"; "Maria Santos" → "Maria". A title such as Kuya, Ate or Sister keeps the name after it. */
+  function shortName() {
+    var parts = adminName().split(/\s+/).filter(Boolean);
+    return parts.length > 1 && /^(kuya|ate|sister|sis|sr|brother|bro|father|fr|mr|mrs|ms|dr|sir|maam|ma'am)\.?$/i.test(parts[0]) ? parts[0] + ' ' + parts[1] : (parts[0] || '');
+  }
   function greeting() {
-    var h = new Date().getHours(), first = adminName().split(/\s+/)[0];
+    var h = new Date().getHours(), first = shortName();
     return (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + (first ? ', ' + first : '') + '!';
   }
   /** The organization logo for the sign-in card: the site icon when the page has one, otherwise the logo in Site Settings. */
@@ -3116,7 +3293,7 @@ function snbStartAdmin() {
       '<p class="note">' + esc(message || 'Sign in with a Google account listed in the Admins sheet, or enter the admin PIN.') + '</p>' +
       '<div class="field" style="text-align:left;margin:1.2rem 0 .9rem"><label for="who">Your name <span class="opt">(optional)</span></label>' +
       '<input id="who" name="who" type="text" maxlength="60" autocomplete="given-name" value="' + esc(savedName()) + '" placeholder="e.g. Ana">' +
-      '<span class="hint">Only used to greet you. It is remembered on this device.</span></div>' +
+      '<span class="hint">Only used to greet you, and remembered on this device. Not needed if you have a PIN of your own.</span></div>' +
       '<div class="field" style="text-align:left;margin:0 0 1.2rem"><label for="pin">Admin PIN</label>' +
       '<div class="pw"><input id="pin" name="pin" type="password" inputmode="numeric" maxlength="32" required autocomplete="off">' + eyeButton('pin') + '</div></div>' +
       '<button type="submit" class="btn" id="login-btn" data-busy="Checking…" style="width:100%">Unlock dashboard</button>' +
@@ -3131,7 +3308,7 @@ function snbStartAdmin() {
         try { sessionStorage.setItem(TOKEN_KEY, res.token); } catch (err) { /* ignore */ }
         try { if (who) localStorage.setItem(NAME_KEY, who); else localStorage.removeItem(NAME_KEY); } catch (err2) { /* ignore */ }
         document.getElementById('toasts').innerHTML = '';
-        return load().then(function () { SNB.toast('Welcome' + (adminName() ? ', ' + adminName().split(/\s+/)[0] : '') + '! You are signed in.'); });
+        return load().then(function () { SNB.toast('Welcome' + (shortName() ? ', ' + shortName() : '') + '! You are signed in.'); });
       }).catch(function (err) { fail(err); document.getElementById('pin').select(); });
     });
     document.getElementById(savedName() ? 'pin' : 'who').focus();
@@ -3315,26 +3492,61 @@ function snbStartAdmin() {
   }
 
   /* ---------- Pending Approval ---------- */
+  /* Names shown for the stored submission statuses (the stored values themselves are unchanged). */
+  var SUB_LABELS = { Pending: 'New', Handled: 'Replied', Approved: 'Confirmed', Rejected: 'Declined' };
+  function subBadge(status) {
+    var cls = status === 'Approved' || status === 'Handled' ? '' : status === 'Pending' ? 'warn' : status === 'Rejected' ? 'red' : 'gray';
+    return '<span class="badge ' + cls + '">' + esc(SUB_LABELS[status] || status) + '</span>';
+  }
+  /** All inquiries as a spreadsheet file (CSV), including the team's private notes. */
+  function exportInquiries() {
+    var cols = [['Reference', function (s) { return String(s.id).toUpperCase(); }], ['Received', function (s) { return s.submittedAt; }], ['Status', function (s) { return SUB_LABELS[s.status] || s.status; }],
+      ['Name', function (s) { return s.name; }], ['Organization', function (s) { return s.organization; }], ['Email', function (s) { return s.email; }], ['Phone', function (s) { return s.phone; }],
+      ['Service', function (s) { return s.category; }], ['Preferred date', function (s) { return (s.data || {}).date; }], ['Participants', function (s) { return (s.data || {}).participants; }],
+      ['Location', function (s) { return (s.data || {}).venueDetails; }], ['Message', function (s) { return s.message; }], ['Private note', function (s) { return s.reviewNote; }], ['Last handled by', function (s) { return s.reviewedBy; }]];
+    var cell = function (v) {
+      v = String(v === undefined || v === null ? '' : v);
+      if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;            // never let a spreadsheet run visitor text as a formula
+      return '"' + v.replace(/"/g, '""') + '"';
+    };
+    var rows = state.data.submissions.filter(function (s) { return s.type !== 'story'; })
+      .sort(function (x, y) { return String(y.submittedAt).localeCompare(String(x.submittedAt)); });
+    if (!rows.length) { SNB.toast('There are no inquiries to export yet.'); return; }
+    var csv = '\ufeff' + cols.map(function (c) { return cell(c[0]); }).join(',') + '\r\n' +
+      rows.map(function (s) { return cols.map(function (c) { return cell(c[1](s)); }).join(','); }).join('\r\n');
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    link.download = 'sibol-ng-buhay-inquiries-' + SNB.todayIso() + '.csv';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 5000);
+    SNB.toast(rows.length + (rows.length === 1 ? ' inquiry' : ' inquiries') + ' exported. The file holds personal details, so keep it private.');
+  }
+
   function queueItem(s) {
     var data = s.data || {};
     var rows = [['From', s.name], ['Organization', s.organization], ['Phone', s.phone, 'tel:' + String(s.phone || '').replace(/[^0-9+]/g, '')], ['Email', s.email, 'mailto:' + s.email], ['Program / activity', s.category], ['Rating', data.rating >= 1 && data.rating <= 5 ? new Array(Number(data.rating) + 1).join('★') + ' (' + Number(data.rating) + ' of 5)' : ''],
       ['Preferred date', data.date ? SNB.fmtDate(data.date) + (data.endDate ? ' – ' + SNB.fmtDate(data.endDate) : '') : ''],
       ['Time window', data.timeWindow], ['Participants', data.participants], ['Venue preference', data.venuePreference], ['Venue details', data.venueDetails],
-      ['Reviewed by', s.reviewedBy], ['Note', s.reviewNote]]
+      ['Last handled by', s.reviewedBy]]
       .filter(function (r) { return r[1]; })
       .map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[2] && safeUrl(r[2]) ? '<a href="' + esc(safeUrl(r[2])) + '">' + esc(r[1]) + '</a>' : esc(r[1])) + '</dd></div>'; }).join('');
     var actions = '';
     var inquiry = s.type !== 'story';
-    if (inquiry && (s.status === 'Pending' || s.status === 'Rejected')) actions += '<button type="button" class="btn btn-sm" data-mod="handle" data-id="' + esc(s.id) + '" data-busy="Saving…">✓ Mark as handled</button>';
+    if (inquiry && (s.status === 'Pending' || s.status === 'Rejected')) actions += '<button type="button" class="btn btn-sm" data-mod="handle" data-id="' + esc(s.id) + '" data-busy="Saving…">✓ Mark as replied</button>';
     if (s.status !== 'Approved') actions += '<button type="button" class="btn ' + (inquiry ? 'btn-outline ' : '') + 'btn-sm" data-mod="approve" data-id="' + esc(s.id) + '" data-busy="Publishing…">' + (inquiry ? 'Confirm &amp; add to calendar' : '✓ Approve &amp; publish') + '</button>';
-    if (s.status === 'Pending') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="reject" data-id="' + esc(s.id) + '" data-busy="Rejecting…">Reject</button>';
+    if (s.status === 'Pending') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="reject" data-id="' + esc(s.id) + '" data-busy="Saving…">' + (inquiry ? 'Decline' : 'Reject') + '</button>';
+    if (s.status === 'Handled' || s.status === 'Rejected') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="reopen" data-id="' + esc(s.id) + '" data-busy="Saving…">Move back to New</button>';
     actions += '<button type="button" class="btn btn-ghost btn-sm" data-mod="delete" data-id="' + esc(s.id) + '" data-busy="Deleting…" style="color:var(--danger)">Delete</button>';
     return '<article class="queue-item" id="sub-' + esc(s.id) + '"><div class="top">' +
-      '<span class="badge gray">' + (s.type === 'story' ? 'Story' : 'Booking inquiry') + '</span>' + statusBadge(s.status) +
+      '<span class="badge gray">' + (s.type === 'story' ? 'Story' : 'Booking inquiry') + '</span>' + subBadge(s.status) +
       '<strong>' + esc(s.title || (s.type === 'story' ? 'Story from ' + s.name : s.organization)) + '</strong>' +
       '<span class="sub" style="margin-left:auto;font-size:.8rem;color:var(--muted)">' + when(s.submittedAt) + '</span></div>' +
       (rows ? '<dl>' + rows + '</dl>' : '') +
       (s.message ? '<div class="msg">' + esc(s.message) + '</div>' : '') +
+      '<details class="qnote"' + (s.reviewNote ? ' open' : '') + '><summary>' + icon('edit_note') + ' Private note' + (s.reviewNote ? '' : ' (none yet)') + '</summary>' +
+      '<label class="sr-only" for="note-' + esc(s.id) + '">Private note for the team</label>' +
+      '<textarea id="note-' + esc(s.id) + '" maxlength="2000" placeholder="For the team only, e.g. who called, what was agreed, next step. Never shown on the website.">' + esc(s.reviewNote) + '</textarea>' +
+      '<button type="button" class="btn btn-tonal btn-sm" data-mod="note" data-id="' + esc(s.id) + '" data-busy="Saving…">Save note</button></details>' +
       '<div class="row-actions">' + actions + '</div></article>';
   }
 
@@ -3343,7 +3555,7 @@ function snbStartAdmin() {
     var counts = { Pending: 0, Handled: 0, Approved: 0, Rejected: 0 };
     subs.forEach(function (s) { if (counts[s.status] !== undefined) counts[s.status]++; });
     var dr = drafts();
-    function tab(key, n) { return '<button type="button" class="chip ' + (state.queueTab === key ? 'active' : '') + '" data-qtab="' + key + '">' + key + ' (' + n + ')</button>'; }
+    function tab(key, n) { return '<button type="button" class="chip ' + (state.queueTab === key ? 'active' : '') + '" data-qtab="' + key + '">' + (SUB_LABELS[key] || key) + ' (' + n + ')</button>'; }
     var body;
     var sc = scheduled();
     if (state.queueTab === 'Drafts') {
@@ -3354,7 +3566,8 @@ function snbStartAdmin() {
       var list = subs.filter(function (s) { return s.status === state.queueTab; });
       body = list.map(queueItem).join('') || '<div class="empty">No ' + state.queueTab.toLowerCase() + ' submissions.</div>';
     }
-    return pageHead('Pending Approval', 'Visitor submissions stay private. For an inquiry: reply to the person, then “Mark as handled”; use “Confirm & add to calendar” only once a date is agreed (contact details are never published). Approving a story adds it to Stories of Sibol.') +
+    return pageHead('Pending Approval', 'Visitor submissions stay private. For an inquiry: reply to the person, then “Mark as replied”; use “Confirm & add to calendar” only once a date is agreed (contact details are never published). Approving a story adds it to Stories of Sibol.',
+      '<button type="button" class="btn btn-outline btn-sm" data-act="export-inquiries" id="btn-export">' + icon('download') + ' Export inquiries</button>') +
       '<div class="panel"><div class="panel-head"><div class="tabs">' + tab('Pending', counts.Pending) + tab('Drafts', dr.length) + tab('Scheduled', sc.length) + tab('Handled', counts.Handled) + tab('Approved', counts.Approved) + tab('Rejected', counts.Rejected) + '</div></div>' +
       '<div class="' + ((state.queueTab === 'Drafts' && dr.length) || (state.queueTab === 'Scheduled' && sc.length) ? '' : 'panel-body') + '">' + body + '</div></div>';
   }
@@ -3468,14 +3681,20 @@ function snbStartAdmin() {
   }
 
   /* ---------- facilitator tick boxes and time pickers, shared by the event and content forms ---------- */
-  var FACILITATORS = ['Kuya Gani', 'Kuya Mark', 'Ate Ana', 'Ate April', 'Sister Sonia'];
+  var DEFAULT_FACILITATORS = ['Kuya Gani', 'Kuya Mark', 'Ate Ana', 'Ate April', 'Sister Sonia'];
+  /** The names to tick: the "facilitators" list in Site Settings when it exists, otherwise the standard five. */
+  function facilitatorList() {
+    var row = ((state.data && state.data.config) || []).filter(function (c) { return c.key === 'facilitators'; })[0];
+    var names = row ? String(row.value || '').split(/[\n,;]/).map(function (n) { return n.trim(); }).filter(Boolean) : [];
+    return names.length ? names.slice(0, 30) : DEFAULT_FACILITATORS;
+  }
   /** "Kuya Gani, Ate Ana & Bro. Jun" → { picked: ['Kuya Gani', 'Ate Ana'], other: 'Bro. Jun' } */
   function parseFacilitators(text) {
     var picked = [], other = [];
     String(text || '').split(/\s*(?:,|;|&|\band\b|\bat\b(?=\s+(?:Kuya|Ate|Sister|Sr\.|Bro))|\n)\s*/i).forEach(function (name) {
       name = name.trim();
       if (!name) return;
-      var known = FACILITATORS.filter(function (f) { return f.toLowerCase() === name.toLowerCase(); })[0];
+      var known = facilitatorList().filter(function (f) { return f.toLowerCase() === name.toLowerCase(); })[0];
       if (known) { if (picked.indexOf(known) === -1) picked.push(known); } else other.push(name);
     });
     return { picked: picked, other: other.join(', ') };
@@ -3484,7 +3703,7 @@ function snbStartAdmin() {
   function facPicker(value, label) {
     var cur = parseFacilitators(value);
     return '<fieldset class="field full fac"><legend>' + esc(label || 'Facilitators') + '</legend><div class="fac-opts">' +
-      FACILITATORS.map(function (f) {
+      facilitatorList().map(function (f) {
         return '<label class="fac-opt"><input type="checkbox" data-fac value="' + esc(f) + '"' + (cur.picked.indexOf(f) !== -1 ? ' checked' : '') + '> ' + esc(f) + '</label>';
       }).join('') +
       '<label class="fac-opt"><input type="checkbox" data-fac-other' + (cur.other ? ' checked' : '') + '> Other</label></div>' +
@@ -3918,23 +4137,135 @@ function snbStartAdmin() {
     var rows = state.data.admins.map(function (a) {
       return '<tr><td><div class="title">' + esc(a.email) + '</div><div class="sub">' + esc(a.name) + '</div></td><td>' + esc(a.role) + '</td>' +
         '<td>' + (String(a.active).toLowerCase() === 'no' ? '<span class="badge gray">Disabled</span>' : '<span class="badge">Active</span>') + '</td>' +
+        '<td data-label="Own PIN">' + (a.hasPin ? '<span class="badge">' + icon('key') + ' Has a PIN</span>' : '<span class="badge gray">None</span>') +
+        ' <button type="button" class="btn btn-ghost btn-sm" data-act="set-pin" data-id="' + esc(a.email) + '">' + (a.hasPin ? 'Change' : 'Set PIN') + '</button></td>' +
         '<td class="actions-cell"><button type="button" class="btn btn-ghost btn-sm" data-act="toggle-admin" data-id="' + esc(a.email) + '" data-busy="Saving…">' + (String(a.active).toLowerCase() === 'no' ? 'Enable' : 'Disable') + '</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-act="remove-admin" data-id="' + esc(a.email) + '" style="color:var(--danger)">Remove</button></td></tr>';
     }).join('');
     return pageHead('Admins &amp; Security', 'Who can open this dashboard, and the fallback PIN.') +
       '<div class="panel"><div class="panel-head"><h2>Google accounts with access</h2></div>' +
-      '<div class="table-wrap"><table class="data"><thead><tr><th>Account</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>' +
-      (rows || '<tr><td colspan="4">No admins listed. The script owner always has access.</td></tr>') + '</tbody></table></div>' +
+      '<div class="table-wrap"><table class="data"><thead><tr><th>Account</th><th>Role</th><th>Status</th><th>Own PIN</th><th></th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="5">No admins listed. The script owner always has access.</td></tr>') + '</tbody></table></div>' +
       '<div class="panel-body" style="border-top:1px solid var(--line)"><form id="admin-form" class="form-grid">' +
       fld('email', 'Google account email', '', { type: 'email', required: true }) + fld('name', 'Name', '', { max: 120 }) +
       '<div class="full"><button type="submit" class="btn btn-sm" id="admin-add" data-busy="Adding…">+ Add admin</button></div></form>' +
-      '<p class="note" style="margin:1rem 0 0">Google sign-in is recognised automatically for the script owner and for accounts in the same Google Workspace. Other admins (for example personal Gmail accounts) should use the PIN.</p></div></div>' +
-      '<div class="panel"><div class="panel-head"><h2>Fallback admin PIN</h2></div><div class="panel-body"><form id="pin-form" class="form-grid" autocomplete="off">' +
+      '<p class="note" style="margin:1rem 0 0">Google sign-in is recognised automatically for the script owner and for accounts in the same Google Workspace. Other admins (for example personal Gmail accounts) sign in with a PIN. Give each person a PIN of their own with “Set PIN”: the dashboard then knows who is signed in, greets them by name and records their changes under their name. To stop one person’s access, click Disable or Remove; nobody else’s PIN changes.</p></div></div>' +
+      '<div class="panel"><div class="panel-head"><h2>Shared PIN</h2></div><div class="panel-body"><form id="pin-form" class="form-grid" autocomplete="off">' +
       fld('newPin', 'New PIN (6–32 letters or digits)', '', { type: 'password', required: true, max: 32 }) +
       fld('confirmPin', 'Repeat new PIN', '', { type: 'password', required: true, max: 32 }) +
       '<div class="full"><button type="submit" class="btn btn-sm" id="pin-save" data-busy="Updating…">Update PIN</button></div></form>' +
-      '<p class="note" style="margin:1rem 0 0">The PIN is stored in the script’s properties, not in the spreadsheet. Five wrong attempts lock PIN sign-in for 15 minutes.</p></div></div>';
+      '<p class="note" style="margin:1rem 0 0">The PIN is stored in the script’s properties, not in the spreadsheet. Five wrong attempts lock PIN sign-in for 15 minutes. Anyone who knows this shared PIN can sign in, so once everyone has a PIN of their own, change this one and keep it to yourself.</p></div></div>' +
+      activityPanel();
   }
+  function activityPanel() {
+    var log = (state.data.activity || []).slice(0, 80);
+    var rows = log.map(function (l) {
+      return '<tr><td data-label="When">' + esc(when(l.time)) + '</td><td data-label="Who">' + esc(l.who) + '</td><td data-label="What">' + esc(l.action) + '</td><td data-label="Item">' + esc(l.item) + '</td></tr>';
+    }).join('');
+    return '<div class="panel" id="activity"><div class="panel-head"><h2>' + icon('history') + ' Recent activity</h2>' +
+      '<button type="button" class="btn btn-outline btn-sm" data-act="refresh" data-busy="Refreshing…">Refresh</button></div>' +
+      (rows ? '<div class="table-wrap" tabindex="0" role="region" aria-label="Recent activity, newest first"><table class="data log"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Item</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        : '<div class="panel-body"><div class="empty">Nothing recorded yet. Changes made in the dashboard will be listed here with the name of who made them.</div></div>') +
+      '<div class="panel-body" style="border-top:1px solid var(--line)"><p class="note" style="margin:0">Changes made with the shared PIN appear as “' + esc((state.me && state.me.method === 'pin' && !state.me.personal ? state.me.email : 'PIN admin')) + '”. The full record is in the “Activity_Log” tab of your Google Sheet.</p></div></div>';
+  }
+  /** Small window for giving one admin a PIN of their own (or taking it away). */
+  function personalPinEditor(email) {
+    var who = state.data.admins.filter(function (x) { return x.email === email; })[0];
+    if (!who) return;
+    var m = SNB.modal({
+      title: (who.hasPin ? 'Change the PIN of ' : 'Set a PIN for ') + (who.name || who.email),
+      body: '<form id="ppin-form" autocomplete="off"><div class="form-grid">' +
+        fld('ppin', 'New PIN (6–32 letters or digits)', '', { type: 'password', required: true, max: 32, full: true }) +
+        '<div class="field full"><span class="hint">Tell this PIN only to ' + esc(who.name || who.email) + '. It is stored in a scrambled form, so it cannot be looked up later; if it is forgotten, set a new one here.</span></div>' +
+        '</div></form>',
+      footer: (who.hasPin ? '<button type="button" class="btn btn-ghost" id="ppin-remove" data-busy="Removing…" style="color:var(--danger);margin-right:auto">Remove PIN</button>' : '') +
+        '<button type="button" class="btn btn-outline" data-close>Cancel</button><button type="submit" form="ppin-form" class="btn" id="ppin-save" data-busy="Saving…">Save PIN</button>'
+    });
+    var form = m.el.querySelector('#ppin-form');
+    var send = function (btn, pin) {
+      SNB.withButton(btn, api('adminSetPersonalPin', email, pin)).then(function (saved) {
+        replaceIn(state.data.admins, 'email', saved);
+        m.close(); render();
+        SNB.toast(pin ? 'PIN saved. ' + (who.name || who.email) + ' can now sign in with it.' : 'PIN removed.');
+      }).catch(fail);
+    };
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var pin = form.elements.ppin.value.trim();
+      if (!/^[A-Za-z0-9]{6,32}$/.test(pin)) { SNB.toast('A PIN must be 6 to 32 letters or digits.', 'error'); return; }
+      send(m.el.querySelector('#ppin-save'), pin);
+    });
+    var rm = m.el.querySelector('#ppin-remove');
+    if (rm) rm.addEventListener('click', function () { send(rm, ''); });
+    form.elements.ppin.focus();
+  }
+
+  /* ---------- photo upload ----------
+   * Adds an "Upload photo" button under every photo-link box in a form. The photo is made smaller
+   * in the browser first (longest side 1600 px, JPEG), sent to the website's Drive folder, and its
+   * link is filled in for you.
+   */
+  function shrinkPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name)) { reject(new Error('“' + file.name + '” is not a photo.')); return; }
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var max = 1600, scale = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+        var cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(im.naturalWidth * scale)); cv.height = Math.max(1, Math.round(im.naturalHeight * scale));
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);   // JPEG has no transparency
+        ctx.drawImage(im, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        resolve({ name: file.name, mime: 'image/jpeg', data: cv.toDataURL('image/jpeg', 0.85).split(',')[1] });
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('“' + file.name + '” could not be opened. Please use a JPEG or PNG photo.')); };
+      im.src = url;
+    });
+  }
+  function addUploadButtons(scope) {
+    Array.prototype.forEach.call(scope.querySelectorAll('#f-gallery, #f-imageUrl'), function (target) {
+      if (target.getAttribute('data-has-upload')) return;
+      target.setAttribute('data-has-upload', '1');
+      var many = target.tagName === 'TEXTAREA';
+      var row = document.createElement('div');
+      row.className = 'upload-row';
+      row.innerHTML = '<button type="button" class="btn btn-outline btn-sm" data-upload>' + icon('add_photo_alternate') + (many ? ' Upload photos' : ' Upload a photo') + '</button>' +
+        '<input type="file" accept="image/*"' + (many ? ' multiple' : '') + ' hidden aria-label="' + (many ? 'Choose photos to upload' : 'Choose a photo to upload') + '">' +
+        '<span class="upload-status" role="status"></span>';
+      target.parentNode.insertBefore(row, target.nextSibling);
+      var btn = row.querySelector('button'), input = row.querySelector('input'), status = row.querySelector('.upload-status');
+      btn.addEventListener('click', function () { input.click(); });
+      input.addEventListener('change', function () {
+        var files = Array.prototype.slice.call(input.files || []).slice(0, 20);
+        input.value = '';
+        if (!files.length) return;
+        btn.disabled = true;
+        var done = 0, failed = [];
+        var next = function () {
+          var file = files.shift();
+          if (!file) {
+            btn.disabled = false;
+            status.textContent = done ? done + (done === 1 ? ' photo added.' : ' photos added.') + (failed.length ? ' ' + failed.length + ' could not be uploaded.' : '') : '';
+            if (failed.length) SNB.toast(failed[0], 'error');
+            return;
+          }
+          status.textContent = 'Uploading ' + (done + failed.length + 1) + ' of ' + (done + failed.length + 1 + files.length) + '…';
+          shrinkPhoto(file).then(function (photo) { return api('adminUploadImage', photo); }).then(function (res) {
+            done++;
+            target.value = many ? (target.value.trim() ? target.value.trim() + '\n' : '') + res.url : res.url;
+            target.dispatchEvent(new Event('input', { bubbles: true }));
+          }, function (err) { failed.push(err.message); }).then(next);
+        };
+        next();
+      });
+    });
+  }
+  (function watchModals() {
+    var rootEl = document.getElementById('modal-root');
+    if (!rootEl || !window.MutationObserver) return;
+    new MutationObserver(function () { addUploadButtons(rootEl); }).observe(rootEl, { childList: true, subtree: true });
+  })();
 
   /* =====================================================================
      ACTIONS
@@ -3947,12 +4278,13 @@ function snbStartAdmin() {
       : Promise.resolve(true);
     ask.then(function (ok) {
       if (!ok) return;
-      return SNB.withButton(btn, api('adminModerate', id, action, '')).then(function (res) {
+      var noteBox = document.getElementById('note-' + id);
+      return SNB.withButton(btn, api('adminModerate', id, action, action === 'note' && noteBox ? noteBox.value.trim() : '')).then(function (res) {
         if (res.deleted) removeFrom(state.data.submissions, 'id', id);
         if (res.submission) replaceIn(state.data.submissions, 'id', res.submission);
         if (res.post) replaceIn(state.data.posts, 'id', res.post);
         render();
-        SNB.toast(action === 'approve' ? 'Approved — now live on the website.' : action === 'handle' ? 'Marked as handled. Nothing was published.' : action === 'reject' ? 'Submission rejected.' : 'Submission deleted.');
+        SNB.toast(action === 'approve' ? 'Approved — now live on the website.' : action === 'handle' ? 'Marked as replied. Nothing was published.' : action === 'reject' ? 'Moved to Declined.' : action === 'note' ? 'Note saved. Only the team can see it.' : action === 'reopen' ? 'Moved back to New.' : 'Submission deleted.');
       });
     }).catch(fail);
   }
@@ -3982,6 +4314,8 @@ function snbStartAdmin() {
         clearToken();
         showLogin('You have signed out.');
         break;
+      case 'set-pin': personalPinEditor(id); break;
+      case 'export-inquiries': exportInquiries(); break;
       case 'refresh':
         SNB.withButton(t, load()).then(function () { SNB.toast('Data refreshed.'); }).catch(fail);
         break;
