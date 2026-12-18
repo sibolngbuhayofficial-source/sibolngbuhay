@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=account_tree,add,admin_panel_settings,arrow_back,arrow_forward,article,calendar_month,call,celebration,chat,check_circle,chevron_left,chevron_right,church,dashboard,delete,description,eco,edit,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,grid_view,groups,hiking,inbox,location_on,lock,logout,mail,map,menu,open_in_new,pause,photo_library,play_arrow,public,rate_review,schedule,search,search_off,self_improvement,settings,slideshow,spa,target,today,view_carousel,view_list,visibility,volunteer_activism,web&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=account_tree,add,admin_panel_settings,arrow_back,arrow_forward,article,calendar_month,call,celebration,chat,check_circle,chevron_left,chevron_right,church,dashboard,delete,description,eco,edit,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,grid_view,groups,hiking,inbox,location_on,lock,logout,mail,map,menu,open_in_new,pause,photo_library,play_arrow,public,rate_review,schedule,search,search_off,self_improvement,settings,slideshow,spa,target,today,view_carousel,view_list,visibility,visibility_off,volunteer_activism,web&display=block" rel="stylesheet">
 <style>
 /* =====================================================================
    Sibol ng Buhay — design system (public site + admin dashboard)
@@ -1048,6 +1048,20 @@ table.data .sub { font-size: .8rem; color: var(--muted); }
 .when-hint .badge { margin-right: .35rem; }
 .pv-map { margin-top: .5rem; padding: .7rem .8rem; border: 1px dashed var(--line); border-radius: 10px; font-size: .8rem; color: var(--muted); display: flex; align-items: center; gap: .4rem; overflow-wrap: anywhere; }
 .pv-map .ms { font-size: 18px; flex: none; }
+
+/* ---- v2.14: show/hide button on PIN fields, logo on the sign-in card ---- */
+.pw { position: relative; }
+.pw input { width: 100%; padding-right: 3rem; }
+.pw .eye { position: absolute; top: 50%; right: .3rem; transform: translateY(-50%); width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; border-radius: 50%; color: var(--muted); cursor: pointer; }
+.pw .eye:hover { background: var(--mint-soft); color: var(--green); }
+.pw .eye .ms { font-size: 22px; }
+.login input { text-align: left; letter-spacing: 0; font-size: 1rem; font-weight: 400; }
+.login #pin { text-align: center; letter-spacing: .3em; font-size: 1.2rem; font-weight: 500; padding-left: 3rem; }
+.login #pin[type="text"] { letter-spacing: .12em; }
+.login .logo { width: 88px; height: 88px; overflow: hidden; }
+.login .logo.has-img { background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.login .logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.login .opt { font-weight: 400; color: var(--muted); }
 </style>
 
 <style>
@@ -3025,28 +3039,83 @@ function snbStartAdmin() {
   }
   function fail(err) { SNB.toast(err.message, 'error'); }
 
+  /* ---------- show / hide for PIN fields ---------- */
+  function eyeButton(inputId) {
+    return '<button type="button" class="eye" data-eye="' + inputId + '" aria-pressed="false" aria-label="Show what is typed">' + icon('visibility') + '</button>';
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-eye]');
+    if (!btn) return;
+    var input = document.getElementById(btn.getAttribute('data-eye'));
+    if (!input) return;
+    var show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', String(show));
+    btn.setAttribute('aria-label', show ? 'Hide what is typed' : 'Show what is typed');
+    btn.innerHTML = icon(show ? 'visibility_off' : 'visibility');
+    input.focus();
+  });
+
+  /* ---------- who is signed in ---------- */
+  var NAME_KEY = 'snb_admin_name';
+  function savedName() { try { return (localStorage.getItem(NAME_KEY) || '').trim().substring(0, 60); } catch (err) { return ''; } }
+  /** Name for the welcome line: the Admins list when signed in with Google, otherwise the name typed at sign-in. */
+  function adminName() {
+    var me = state.me || {}, email = String(me.email || '').toLowerCase();
+    var listed = ((state.data && state.data.admins) || []).filter(function (x) { return String(x.email || '').toLowerCase() === email; })[0];
+    if (listed && listed.name) return String(listed.name).trim();
+    if (me.method === 'pin') return savedName();
+    return /@/.test(email) ? email.split('@')[0] : '';
+  }
+  function greeting() {
+    var h = new Date().getHours(), first = adminName().split(/\s+/)[0];
+    return (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + (first ? ', ' + first : '') + '!';
+  }
+  /** The organization logo for the sign-in card: the site icon when the page has one, otherwise the logo in Site Settings. */
+  function loginLogo() {
+    var box = document.getElementById('login-logo');
+    if (!box) return;
+    var put = function (url) {
+      url = SNB.photoUrl(url) || (/^data:image\//.test(url) ? url : '');
+      if (!url || !document.getElementById('login-logo')) return;
+      var im = new Image();
+      im.alt = 'Sibol ng Buhay logo'; im.referrerPolicy = 'no-referrer';
+      im.onload = function () { box.textContent = ''; box.classList.add('has-img'); box.appendChild(im); };
+      im.src = url;
+    };
+    var link = document.querySelector('link[rel="icon"][href^="data:image"]');
+    if (link) { put(link.getAttribute('href')); return; }
+    try { google.script.run.withSuccessHandler(function (d) { put(d && d.config && d.config.logo_url); }).withFailureHandler(function () {}).getPublicData(); } catch (err) { /* keeps the initials */ }
+  }
+
   /* ---------- login ---------- */
   function showLogin(message) {
     document.querySelectorAll('.modal-backdrop').forEach(function (m) { m.remove(); });
     root.innerHTML = '<div class="login"><form class="card" id="login-form" autocomplete="off">' +
-      '<div class="logo">SnB</div><h1 style="font-size:1.4rem">Admin Dashboard</h1>' +
+      '<div class="logo" id="login-logo">SnB</div><h1 style="font-size:1.4rem">Admin Dashboard</h1>' +
       '<p class="note">' + esc(message || 'Sign in with a Google account listed in the Admins sheet, or enter the admin PIN.') + '</p>' +
-      '<div class="field" style="text-align:left;margin:1.2rem 0"><label for="pin">Admin PIN</label>' +
-      '<input id="pin" name="pin" type="password" inputmode="numeric" maxlength="32" required autocomplete="off"></div>' +
+      '<div class="field" style="text-align:left;margin:1.2rem 0 .9rem"><label for="who">Your name <span class="opt">(optional)</span></label>' +
+      '<input id="who" name="who" type="text" maxlength="60" autocomplete="given-name" value="' + esc(savedName()) + '" placeholder="e.g. Ana">' +
+      '<span class="hint">Only used to greet you. It is remembered on this device.</span></div>' +
+      '<div class="field" style="text-align:left;margin:0 0 1.2rem"><label for="pin">Admin PIN</label>' +
+      '<div class="pw"><input id="pin" name="pin" type="password" inputmode="numeric" maxlength="32" required autocomplete="off">' + eyeButton('pin') + '</div></div>' +
       '<button type="submit" class="btn" id="login-btn" data-busy="Checking…" style="width:100%">Unlock dashboard</button>' +
       '<p class="note" style="margin:1rem 0 0"><a href="' + esc(safeUrl(boot.appUrl) || '#') + '">← Back to website</a></p></form></div>';
     var form = document.getElementById('login-form');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var pin = document.getElementById('pin').value;
+      var who = document.getElementById('who').value.trim().substring(0, 60);
       SNB.withButton(document.getElementById('login-btn'), SNB.call('adminLogin', pin)).then(function (res) {
         state.token = res.token;
         try { sessionStorage.setItem(TOKEN_KEY, res.token); } catch (err) { /* ignore */ }
+        try { if (who) localStorage.setItem(NAME_KEY, who); else localStorage.removeItem(NAME_KEY); } catch (err2) { /* ignore */ }
         document.getElementById('toasts').innerHTML = '';
-        return load();
+        return load().then(function () { SNB.toast('Welcome' + (adminName() ? ', ' + adminName().split(/\s+/)[0] : '') + '! You are signed in.'); });
       }).catch(function (err) { fail(err); document.getElementById('pin').select(); });
     });
-    document.getElementById('pin').focus();
+    document.getElementById(savedName() ? 'pin' : 'who').focus();
+    loginLogo();
   }
 
   function load() {
@@ -3078,6 +3147,7 @@ function snbStartAdmin() {
       return '<option value="' + esc(v) + '"' + (String(v) === String(value) ? ' selected' : '') + '>' + esc(l) + '</option>';
     }).join('') + '</select>';
     else control = '<input' + attrs + ' type="' + (opts.type || 'text') + '" value="' + esc(value) + '"' + (opts.placeholder ? ' placeholder="' + esc(opts.placeholder) + '"' : '') + '>';
+    if (opts.type === 'password') control = '<div class="pw">' + control + eyeButton(id) + '</div>';
     return '<div class="field ' + (opts.full ? 'full' : '') + '"><label for="' + id + '">' + esc(label) + '</label>' + control +
       (opts.hint ? '<span class="hint">' + esc(opts.hint) + '</span>' : '') + '</div>';
   }
@@ -3116,7 +3186,7 @@ function snbStartAdmin() {
       '<div class="spacer"></div>' +
       (site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">' + icon('open_in_new') + '<span>View website</span></a>' : '') +
       (safeUrl(state.data.spreadsheetUrl) ? '<a href="' + esc(safeUrl(state.data.spreadsheetUrl)) + '" target="_blank" rel="noopener">' + icon('open_in_new') + '<span>Open Google Sheet</span></a>' : '') +
-      '<div class="who">Signed in: ' + esc(state.me.email) + (state.me.method === 'pin' ? ' (PIN)' : '') + '</div>' +
+      '<div class="who">Signed in: ' + esc(state.me.method === 'pin' ? (adminName() || 'Admin') + ' (PIN)' : (adminName() ? adminName() + ' · ' : '') + state.me.email) + '</div>' +
       '<button type="button" data-act="logout" id="btn-logout">' + icon('logout') + '<span>Sign out</span></button>' +
       '</aside><div class="main" id="view"></div></div>';
     renderView();
@@ -3142,7 +3212,7 @@ function snbStartAdmin() {
     }
     function kpi(n, label) { return '<div class="card kpi"><strong>' + n + '</strong><span>' + label + '</span></div>'; }
     var queue = pendingSubs().slice(0, 4).map(queueItem).join('');
-    return pageHead('Overview', 'Everything on the public site is read from the Google Sheet. Changes you save here go live immediately.',
+    return pageHead(esc(greeting()), 'Welcome to the Sibol ng Buhay dashboard. Everything on the public site is read from the Google Sheet, and changes you save here go live immediately.',
       '<button type="button" class="btn btn-outline btn-sm" data-act="refresh" id="btn-refresh" data-busy="Refreshing…">Refresh</button>' +
       '<button type="button" class="btn btn-sm" data-act="new-post" data-type="announcement" id="btn-new-announcement">+ New announcement</button>') +
       '<div class="quick">' +
