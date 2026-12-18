@@ -1268,6 +1268,11 @@ table.log td { font-size: .88rem; }
   .con-row.r3 .icon-btn, .con-row.rq .icon-btn { grid-column: 2; grid-row: 1; }
   .con-row-head { display: none; }
 }
+.ev-ask { margin-top: clamp(2rem, 5vw, 3.5rem); display: flex; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; flex-wrap: wrap; padding: 1.1rem 1.4rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.ev-ask > div { display: grid; gap: .15rem; flex: 1 1 260px; }
+.ev-ask strong { font-family: var(--font-head); font-size: 1.05rem; color: var(--ink); }
+.ev-ask span:not(.ms) { color: var(--muted); font-size: .95rem; }
+@media (max-width: 560px) { .ev-ask .btn { width: 100%; justify-content: center; } }
 </style>
 
 <style>
@@ -2357,7 +2362,9 @@ var SNB = (function () {
       '<label><span class="sr-only">Filter by type of activity</span><select data-evcat data-sec="' + esc(s.id) + '"><option value="">All types of activity</option>' +
       cats.map(function (c) { return '<option ' + (c === state.evCat ? 'selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label></div>';
     return wrapSection(s, '', head(s) + toolbar + '<div id="ev-results">' + eventResults() + '</div>' +
-      '<div style="margin-top:clamp(2rem,5vw,3.5rem)"><h3>Calendar</h3><p class="note" style="margin-bottom:1rem">Select a day to see activities and Philippine holidays, or to ask for that date.</p><div class="cal cal-split" data-cal>' + calendarInner() + '</div></div>');
+      // The date picker lives on the Contact page, beside the inquiry form, where choosing a day fills the form in.
+      '<div class="ev-ask"><div><strong>Planning an activity for your group?</strong><span>See open dates and Philippine holidays on our calendar, then send us your preferred schedule.</span></div>' +
+      inquireLink('', icon('event_available') + ' Check dates and inquire', 'btn btn-outline') + '</div>');
   };
 
   R.programs = function (s) {
