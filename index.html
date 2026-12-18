@@ -1153,6 +1153,19 @@ table.log td { font-size: .88rem; }
 @media (max-width: 620px) { .cm-label { display: none; } }
 @media (max-width: 860px) { .cmap { grid-template-columns: 1fr; } .cmap-stage { max-width: 520px; width: 100%; margin-inline: auto; } }
 @media (prefers-reduced-motion: reduce) { .cm-home .cm-ring { opacity: .5 !important; transform: scale(1.6); } }
+
+/* ---- v2.22: booking decision window with email preview ---- */
+.mail-edit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 1.5rem; align-items: start; }
+.mail-pv { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: .9rem; min-width: 0; }
+.mail-pv-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+.mail-pv-head span { font-size: .8rem; color: var(--muted); }
+.mail-pv-meta { font-size: .84rem; color: var(--ink); display: grid; gap: .15rem; margin-bottom: .6rem; overflow-wrap: anywhere; }
+.mail-pv-meta b { display: inline-block; min-width: 3.6rem; color: var(--muted); font-weight: 600; }
+.mail-pv iframe { display: block; width: 100%; height: 480px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.mail-pv.off iframe, .mail-pv.off .mail-pv-meta { opacity: .35; }
+.mail-pv-off { margin: .6rem 0 0; font-size: .86rem; font-weight: 600; color: var(--ink); }
+.btn.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+@media (max-width: 900px) { .mail-edit { grid-template-columns: 1fr; } .mail-pv iframe { height: 380px; } }
 </style>
 
 <style>
@@ -3685,7 +3698,7 @@ function snbStartAdmin() {
 
   /* ---------- Pending Approval ---------- */
   /* Names shown for the stored submission statuses (the stored values themselves are unchanged). */
-  var SUB_LABELS = { Pending: 'New', Handled: 'Replied', Approved: 'Confirmed', Rejected: 'Declined' };
+  var SUB_LABELS = { Pending: 'New', Handled: 'Replied', Approved: 'Confirmed', Rejected: 'Declined', Cancelled: 'Cancelled' };
   function subBadge(status) {
     var cls = status === 'Approved' || status === 'Handled' ? '' : status === 'Pending' ? 'warn' : status === 'Rejected' ? 'red' : 'gray';
     return '<span class="badge ' + cls + '">' + esc(SUB_LABELS[status] || status) + '</span>';
@@ -3719,7 +3732,7 @@ function snbStartAdmin() {
     var rows = [['From', s.name], ['Organization', s.organization], ['Phone', s.phone, 'tel:' + String(s.phone || '').replace(/[^0-9+]/g, '')], ['Email', s.email, 'mailto:' + s.email], ['Program / activity', s.category], ['Rating', data.rating >= 1 && data.rating <= 5 ? new Array(Number(data.rating) + 1).join('★') + ' (' + Number(data.rating) + ' of 5)' : ''],
       ['Preferred date', data.date ? SNB.fmtDate(data.date) + (data.endDate ? ' – ' + SNB.fmtDate(data.endDate) : '') : ''],
       ['Time window', data.timeWindow], ['Participants', data.participants], ['Venue preference', data.venuePreference], ['Venue details', data.venueDetails],
-      ['Receipt email', data.receipt], ['Last handled by', s.reviewedBy]]
+      ['Receipt email', data.receipt], ['Latest email to client', data.statusEmail], ['Last handled by', s.reviewedBy]]
       .filter(function (r) { return r[1]; })
       .map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[2] && safeUrl(r[2]) ? '<a href="' + esc(safeUrl(r[2])) + '">' + esc(r[1]) + '</a>' : esc(r[1])) + '</dd></div>'; }).join('');
     var actions = '';
@@ -3727,7 +3740,8 @@ function snbStartAdmin() {
     if (inquiry && (s.status === 'Pending' || s.status === 'Rejected')) actions += '<button type="button" class="btn btn-sm" data-mod="handle" data-id="' + esc(s.id) + '" data-busy="Saving…">✓ Mark as replied</button>';
     if (s.status !== 'Approved') actions += '<button type="button" class="btn ' + (inquiry ? 'btn-outline ' : '') + 'btn-sm" data-mod="approve" data-id="' + esc(s.id) + '" data-busy="Publishing…">' + (inquiry ? 'Confirm &amp; add to calendar' : '✓ Approve &amp; publish') + '</button>';
     if (s.status === 'Pending') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="reject" data-id="' + esc(s.id) + '" data-busy="Saving…">' + (inquiry ? 'Decline' : 'Reject') + '</button>';
-    if (s.status === 'Handled' || s.status === 'Rejected') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="reopen" data-id="' + esc(s.id) + '" data-busy="Saving…">Move back to New</button>';
+    if (inquiry && s.status === 'Approved') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="cancel" data-id="' + esc(s.id) + '">Cancel this booking</button>';
+    if (s.status === 'Handled' || s.status === 'Rejected' || s.status === 'Cancelled') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="reopen" data-id="' + esc(s.id) + '" data-busy="Saving…">Move back to New</button>';
     actions += '<button type="button" class="btn btn-ghost btn-sm" data-mod="delete" data-id="' + esc(s.id) + '" data-busy="Deleting…" style="color:var(--danger)">Delete</button>';
     return '<article class="queue-item" id="sub-' + esc(s.id) + '"><div class="top">' +
       '<span class="badge gray">' + (s.type === 'story' ? 'Story' : 'Booking inquiry') + '</span>' + subBadge(s.status) +
@@ -3744,7 +3758,7 @@ function snbStartAdmin() {
 
   function vQueue() {
     var subs = state.data.submissions.slice().sort(function (a, b) { return String(b.submittedAt).localeCompare(String(a.submittedAt)); });
-    var counts = { Pending: 0, Handled: 0, Approved: 0, Rejected: 0 };
+    var counts = { Pending: 0, Handled: 0, Approved: 0, Rejected: 0, Cancelled: 0 };
     subs.forEach(function (s) { if (counts[s.status] !== undefined) counts[s.status]++; });
     var dr = drafts();
     function tab(key, n) { return '<button type="button" class="chip ' + (state.queueTab === key ? 'active' : '') + '" data-qtab="' + key + '">' + (SUB_LABELS[key] || key) + ' (' + n + ')</button>'; }
@@ -3760,7 +3774,7 @@ function snbStartAdmin() {
     }
     return pageHead('Pending Approval', 'Visitor submissions stay private. For an inquiry: reply to the person, then “Mark as replied”; use “Confirm & add to calendar” only once a date is agreed (contact details are never published). Approving a story adds it to Stories of Sibol.',
       '<button type="button" class="btn btn-outline btn-sm" data-act="export-inquiries" id="btn-export">' + icon('download') + ' Export inquiries</button>') +
-      '<div class="panel"><div class="panel-head"><div class="tabs">' + tab('Pending', counts.Pending) + tab('Drafts', dr.length) + tab('Scheduled', sc.length) + tab('Handled', counts.Handled) + tab('Approved', counts.Approved) + tab('Rejected', counts.Rejected) + '</div></div>' +
+      '<div class="panel"><div class="panel-head"><div class="tabs">' + tab('Pending', counts.Pending) + tab('Drafts', dr.length) + tab('Scheduled', sc.length) + tab('Handled', counts.Handled) + tab('Approved', counts.Approved) + tab('Rejected', counts.Rejected) + tab('Cancelled', counts.Cancelled) + '</div></div>' +
       '<div class="' + ((state.queueTab === 'Drafts' && dr.length) || (state.queueTab === 'Scheduled' && sc.length) ? '' : 'panel-body') + '">' + body + '</div></div>';
   }
 
@@ -4462,9 +4476,92 @@ function snbStartAdmin() {
   /* =====================================================================
      ACTIONS
      ===================================================================== */
+  /* ---------- confirm / decline / cancel a booking, with the email shown before it is sent ---------- */
+  function statusEditor(sub, action) {
+    var kind = { approve: 'confirmed', reject: 'declined', cancel: 'cancelled' }[action];
+    var data = sub.data || {}, hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(sub.email || '');
+    var TEXT = {
+      confirmed: { title: 'Confirm this booking', lead: 'Check the details you agreed with the client. Saving adds the activity to the public calendar; contact details are never published.', verb: 'Confirm', notify: true },
+      declined: { title: 'Decline this inquiry', lead: 'The inquiry moves to Declined. Nothing is published.', verb: 'Decline', notify: false },
+      cancelled: { title: 'Cancel this booking', lead: 'The activity is taken off the public calendar (it is kept as a hidden draft) and the booking moves to Cancelled.', verb: 'Cancel booking', notify: true }
+    }[kind];
+    var m = SNB.modal({
+      title: TEXT.title + ': ' + (sub.organization || sub.name || ''), wide: true,
+      body: '<div class="mail-edit"><form id="status-form" novalidate><p class="note" style="margin-top:0">' + esc(TEXT.lead) + '</p><div class="form-grid">' +
+        (kind === 'confirmed'
+          ? fld('date', 'Date *', data.date || '', { type: 'date', required: true }) + fld('endDate', 'Last day (only if more than one day)', data.endDate || '', { type: 'date' }) +
+            timePickers(data.timeWindow || '') + fld('location', 'Venue', data.venueDetails || '', { max: 200, full: true, placeholder: 'Where the activity will be held' })
+          : '') +
+        fld('message', 'Personal note to the client (optional)', '', { type: 'textarea', rows: 90, max: 1500, full: true,
+          hint: kind === 'declined' ? 'For example, the reason, or another date you could offer. It appears in the email under “A note from our team”.' : 'It appears in the email under “A note from our team”.' }) +
+        '<div class="field full"><label class="switch"><input type="checkbox" name="notify"' + (hasEmail && TEXT.notify ? ' checked' : '') + (hasEmail ? '' : ' disabled') + '> Email the client about this</label>' +
+        '<span class="hint">' + (hasEmail ? 'Goes to ' + esc(sub.email) + '. You can see the exact email on the right before it is sent.' : 'This inquiry has no valid email address, so no email can be sent.') + '</span></div>' +
+        '</div></form>' +
+        '<div class="mail-pv" id="mail-pv"><div class="mail-pv-head"><strong>Email preview</strong><span id="mail-pv-state" role="status"></span></div>' +
+        '<div class="mail-pv-meta"><div><b>To</b> <span id="mail-pv-to"></span></div><div><b>Subject</b> <span id="mail-pv-subject"></span></div></div>' +
+        '<iframe id="mail-pv-frame" title="Preview of the email to the client" sandbox="" referrerpolicy="no-referrer"></iframe>' +
+        '<p class="mail-pv-off" id="mail-pv-off" hidden>No email will be sent. Tick “Email the client about this” to send it.</p></div></div>',
+      footer: '<button type="button" class="btn btn-outline" data-close>Back</button>' +
+        '<button type="submit" form="status-form" class="btn' + (kind === 'confirmed' ? '' : ' btn-danger') + '" id="status-save" data-busy="Working…"></button>'
+    });
+    var form = m.el.querySelector('#status-form'), save = m.el.querySelector('#status-save'), frame = m.el.querySelector('#mail-pv-frame');
+    var stateEl = m.el.querySelector('#mail-pv-state'), box = m.el.querySelector('#mail-pv');
+    bindPickers(form);
+    var read = function () {
+      var v = values(form);
+      return { notify: !!v.notify, date: v.date || '', endDate: v.endDate || '', time: v.time, location: v.location, message: v.message || '' };
+    };
+    var label = function () {
+      var on = form.elements.notify.checked;
+      save.textContent = TEXT.verb + (on ? ' & send email' : ' without email');
+      box.classList.toggle('off', !on);
+      m.el.querySelector('#mail-pv-off').hidden = on;
+    };
+    var seq = 0, timer = null;
+    var refresh = function () {
+      var mine = ++seq;
+      stateEl.textContent = 'Updating…';
+      var o = read();
+      if (kind !== 'confirmed') { delete o.date; delete o.endDate; delete o.time; delete o.location; }
+      api('adminPreviewStatusEmail', sub.id, kind, o).then(function (pv) {
+        if (mine !== seq || !frame.isConnected) return;
+        frame.srcdoc = pv.html;
+        m.el.querySelector('#mail-pv-to').textContent = pv.to || '(no email address)';
+        m.el.querySelector('#mail-pv-subject').textContent = pv.subject;
+        stateEl.textContent = '';
+      }).catch(function (err) {
+        if (mine !== seq) return;
+        stateEl.textContent = /Unknown function/.test(err.message) ? 'Preview needs the latest Code.gs (paste page 02 and deploy a new version).' : 'Preview not available: ' + err.message;
+      });
+    };
+    var queue = function () { label(); clearTimeout(timer); timer = setTimeout(refresh, 700); };
+    form.addEventListener('input', queue); form.addEventListener('change', queue);
+    label(); refresh();
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var o = read();
+      if (kind === 'confirmed') {
+        if (!o.date) { SNB.toast('Choose the confirmed date.', 'error'); form.elements.date.focus(); return; }
+        if (o.endDate && o.endDate < o.date) { SNB.toast('The last day cannot be before the first day.', 'error'); return; }
+        if (!timesInOrder(values(form))) return;
+      } else { delete o.date; delete o.endDate; delete o.time; delete o.location; }
+      SNB.withButton(save, api('adminModerate', sub.id, action, '', o)).then(function (res) {
+        if (res.submission) replaceIn(state.data.submissions, 'id', res.submission);
+        if (res.post) replaceIn(state.data.posts, 'id', res.post);
+        m.close(); render();
+        var done = kind === 'confirmed' ? 'Confirmed and added to the calendar.' : kind === 'declined' ? 'Moved to Declined.' : 'Booking cancelled and taken off the calendar.';
+        if (o.notify && !res.mail) SNB.toast(done + ' The email was not sent: the website’s Code.gs needs the latest update.', 'error');
+        else if (res.mail && /^Not sent/.test(res.mail)) SNB.toast(done + ' The email was not sent: ' + res.mail.replace(/^Not sent: /, '') + '.', 'error');
+        else SNB.toast(done + (res.mail ? ' ' + res.mail + '.' : ' No email was sent.'));
+      }).catch(fail);
+    });
+  }
+
   function moderate(btn, action, id) {
     var sub = state.data.submissions.filter(function (s) { return s.id === id; })[0];
     if (!sub) return;
+    // Booking decisions go through a window that shows the email first.
+    if (sub.type !== 'story' && (action === 'approve' || action === 'reject' || action === 'cancel')) { statusEditor(sub, action); return; }
     var ask = action === 'delete' ? SNB.confirm('Delete submission?', 'This permanently removes the submission from the sheet.', 'Delete', true)
       : action === 'approve' && sub.type !== 'story' ? SNB.confirm('Approve and publish?', 'This adds “' + (sub.title || sub.organization) + '” to the public calendar as a confirmed activity. Contact details are not published.', 'Approve & publish')
       : Promise.resolve(true);
