@@ -1062,6 +1062,17 @@ table.data .sub { font-size: .8rem; color: var(--muted); }
 .login .logo.has-img { background: #fff; box-shadow: 0 0 0 1px var(--line); }
 .login .logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
 .login .opt { font-weight: 400; color: var(--muted); }
+
+/* ---- v2.15: facilitator tick boxes ---- */
+fieldset.fac { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset.fac legend { padding: 0; margin-bottom: .45rem; font-weight: 600; font-size: .9rem; color: var(--ink); }
+.fac-opts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.fac-opt { display: inline-flex; align-items: center; gap: .5rem; min-height: 42px; padding: .35rem .9rem .35rem .7rem; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; font-size: .92rem; font-weight: 500; color: var(--ink); cursor: pointer; }
+.fac-opt input { width: 18px; height: 18px; accent-color: var(--green); margin: 0; flex: none; }
+.fac-opt:hover { border-color: var(--green); }
+.fac-opt:has(input:checked) { background: var(--mint-soft); border-color: var(--green); color: var(--deep); font-weight: 600; }
+.fac-opt:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
+.fac-other { margin-top: .6rem; width: 100%; }
 </style>
 
 <style>
@@ -3376,13 +3387,64 @@ function snbStartAdmin() {
     return a && b ? a + ' – ' + b : a ? a : b ? 'Until ' + b : (other || '');
   }
 
+  /* ---------- facilitator tick boxes and time pickers, shared by the event and content forms ---------- */
+  var FACILITATORS = ['Kuya Gani', 'Kuya Mark', 'Ate Ana', 'Ate April', 'Sister Sonia'];
+  /** "Kuya Gani, Ate Ana & Bro. Jun" → { picked: ['Kuya Gani', 'Ate Ana'], other: 'Bro. Jun' } */
+  function parseFacilitators(text) {
+    var picked = [], other = [];
+    String(text || '').split(/\s*(?:,|;|&|\band\b|\bat\b(?=\s+(?:Kuya|Ate|Sister|Sr\.|Bro))|\n)\s*/i).forEach(function (name) {
+      name = name.trim();
+      if (!name) return;
+      var known = FACILITATORS.filter(function (f) { return f.toLowerCase() === name.toLowerCase(); })[0];
+      if (known) { if (picked.indexOf(known) === -1) picked.push(known); } else other.push(name);
+    });
+    return { picked: picked, other: other.join(', ') };
+  }
+  /** Tick boxes for the team plus "Other". The result is kept as plain text in the hidden "author" field. */
+  function facPicker(value, label) {
+    var cur = parseFacilitators(value);
+    return '<fieldset class="field full fac"><legend>' + esc(label || 'Facilitators') + '</legend><div class="fac-opts">' +
+      FACILITATORS.map(function (f) {
+        return '<label class="fac-opt"><input type="checkbox" data-fac value="' + esc(f) + '"' + (cur.picked.indexOf(f) !== -1 ? ' checked' : '') + '> ' + esc(f) + '</label>';
+      }).join('') +
+      '<label class="fac-opt"><input type="checkbox" data-fac-other' + (cur.other ? ' checked' : '') + '> Other</label></div>' +
+      '<input type="text" class="fac-other" data-fac-name maxlength="120" aria-label="Other facilitator names" placeholder="Type the name. For several, separate them with commas." value="' + esc(cur.other) + '"' + (cur.other ? '' : ' hidden') + '>' +
+      '<input type="hidden" name="author" value="' + esc(value) + '"></fieldset>';
+  }
+  /** Start and end clock pickers; the text shown on the website is kept in the hidden "time" field. */
+  function timePickers(value) {
+    var t = parseTimes(value);
+    return fld('timeStart', 'Starts at', t.start, { type: 'time' }) + fld('timeEnd', 'Ends at', t.end, { type: 'time' }) +
+      '<input type="hidden" name="time" value="' + esc(value) + '" data-time-other="' + esc(t.other) + '">' +
+      (t.other ? '<div class="field full"><span class="hint">Time currently shown as “' + esc(t.other) + '”. Choosing a start or end time replaces it.</span></div>' : '');
+  }
+  /** Keeps the two hidden fields in step with the tick boxes and pickers. Call once per form, before the preview is attached. */
+  function bindPickers(form) {
+    var sync = function (e) {
+      var time = form.querySelector('input[name="time"][data-time-other]');
+      if (time) time.value = timeText(form.elements.timeStart.value, form.elements.timeEnd.value, time.getAttribute('data-time-other'));
+      var box = form.querySelector('.fac');
+      if (!box) return;
+      var otherOn = box.querySelector('[data-fac-other]').checked, otherInput = box.querySelector('[data-fac-name]');
+      otherInput.hidden = !otherOn;
+      if (e && e.target && e.target.hasAttribute('data-fac-other') && otherOn) otherInput.focus();
+      var names = Array.prototype.map.call(box.querySelectorAll('[data-fac]:checked'), function (c) { return c.value; });
+      if (otherOn) otherInput.value.split(/[,;\n]/).forEach(function (n) { n = n.trim(); if (n && names.indexOf(n) === -1) names.push(n); });
+      box.querySelector('input[name="author"]').value = names.join(', ').substring(0, 200);
+    };
+    form.addEventListener('input', sync); form.addEventListener('change', sync); sync();
+  }
+  function timesInOrder(v) {
+    if (v.timeStart && v.timeEnd && v.timeEnd <= v.timeStart && !(v.endDate && v.endDate > v.date)) { SNB.toast('The end time must be after the start time.', 'error'); return false; }
+    return true;
+  }
+
   /** Short, plain-language form just for events. */
   function eventEditor(post) {
     var p = post;
     var isNew = !p.id;
     var tracks = EVENT_TRACKS.slice();
     if (p.category && tracks.indexOf(p.category) === -1) tracks.unshift(p.category);
-    var times = parseTimes(p.time);
     var m = SNB.modal({
       title: isNew ? 'New event' : 'Edit event', wide: true,
       body: '<form id="event-form" novalidate><div class="form-grid">' +
@@ -3390,16 +3452,13 @@ function snbStartAdmin() {
         fld('date', 'Date *', p.date, { type: 'date', required: true }) +
         fld('endDate', 'Last day (only if more than one day)', p.endDate, { type: 'date' }) +
         '<div class="field full"><span class="hint when-hint" id="ev-when" role="status"></span></div>' +
-        fld('timeStart', 'Starts at', times.start, { type: 'time' }) +
-        fld('timeEnd', 'Ends at', times.end, { type: 'time' }) +
-        '<input type="hidden" name="time" value="' + esc(p.time) + '">' +
-        (times.other ? '<div class="field full"><span class="hint">Time currently shown as “' + esc(times.other) + '”. Choosing a start or end time replaces it.</span></div>' : '') +
+        timePickers(p.time) +
         '<div class="field full"><label for="f-location">Venue / location</label>' +
         '<input id="f-location" name="location" maxlength="200" type="text" value="' + esc(p.location) + '" placeholder="e.g. De La Salle Bahay Pag-asa, Dasmariñas, Cavite">' +
         '<span class="hint">Include the town or city. The event page shows this place on Google Maps. ' +
         '<a id="ev-map" href="#" target="_blank" rel="noopener" hidden>Check it on Google Maps</a></span></div>' +
         fld('category', 'Type of activity', p.category || tracks[0], { type: 'select', options: tracks }) +
-        fld('author', 'Facilitators', p.author, { max: 200, placeholder: 'Kuya Gani, Ate Ana' }) +
+        facPicker(p.author) +
         fld('summary', 'Short description (shown on the event card)', p.summary, { type: 'textarea', rows: 80, max: 2000, full: true }) +
         fld('body', 'Full write-up (optional — add after the event)', p.body, { type: 'textarea', rows: 150, full: true, hint: MD_HINT }) +
         fld('gallery', 'Photo links, one per line (optional)', (p.gallery || []).join('\n'), { type: 'textarea', rows: 90, full: true, hint: PHOTO_HINT }) +
@@ -3413,7 +3472,6 @@ function snbStartAdmin() {
     // Keeps the stored time text, the map link and the Upcoming/Past note in step with what is typed.
     var sync = function () {
       var el = form.elements, today = SNB.todayIso();
-      el.time.value = timeText(el.timeStart.value, el.timeEnd.value, times.other);
       var place = el.location.value.trim(), link = form.querySelector('#ev-map');
       link.hidden = !place; link.href = place ? SNB.mapUrl(place) : '#';
       var last = el.endDate.value || el.date.value;
@@ -3422,6 +3480,7 @@ function snbStartAdmin() {
         : last >= today ? '<span class="badge">Upcoming</span> This will be listed under <b>Upcoming</b> on the website, and moves to <b>Past</b> by itself the day after it ends.'
         : '<span class="badge gray">Past</span> This date has passed, so it will be listed under <b>Past</b> as a completed activity.';
     };
+    bindPickers(form);
     form.addEventListener('input', sync); form.addEventListener('change', sync); sync();
     attachPreview(m, form, { type: 'event', imageUrl: p.imageUrl });
     form.addEventListener('submit', function (e) {
@@ -3429,7 +3488,7 @@ function snbStartAdmin() {
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var v = values(form);
       if (v.endDate && v.endDate < v.date) { SNB.toast('The last day cannot be before the first day.', 'error'); return; }
-      if (v.timeStart && v.timeEnd && v.timeEnd <= v.timeStart && !(v.endDate && v.endDate > v.date)) { SNB.toast('The end time must be after the start time.', 'error'); return; }
+      if (!timesInOrder(v)) return;
       var gallery = photoLinks(v.gallery);
       if (!gallery) return;
       var payload = { id: p.id || '', type: 'event', title: v.title, date: v.date, endDate: v.endDate, time: v.time, location: v.location,
@@ -3584,12 +3643,13 @@ function snbStartAdmin() {
         fld('type', 'Content type', p.type, { type: 'select', options: state.data.postTypes.map(function (t) { return [t, TYPE_LABELS[t]]; }) }) +
         fld('status', 'Visibility', p.status || 'Draft', { type: 'select', options: [['Draft', 'Draft — hidden, waits in Pending Approval'], ['Published', 'Published — live on the site']] }) +
         fld('title', 'Title *', p.title, { required: true, max: 300, full: true }) +
-        fld('category', 'Category / program track', p.category, { max: 120, hint: 'e.g. Team Building, Guide and Retreats, Youth Camp' }) +
-        fld('author', 'Author / facilitators', p.author, { max: 200, hint: 'For stories: the name shown with the quote' }) +
+        fld('category', 'Category / program track', p.category, { max: 120, full: true, hint: 'e.g. Team Building, Guide and Retreats, Youth Camp' }) +
+        (p.type === 'story' ? fld('author', 'Name shown with the story', p.author, { max: 200 }) : '') +
         fld('date', 'Date', p.date, { type: 'date' }) +
         fld('endDate', 'End date (multi-day)', p.endDate, { type: 'date' }) +
-        fld('time', 'Time', p.time, { max: 80, placeholder: '8:30 AM – 3:00 PM' }) +
-        fld('location', 'Location', p.location, { max: 200 }) +
+        timePickers(p.time) +
+        fld('location', 'Location', p.location, { max: 200, full: true }) +
+        (p.type === 'story' ? '' : facPicker(p.author, 'Facilitators / posted by')) +
         fld('summary', 'Short summary (shown on cards)', p.summary, { type: 'textarea', rows: 80, max: 2000, full: true }) +
         fld('body', 'Full text', p.body, { type: 'textarea', rows: 220, full: true, hint: MD_HINT }) +
         fld('imageUrl', 'Cover photo link', p.imageUrl, { type: 'url', full: true, placeholder: 'https://drive.google.com/file/d/…', hint: 'In Google Drive: right-click the photo → Share → General access “Anyone with the link” → Copy link, then paste it here.' }) +
@@ -3600,11 +3660,15 @@ function snbStartAdmin() {
         '<button type="submit" form="post-form" class="btn" id="post-save" data-busy="Saving…">Save</button>'
     });
     var form = m.el.querySelector('#post-form');
+    bindPickers(form);
     attachPreview(m, form, { type: p.type, rating: p.rating });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var v = values(form);
+      if (v.endDate && v.date && v.endDate < v.date) { SNB.toast('The end date cannot be before the date.', 'error'); return; }
+      if (!timesInOrder(v)) return;
+      delete v.timeStart; delete v.timeEnd;
       v.id = p.id || '';
       v.gallery = photoLinks(v.gallery);
       if (!v.gallery) return;
