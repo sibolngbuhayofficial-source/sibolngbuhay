@@ -1073,6 +1073,15 @@ fieldset.fac legend { padding: 0; margin-bottom: .45rem; font-weight: 600; font-
 .fac-opt:has(input:checked) { background: var(--mint-soft); border-color: var(--green); color: var(--deep); font-weight: 600; }
 .fac-opt:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
 .fac-other { margin-top: .6rem; width: 100%; }
+
+/* ---- v2.16: scheduled posts ---- */
+.badge.sched { background: #fff; color: var(--green); box-shadow: inset 0 0 0 1.5px var(--green); display: inline-flex; align-items: center; gap: .25rem; }
+.badge.sched .ms { font-size: 15px; }
+.pc-tags { flex-wrap: wrap; }
+.field .opt { font-weight: 400; color: var(--muted); }
+.field[hidden] { display: none !important; }
+.pc-actions .btn { white-space: nowrap; padding-inline: .7rem; min-width: 0; }
+
 </style>
 
 <style>
@@ -3138,7 +3147,75 @@ function snbStartAdmin() {
 
   /* ---------- small view helpers ---------- */
   function pendingSubs() { return state.data.submissions.filter(function (s) { return s.status === 'Pending'; }); }
-  function drafts() { return state.data.posts.filter(function (p) { return p.status !== 'Published'; }); }
+  /* ---------- scheduled posts ----------
+   * Times are Philippine time, written YYYY-MM-DDTHH:MM (the format of a date-and-time picker), so
+   * they compare as plain text. The server applies the same rule; this is only for the labels here.
+   */
+  function nowPH() { return new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Manila' }).replace(' ', 'T').substring(0, 16); }
+  function fmtWhen(t) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(t || '');
+    if (!m) return '';
+    var h = Number(m[4]);
+    return MON[Number(m[2]) - 1] + ' ' + Number(m[3]) + ', ' + m[1] + ', ' + ((h + 11) % 12 + 1) + ':' + m[5] + ' ' + (h < 12 ? 'AM' : 'PM');
+  }
+  /** What visitors get right now: 'Published', 'Scheduled' (waiting for its time), 'Ended' (taken down) or 'Draft'. */
+  function postState(p) {
+    var now = nowPH(), on = p.status === 'Published' || p.status === 'Scheduled';
+    if (on && p.unpublishAt && now >= p.unpublishAt) return 'Ended';
+    if (p.status === 'Published') return 'Published';
+    if (p.status === 'Scheduled' && p.publishAt) return now >= p.publishAt ? 'Published' : 'Scheduled';
+    return 'Draft';
+  }
+  function postBadge(p) {
+    var s = postState(p);
+    if (s === 'Scheduled') return '<span class="badge sched">' + icon('schedule') + ' Scheduled · ' + esc(fmtWhen(p.publishAt)) + '</span>';
+    if (s === 'Ended') return '<span class="badge gray">Ended ' + esc(fmtWhen(p.unpublishAt)) + '</span>';
+    if (s === 'Published' && p.unpublishAt) return statusBadge('Published') + '<span class="badge gray">until ' + esc(fmtWhen(p.unpublishAt)) + '</span>';
+    return statusBadge(s);
+  }
+  /** Visibility choice for the event and content forms: publish now, schedule, or draft; optional take-down time. */
+  function visibilityFields(p, isNew, defaultStatus) {
+    var s = isNew ? defaultStatus : postState(p);
+    if (s === 'Ended') s = 'Draft';
+    var end = !isNew && postState(p) !== 'Ended' ? (p.unpublishAt || '') : '';
+    return '<div class="field full vis"><label for="f-status">Visibility</label><select id="f-status" name="status">' +
+      [['Published', 'Publish now — live on the website as soon as you save'], ['Scheduled', 'Schedule — appears by itself at the date and time you choose'], ['Draft', 'Draft — hidden; waits under Pending Approval → Drafts']]
+        .map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === s ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+      (!isNew && postState(p) === 'Ended' ? '<span class="hint">This item was taken down automatically on ' + esc(fmtWhen(p.unpublishAt)) + '. Choose “Publish now” or “Schedule” to show it again.</span>' : '') + '</div>' +
+      '<div class="field vis-at" data-vis="Scheduled"><label for="f-publishAt">Appears on (Philippine time)</label>' +
+      '<input id="f-publishAt" name="publishAt" type="datetime-local" value="' + esc(s === 'Scheduled' ? p.publishAt || '' : '') + '"></div>' +
+      '<div class="field vis-at" data-vis="Published Scheduled"><label for="f-unpublishAt">Take down on <span class="opt">(optional, Philippine time)</span></label>' +
+      '<input id="f-unpublishAt" name="unpublishAt" type="datetime-local" value="' + esc(end) + '">' +
+      '<span class="hint">Leave empty to keep it on the website.</span></div>';
+  }
+  function bindVisibility(form) {
+    var sync = function () {
+      var s = form.elements.status.value;
+      form.querySelectorAll('[data-vis]').forEach(function (el) { el.hidden = el.getAttribute('data-vis').split(' ').indexOf(s) === -1; });
+    };
+    form.elements.status.addEventListener('change', sync); sync();
+  }
+  /** Checks the schedule fields and tidies them for saving. Returns false (with a message) when something is wrong. */
+  function scheduleOk(v) {
+    var now = nowPH();
+    if (v.status !== 'Scheduled') v.publishAt = '';
+    if (v.status === 'Draft') v.unpublishAt = '';
+    if (v.status === 'Scheduled' && !v.publishAt) { SNB.toast('Choose the date and time this should appear.', 'error'); return false; }
+    if (v.status === 'Scheduled' && v.publishAt <= now) { SNB.toast('That time has already passed. Choose a later time, or pick “Publish now”.', 'error'); return false; }
+    if (v.unpublishAt && v.unpublishAt <= (v.publishAt || now)) { SNB.toast(v.publishAt ? 'The “take down” time must be after the time it appears.' : 'The “take down” time has already passed.', 'error'); return false; }
+    return true;
+  }
+  /** Message after saving; also notices a server that does not know about scheduling yet. */
+  function savedToast(saved, asked, what) {
+    if ((asked.status === 'Scheduled' && saved.status !== 'Scheduled') || (asked.unpublishAt && !saved.unpublishAt)) {
+      SNB.toast('Saved, but the schedule was not kept: the website’s Code.gs needs the latest update (paste page 02 and deploy a new version). The item is ' + (saved.status === 'Published' ? 'live now.' : 'a draft for now.'), 'error');
+    } else if (saved.status === 'Scheduled') SNB.toast(what + ' scheduled. It will appear on ' + fmtWhen(saved.publishAt) + '.');
+    else if (saved.status === 'Published') SNB.toast(what + ' saved. It is now on the website' + (saved.unpublishAt ? ' until ' + fmtWhen(saved.unpublishAt) : '') + '.');
+    else SNB.toast(what + ' saved as a draft.');
+  }
+
+  function drafts() { return state.data.posts.filter(function (p) { var s = postState(p); return s === 'Draft' || s === 'Ended'; }); }
+  function scheduled() { return state.data.posts.filter(function (p) { return postState(p) === 'Scheduled'; }).sort(function (x, y) { return String(x.publishAt).localeCompare(String(y.publishAt)); }); }
   function when(iso) {
     var d = new Date(iso);
     return isNaN(d) ? esc(iso || '') : esc(d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }));
@@ -3216,7 +3293,7 @@ function snbStartAdmin() {
   /* ---------- Overview ---------- */
   function vOverview() {
     var d = state.data;
-    var published = d.posts.filter(function (p) { return p.status === 'Published'; });
+    var published = d.posts.filter(function (p) { return postState(p) === 'Published'; });
     var upcoming = published.filter(function (p) { return p.type === 'event' && (!p.date || (p.endDate || p.date) >= SNB.todayIso()); });
     function quick(act, ico, tone, title, sub) {
       return '<button type="button" data-act="' + act + '" data-type="announcement" id="quick-' + act + '"><span class="tile ' + tone + '">' + icon(ico) + '</span><span><b>' + title + '</b><small>' + sub + '</small></span></button>';
@@ -3268,24 +3345,27 @@ function snbStartAdmin() {
     var dr = drafts();
     function tab(key, n) { return '<button type="button" class="chip ' + (state.queueTab === key ? 'active' : '') + '" data-qtab="' + key + '">' + key + ' (' + n + ')</button>'; }
     var body;
+    var sc = scheduled();
     if (state.queueTab === 'Drafts') {
       body = dr.length ? postTable(dr) : '<div class="empty">No drafts. Items saved as “Draft” wait here until you publish them.</div>';
+    } else if (state.queueTab === 'Scheduled') {
+      body = sc.length ? postTable(sc) : '<div class="empty">Nothing is scheduled. In an event or announcement form, choose “Schedule” under Visibility to have it appear by itself later.</div>';
     } else {
       var list = subs.filter(function (s) { return s.status === state.queueTab; });
       body = list.map(queueItem).join('') || '<div class="empty">No ' + state.queueTab.toLowerCase() + ' submissions.</div>';
     }
     return pageHead('Pending Approval', 'Visitor submissions stay private. For an inquiry: reply to the person, then “Mark as handled”; use “Confirm & add to calendar” only once a date is agreed (contact details are never published). Approving a story adds it to Stories of Sibol.') +
-      '<div class="panel"><div class="panel-head"><div class="tabs">' + tab('Pending', counts.Pending) + tab('Drafts', dr.length) + tab('Handled', counts.Handled) + tab('Approved', counts.Approved) + tab('Rejected', counts.Rejected) + '</div></div>' +
-      '<div class="' + (state.queueTab === 'Drafts' && dr.length ? '' : 'panel-body') + '">' + body + '</div></div>';
+      '<div class="panel"><div class="panel-head"><div class="tabs">' + tab('Pending', counts.Pending) + tab('Drafts', dr.length) + tab('Scheduled', sc.length) + tab('Handled', counts.Handled) + tab('Approved', counts.Approved) + tab('Rejected', counts.Rejected) + '</div></div>' +
+      '<div class="' + ((state.queueTab === 'Drafts' && dr.length) || (state.queueTab === 'Scheduled' && sc.length) ? '' : 'panel-body') + '">' + body + '</div></div>';
   }
 
   /* ---------- Events & Calendar ---------- */
   function eventRow(p, past) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(p.date || '');
-    var pub = p.status === 'Published';
+    var pub = postState(p) === 'Published';
     return '<div class="event-row ' + (past ? 'past' : '') + '"><div class="date">' + (m ? '<small>' + MON[Number(m[2]) - 1] + ' ' + m[1] + '</small><b>' + Number(m[3]) + '</b>' : '<small>No date</small><b>–</b>') + '</div>' +
       '<div class="info"><div class="title">' + esc(p.title || '(untitled)') + '</div><div class="sub">' + esc([p.category, p.time, p.location].filter(Boolean).join(' · ')) + '</div></div>' +
-      statusBadge(pub ? 'Published' : 'Draft') +
+      postBadge(p) +
       '<span><button type="button" class="btn btn-ghost btn-sm" data-act="edit-event" data-id="' + esc(p.id) + '">Edit</button>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-post" data-id="' + esc(p.id) + '" data-busy="Saving…">' + (pub ? 'Hide' : 'Publish') + '</button>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-act="delete-post" data-id="' + esc(p.id) + '" style="color:var(--danger)">Delete</button></span></div>';
@@ -3310,7 +3390,7 @@ function snbStartAdmin() {
   }
   /** One event, program, story or other item as a card: picture, what it is, whether it is live, and its actions. */
   function postCard(p) {
-    var pub = p.status === 'Published', isEvent = p.type === 'event', isStory = p.type === 'story';
+    var pub = postState(p) === 'Published', isEvent = p.type === 'event', isStory = p.type === 'story';
     var thumb = thumbUrl(p);
     var words = String(isStory ? p.body : (p.summary || p.body || '')).replace(/[#*\[\]]/g, '').replace(/\s+/g, ' ').trim();
     var when = p.date ? SNB.fmtDate(p.date) + (p.endDate && p.endDate !== p.date ? ' – ' + SNB.fmtDate(p.endDate) : '') : '';
@@ -3322,12 +3402,12 @@ function snbStartAdmin() {
         (thumb ? '<img src="' + esc(thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
         (isEvent && m ? '<span class="pc-date"><b>' + Number(m[3]) + '</b><small>' + MON[Number(m[2]) - 1] + ' ' + m[1] + '</small></span>' : '') + '</div>';
     return '<article class="pc' + (pub ? '' : ' draft') + '">' + top +
-      '<div class="pc-body"><div class="pc-tags"><span class="badge gray">' + esc(TYPE_LABELS[p.type] || p.type) + '</span>' + statusBadge(pub ? 'Published' : (p.status || 'Draft')) + '</div>' +
+      '<div class="pc-body"><div class="pc-tags"><span class="badge gray">' + esc(TYPE_LABELS[p.type] || p.type) + '</span>' + postBadge(p) + '</div>' +
       '<h3>' + esc(isStory ? (p.author || 'Anonymous') : (p.title || '(untitled)')) + '</h3>' +
       (meta ? '<p class="pc-meta">' + esc(meta) + '</p>' : '') +
       (words ? '<p class="pc-text">' + esc(words.substring(0, 180)) + '</p>' : '') + '</div>' +
       '<div class="pc-actions"><button type="button" class="btn btn-tonal btn-sm" data-act="' + (isEvent ? 'edit-event' : 'edit-post') + '" data-id="' + esc(p.id) + '">' + icon('edit') + ' Edit</button>' +
-      '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-post" data-id="' + esc(p.id) + '" data-busy="Saving…">' + (pub ? (isEvent ? 'Hide' : 'Unpublish') : 'Publish') + '</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-post" data-id="' + esc(p.id) + '" data-busy="Saving…">' + (pub ? (isEvent ? 'Hide' : 'Unpublish') : postState(p) === 'Scheduled' ? 'Publish now' : 'Publish') + '</button>' +
       '<button type="button" class="btn btn-ghost btn-sm pc-del" data-act="delete-post" data-id="' + esc(p.id) + '" aria-label="Delete ' + esc(postName(p)) + '">' + icon('delete') + '</button></div></article>';
   }
   function cardGrid(list) { return '<div class="pc-grid">' + list.map(postCard).join('') + '</div>'; }
@@ -3462,8 +3542,7 @@ function snbStartAdmin() {
         fld('summary', 'Short description (shown on the event card)', p.summary, { type: 'textarea', rows: 80, max: 2000, full: true }) +
         fld('body', 'Full write-up (optional — add after the event)', p.body, { type: 'textarea', rows: 150, full: true, hint: MD_HINT }) +
         fld('gallery', 'Photo links, one per line (optional)', (p.gallery || []).join('\n'), { type: 'textarea', rows: 90, full: true, hint: PHOTO_HINT }) +
-        '<div class="field full"><label class="switch"><input type="checkbox" name="publish" ' + (isNew || p.status === 'Published' ? 'checked' : '') + '> Show this event on the website now</label>' +
-        '<span class="hint">Untick to save it as a draft; it will wait under Pending Approval → Drafts.</span></div>' +
+        visibilityFields(p, isNew, 'Published') +
         '</div></form>',
       footer: '<button type="button" class="btn btn-outline" data-close>Cancel</button>' +
         '<button type="submit" form="event-form" class="btn" id="event-save" data-busy="Saving…">Save event</button>'
@@ -3480,7 +3559,7 @@ function snbStartAdmin() {
         : last >= today ? '<span class="badge">Upcoming</span> This will be listed under <b>Upcoming</b> on the website, and moves to <b>Past</b> by itself the day after it ends.'
         : '<span class="badge gray">Past</span> This date has passed, so it will be listed under <b>Past</b> as a completed activity.';
     };
-    bindPickers(form);
+    bindPickers(form); bindVisibility(form);
     form.addEventListener('input', sync); form.addEventListener('change', sync); sync();
     attachPreview(m, form, { type: 'event', imageUrl: p.imageUrl });
     form.addEventListener('submit', function (e) {
@@ -3488,16 +3567,16 @@ function snbStartAdmin() {
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var v = values(form);
       if (v.endDate && v.endDate < v.date) { SNB.toast('The last day cannot be before the first day.', 'error'); return; }
-      if (!timesInOrder(v)) return;
+      if (!timesInOrder(v) || !scheduleOk(v)) return;
       var gallery = photoLinks(v.gallery);
       if (!gallery) return;
       var payload = { id: p.id || '', type: 'event', title: v.title, date: v.date, endDate: v.endDate, time: v.time, location: v.location,
         category: v.category, author: v.author, summary: v.summary, body: v.body, gallery: gallery,
-        imageUrl: p.imageUrl || '', featured: p.featured || 'no', status: v.publish ? 'Published' : 'Draft' };
+        imageUrl: p.imageUrl || '', featured: p.featured || 'no', status: v.status, publishAt: v.publishAt, unpublishAt: v.unpublishAt };
       SNB.withButton(m.el.querySelector('#event-save'), api('adminSavePost', payload)).then(function (saved) {
         replaceIn(state.data.posts, 'id', saved);
         m.close(); state.view = 'events'; render();
-        SNB.toast(saved.status === 'Published' ? 'Event saved — it is now on the website and calendar.' : 'Event saved as a draft.');
+        savedToast(saved, payload, 'Event');
       }).catch(fail);
     });
   }
@@ -3545,7 +3624,7 @@ function snbStartAdmin() {
       var type = v.type || base.type || 'announcement';
       var gallery = String(v.gallery || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
       var cover = v.imageUrl || base.imageUrl || gallery[0] || '';
-      var live = v.status ? v.status === 'Published' : !!v.publish;
+      var live = v.status === 'Published', later = v.status === 'Scheduled';
       var title = v.title ? esc(v.title) : blank(type === 'event' ? 'Event name' : 'Title');
       var meta = [dateText(v), v.time, v.location].filter(Boolean).map(esc).join(' · ');
       var html;
@@ -3584,7 +3663,9 @@ function snbStartAdmin() {
           '</div>';
       }
       screen.innerHTML = html;
-      note.innerHTML = live ? '<span class="badge">Will be visible</span> Visitors see this as soon as you save.'
+      var until = v.unpublishAt && (live || later) ? ' It comes down on ' + esc(fmtWhen(v.unpublishAt)) + '.' : '';
+      note.innerHTML = live ? '<span class="badge">Will be visible</span> Visitors see this as soon as you save.' + until
+        : later ? '<span class="badge sched">Scheduled</span> ' + (v.publishAt ? 'Hidden until ' + esc(fmtWhen(v.publishAt)) + ', then it appears by itself.' : 'Choose when it should appear.') + until
         : '<span class="badge warn">Draft</span> Saved but hidden from visitors until you publish it.';
     }
 
@@ -3605,14 +3686,14 @@ function snbStartAdmin() {
   /* ---------- Content ---------- */
   function postTable(list) {
     var rows = list.map(function (p) {
-      var pub = p.status === 'Published';
+      var pub = postState(p) === 'Published';
       // Stories have no title of their own: show who wrote it and how it starts.
       var words = String(p.body || '').replace(/\s+/g, ' ').trim();
       var name = p.title || (p.type === 'story' ? (p.author || 'Anonymous') + (words ? ': “' + words.substring(0, 60) + (words.length > 60 ? '…' : '') + '”' : '') : '(untitled)');
       return '<tr><td data-label="Title"><div class="title">' + esc(name) + '</div><div class="sub">' + esc(p.category || p.author || '') + '</div></td>' +
-        '<td data-label="Type">' + esc(TYPE_LABELS[p.type] || p.type) + '</td><td data-label="Date">' + esc(SNB.fmtDate(p.date) || '—') + '</td><td data-label="Status">' + statusBadge(p.status || 'Draft') + '</td>' +
-        '<td class="actions-cell"><button type="button" class="btn btn-ghost btn-sm" data-act="edit-post" data-id="' + esc(p.id) + '">Edit</button>' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-post" data-id="' + esc(p.id) + '" data-busy="Saving…">' + (pub ? 'Unpublish' : 'Publish') + '</button>' +
+        '<td data-label="Type">' + esc(TYPE_LABELS[p.type] || p.type) + '</td><td data-label="Date">' + esc(SNB.fmtDate(p.date) || '—') + '</td><td data-label="Status">' + postBadge(p) + '</td>' +
+        '<td class="actions-cell"><button type="button" class="btn btn-ghost btn-sm" data-act="' + (p.type === 'event' ? 'edit-event' : 'edit-post') + '" data-id="' + esc(p.id) + '">Edit</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-post" data-id="' + esc(p.id) + '" data-busy="Saving…">' + (pub ? 'Unpublish' : postState(p) === 'Scheduled' ? 'Publish now' : 'Publish') + '</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-act="delete-post" data-id="' + esc(p.id) + '" style="color:var(--danger)">Delete</button></td></tr>';
     }).join('');
     return '<div class="table-wrap"><table class="data stack"><thead><tr><th>Title</th><th>Type</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
@@ -3641,7 +3722,6 @@ function snbStartAdmin() {
       title: (isNew ? 'Add ' : 'Edit ') + (TYPE_LABELS[p.type] || 'item').toLowerCase(), wide: true,
       body: '<form id="post-form" novalidate><div class="form-grid">' +
         fld('type', 'Content type', p.type, { type: 'select', options: state.data.postTypes.map(function (t) { return [t, TYPE_LABELS[t]]; }) }) +
-        fld('status', 'Visibility', p.status || 'Draft', { type: 'select', options: [['Draft', 'Draft — hidden, waits in Pending Approval'], ['Published', 'Published — live on the site']] }) +
         fld('title', 'Title *', p.title, { required: true, max: 300, full: true }) +
         fld('category', 'Category / program track', p.category, { max: 120, full: true, hint: 'e.g. Team Building, Guide and Retreats, Youth Camp' }) +
         (p.type === 'story' ? fld('author', 'Name shown with the story', p.author, { max: 200 }) : '') +
@@ -3654,20 +3734,21 @@ function snbStartAdmin() {
         fld('body', 'Full text', p.body, { type: 'textarea', rows: 220, full: true, hint: MD_HINT }) +
         fld('imageUrl', 'Cover photo link', p.imageUrl, { type: 'url', full: true, placeholder: 'https://drive.google.com/file/d/…', hint: 'In Google Drive: right-click the photo → Share → General access “Anyone with the link” → Copy link, then paste it here.' }) +
         fld('gallery', 'More photo links (one per line)', (p.gallery || []).join('\n'), { type: 'textarea', rows: 110, full: true, hint: 'Same kind of link as the cover photo. Optional.' }) +
+        visibilityFields(p, isNew, 'Draft') +
         '<div class="field full"><label style="display:flex;gap:.6rem;align-items:center;font-weight:400"><input type="checkbox" name="featured" style="width:auto" ' + (p.featured === 'yes' ? 'checked' : '') + '> Feature this item first on the home page</label></div>' +
         '</div></form>',
       footer: '<button type="button" class="btn btn-outline" data-close>Cancel</button>' +
         '<button type="submit" form="post-form" class="btn" id="post-save" data-busy="Saving…">Save</button>'
     });
     var form = m.el.querySelector('#post-form');
-    bindPickers(form);
+    bindPickers(form); bindVisibility(form);
     attachPreview(m, form, { type: p.type, rating: p.rating });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var v = values(form);
       if (v.endDate && v.date && v.endDate < v.date) { SNB.toast('The end date cannot be before the date.', 'error'); return; }
-      if (!timesInOrder(v)) return;
+      if (!timesInOrder(v) || !scheduleOk(v)) return;
       delete v.timeStart; delete v.timeEnd;
       v.id = p.id || '';
       v.gallery = photoLinks(v.gallery);
@@ -3679,7 +3760,7 @@ function snbStartAdmin() {
         // After adding something new, show it in its list so the admin can see it landed.
         if (isNew) { state.view = 'content'; state.postType = saved.type; }
         m.close(); render();
-        SNB.toast(saved.status === 'Published' ? 'Saved and published.' : 'Saved as draft.');
+        savedToast(saved, v, TYPE_LABELS[saved.type] || 'Item');
       }).catch(fail);
     });
   }
@@ -3926,7 +4007,7 @@ function snbStartAdmin() {
       }
       case 'toggle-post': {
         var post = state.data.posts.filter(function (p) { return p.id === id; })[0];
-        var next = post.status === 'Published' ? 'Draft' : 'Published';
+        var next = postState(post) === 'Published' ? 'Draft' : 'Published';
         SNB.withButton(t, api('adminSetPostStatus', id, next)).then(function (saved) {
           replaceIn(state.data.posts, 'id', saved); render();
           SNB.toast(next === 'Published' ? 'Published — now live.' : 'Unpublished — moved to drafts.');
