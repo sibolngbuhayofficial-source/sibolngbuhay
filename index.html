@@ -1273,6 +1273,40 @@ table.log td { font-size: .88rem; }
 .ev-ask strong { font-family: var(--font-head); font-size: 1.05rem; color: var(--ink); }
 .ev-ask span:not(.ms) { color: var(--muted); font-size: .95rem; }
 @media (max-width: 560px) { .ev-ask .btn { width: 100%; justify-content: center; } }
+
+/* ---------- vertical timeline (formation tracks) ---------- */
+.vtl { list-style: none; margin: 0 auto; padding: 0; position: relative; max-width: 860px; display: grid; gap: .9rem; }
+.vtl::before, .vtl::after { content: ''; position: absolute; left: 21px; top: 22px; width: 2px; border-radius: 2px; }
+.vtl::before { bottom: 22px; background: var(--line); }
+.vtl::after { height: var(--vtl-fill, 0px); background: var(--green); transition: height .5s ease; }
+.vtl-item { position: relative; padding-left: 62px; }
+.vtl-dot { position: absolute; left: 0; top: 4px; z-index: 1; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid var(--line); color: var(--muted); font-family: var(--font-head); font-weight: 700; transition: background .3s ease, color .3s ease, border-color .3s ease; }
+.vtl-item.done .vtl-dot { border-color: var(--green); color: var(--green); }
+.vtl-item.open .vtl-dot { background: var(--green); border-color: var(--green); color: #fff; }
+.vtl-card { border: 1px solid var(--line); border-radius: 16px; background: #fff; transition: border-color .3s ease, box-shadow .3s ease; }
+.vtl-item.open .vtl-card { border-color: var(--green); box-shadow: 0 6px 22px rgba(5, 104, 57, .08); }
+.vtl-h { margin: 0; font-size: 1rem; }
+.vtl-head { width: 100%; min-height: 52px; display: flex; align-items: center; gap: .8rem; padding: .85rem 1.1rem; border: 0; border-radius: 16px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.vtl-head .txt { flex: 1; display: grid; gap: .1rem; min-width: 0; }
+.vtl-head .tagline { margin: 0; }
+.vtl-title { font-family: var(--font-head); font-size: 1.12rem; font-weight: 600; color: var(--ink); letter-spacing: -.01em; }
+.vtl-head .ms { color: var(--muted); transition: transform .3s ease; flex: none; }
+.vtl-item.open .vtl-head .ms { transform: rotate(180deg); }
+.vtl-head:hover .vtl-title { color: var(--green); }
+.vtl-body { padding: 0 1.1rem 1.1rem; animation: vtl-in .35s ease; }
+.vtl-body > :first-child { margin-top: 0; }
+.vtl-body .actions { margin-top: 1rem; }
+@keyframes vtl-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (max-width: 560px) {
+  .vtl::before, .vtl::after { left: 17px; }
+  .vtl-item { padding-left: 48px; }
+  .vtl-dot { width: 36px; height: 36px; top: 8px; font-size: .9rem; }
+  .vtl-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .6rem; padding: .8rem .9rem; }
+  .vtl-head .txt { grid-column: 1; grid-row: 1; }
+  .vtl-head .ms { grid-column: 2; grid-row: 1; }
+  .vtl-head .badge { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .vtl-body { padding: 0 .9rem 1rem; }
+}
 </style>
 
 <style>
@@ -2262,6 +2296,39 @@ var SNB = (function () {
     return wrapSection(s, '', head(s) + '<div class="grid c3">' + cards + '</div>' + sectionLink(s, 'btn btn-outline'));
   };
 
+  /* Vertical timeline: a numbered line of items; tapping one opens its details. Used for the formation tracks. */
+  R.timeline = function (s) {
+    var items = (s.items || []).map(function (it, i) {
+      var id = 'vtl-' + esc(s.id) + '-' + i, open = i === 0;
+      return '<li class="vtl-item' + (open ? ' open' : '') + '"><span class="vtl-dot" aria-hidden="true">' + (i + 1) + '</span><div class="vtl-card">' +
+        '<h3 class="vtl-h"><button type="button" class="vtl-head" id="' + id + '-h" aria-expanded="' + open + '" aria-controls="' + id + '">' +
+        '<span class="txt">' + (it.tag ? '<span class="tagline">' + esc(it.tag) + '</span>' : '') + '<span class="vtl-title">' + esc(it.title) + '</span></span>' +
+        (it.subtitle ? '<span class="badge">' + esc(it.subtitle) + '</span>' : '') + icon('expand_more') + '</button></h3>' +
+        '<div class="vtl-body" id="' + id + '" role="region" aria-labelledby="' + id + '-h"' + (open ? '' : ' hidden') + '>' + md(it.body) +
+        '<div class="actions">' + (it.linkLabel ? linkButton(it.linkLabel, it.linkUrl, 'btn btn-sm') : inquireLink(it.title, 'Inquire about this', 'btn btn-sm')) + '</div></div></div></li>';
+    }).join('');
+    return wrapSection(s, '', head(s) + '<ol class="vtl" data-vtl>' + items + '</ol>' + sectionLink(s, 'btn btn-outline'));
+  };
+  function vtlFill(list) {
+    var items = list.children, at = -1;
+    for (var i = 0; i < items.length; i++) if (items[i].classList.contains('open')) at = i;
+    for (var k = 0; k < items.length; k++) items[k].classList.toggle('done', k < at);
+    if (at !== -1) list.style.setProperty('--vtl-fill', items[at].offsetTop + 'px');
+  }
+  function initTimelines(root) { Array.prototype.forEach.call(root.querySelectorAll('[data-vtl]'), vtlFill); }
+  document.addEventListener('click', function (e) {
+    var headBtn = e.target.closest('.vtl-head');
+    if (!headBtn) return;
+    var item = headBtn.closest('.vtl-item'), list = item.parentNode, opening = !item.classList.contains('open');
+    Array.prototype.forEach.call(list.children, function (li) {
+      var on = li === item && opening;
+      li.classList.toggle('open', on);
+      li.querySelector('.vtl-head').setAttribute('aria-expanded', String(on));
+      li.querySelector('.vtl-body').hidden = !on;
+    });
+    if (opening) vtlFill(list);
+  });
+
   R.feature = function (s) {
     return wrapSection(s, 'sand', '<div class="feature-card">' + (s.title || s.subtitle ? '<div class="section-head">' +
       (s.subtitle ? '<span class="eyebrow">' + esc(s.subtitle) + '</span>' : '') +
@@ -2642,6 +2709,8 @@ var SNB = (function () {
 
   function renderSection(s) {
     var fn = R[s.type] || R.richtext;
+    // The formation tracks were first saved as a card grid; they are shown as the vertical timeline.
+    if (s.type === 'cards' && s.id === 'contact-tracks') fn = R.timeline;
     try { return fn(s); } catch (err) { console.error('Section ' + s.id, err); return ''; }
   }
 
@@ -3119,6 +3188,7 @@ var SNB = (function () {
     initReveal(app);
     initCountUp(app);
     initServiceMaps(app);
+    initTimelines(app);
   }
 
   function navigate(page, id, replace) {
@@ -3573,6 +3643,7 @@ function snbStartAdmin() {
     ['stats', 'Service area map (Cavite); number cards are no longer shown'],
     ['cards', 'Card grid'],
     ['steps', 'Numbered steps'],
+    ['timeline', 'Vertical timeline — tap an item to open it'],
     ['pillars', 'Pillars — image rows'],
     ['slides', 'Slides — text carousel'],
     ['feature', 'Feature — green band with long text'],
