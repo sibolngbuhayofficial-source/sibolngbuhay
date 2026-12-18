@@ -3318,9 +3318,62 @@ function snbStartAdmin() {
   function load() {
     return api('adminGetData').then(function (data) {
       state.data = data; state.me = data.me;
+      lastSync = Date.now();
       render();
     });
   }
+
+  /*
+   * Keeps an open dashboard up to date without the Refresh button: about once a minute while the
+   * tab is on screen, and whenever you come back to it, the latest data is fetched quietly and the
+   * screen redrawn only if something changed. It never redraws under you: while a form window is
+   * open or something has been typed but not saved, the update waits for the next check.
+   */
+  var lastSync = Date.now(), syncing = false, waiting = false;   // waiting: an update is held back until unsaved typing is done
+  function snapshot(d) { return JSON.stringify([d.submissions, d.posts, d.sections, d.config, d.admins, d.activity]); }
+  function unsavedWork() {
+    if (document.querySelector('.modal-backdrop')) return true;
+    var fields = document.querySelectorAll('#view input, #view textarea, #view select');
+    for (var i = 0; i < fields.length; i++) {
+      var f = fields[i];
+      if (f === document.activeElement && f.type !== 'checkbox') return true;
+      if (f.tagName === 'SELECT') { for (var j = 0; j < f.options.length; j++) if (f.options[j].selected !== f.options[j].defaultSelected) return true; }
+      else if (f.type === 'checkbox' || f.type === 'radio') { if (f.checked !== f.defaultChecked) return true; }
+      else if (f.type !== 'file' && f.value !== f.defaultValue) return true;
+    }
+    return false;
+  }
+  function autoSync(minGap) {
+    if (syncing || document.hidden || !state.data || !state.token && !state.me || !document.getElementById('view')) return;
+    if (Date.now() - lastSync < minGap) return;
+    syncing = true;
+    var quiet = function () { syncing = false; lastSync = Date.now(); };
+    try {
+      google.script.run.withSuccessHandler(function (data) {
+        quiet();
+        if (!data || !data.submissions || !state.data || !document.getElementById('view')) return;
+        if (snapshot(data) === snapshot(state.data)) { waiting = false; return; }
+        if (unsavedWork()) { waiting = true; return; }   // look again soon
+        waiting = false;
+        var seen = {}; state.data.submissions.forEach(function (s) { seen[s.id] = true; });
+        var fresh = data.submissions.filter(function (s) { return !seen[s.id]; });
+        var y = window.scrollY;
+        state.data = data; state.me = data.me || state.me;
+        render();
+        window.scrollTo(0, y);
+        if (fresh.length) {
+          var inq = fresh.filter(function (s) { return s.type !== 'story'; }).length, sto = fresh.length - inq;
+          SNB.toast('New: ' + [inq ? inq + (inq === 1 ? ' inquiry' : ' inquiries') : '', sto ? sto + (sto === 1 ? ' story' : ' stories') : ''].filter(Boolean).join(' and ') + '. See Pending Approval.');
+        }
+      }).withFailureHandler(function (err) {
+        quiet();
+        if (err && /^(Error: )?UNAUTHORIZED/.test(String(err.message || err))) { clearToken(); showLogin('Your session has ended. Please sign in again.'); }
+      }).adminGetData(state.token);
+    } catch (err) { quiet(); }
+  }
+  document.addEventListener('visibilitychange', function () { autoSync(5000); });
+  window.addEventListener('focus', function () { autoSync(5000); });
+  setInterval(function () { autoSync(waiting ? 8000 : 60000); }, 5000);
 
   /* ---------- small view helpers ---------- */
   function pendingSubs() { return state.data.submissions.filter(function (s) { return s.status === 'Pending'; }); }
