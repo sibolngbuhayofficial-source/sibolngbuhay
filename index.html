@@ -1166,6 +1166,105 @@ table.log td { font-size: .88rem; }
 .mail-pv-off { margin: .6rem 0 0; font-size: .86rem; font-weight: 600; color: var(--ink); }
 .btn.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 @media (max-width: 900px) { .mail-edit { grid-template-columns: 1fr; } .mail-pv iframe { height: 380px; } }
+/* ---------- service proposal & contract (client page, dashboard preview, print) ---------- */
+.contract-doc { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: clamp(1.25rem, 4vw, 3rem); color: var(--ink); font-size: .95rem; line-height: 1.6; max-width: 860px; margin-inline: auto; overflow-wrap: anywhere; }
+.contract-doc .cd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem 2rem; flex-wrap: wrap; border-bottom: 3px solid var(--green); padding-bottom: 1rem; }
+.contract-doc .cd-kicker { margin: 0 0 .2rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; color: var(--green); }
+.contract-doc h1 { font-size: clamp(1.4rem, 3.4vw, 1.9rem); margin: 0; }
+.contract-doc h2 { font-size: 1.05rem; margin: 1.8rem 0 .7rem; padding-bottom: .35rem; border-bottom: 1px solid var(--line-soft); letter-spacing: 0; }
+.contract-doc h2 span { color: var(--green); }
+.contract-doc dl { margin: 0; }
+.contract-doc dt { font-size: .78rem; color: var(--muted); font-weight: 600; }
+.contract-doc dd { margin: 0; font-weight: 600; }
+.contract-doc .cd-meta { display: grid; gap: .3rem; font-size: .88rem; min-width: 11rem; }
+.contract-doc .cd-meta div { display: flex; gap: .6rem; justify-content: space-between; }
+.contract-doc .cd-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem 1.5rem; }
+.contract-doc .cd-text { margin: 1rem 0 0; }
+.contract-doc .cd-parties, .contract-doc .cd-sign { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.contract-doc .cd-parties > div, .contract-doc .cd-sign > div { border: 1px solid var(--line-soft); border-radius: 12px; padding: .9rem 1rem; display: grid; gap: .15rem; align-content: start; background: var(--surface); }
+.contract-doc .cd-parties span, .contract-doc .cd-sign span { font-size: .88rem; color: var(--muted); }
+.contract-doc .cd-label { text-transform: uppercase; letter-spacing: .07em; font-size: .72rem !important; font-weight: 700; color: var(--green) !important; }
+.contract-doc .cd-blank { color: #8a5a00; background: #fff4d6; border-radius: 4px; padding: 0 .3rem; font-weight: 500; font-style: italic; }
+.contract-doc .cd-list, .contract-doc .cd-terms { margin: 0; padding-left: 1.3rem; display: grid; gap: .55rem; }
+.contract-doc .cd-scroll { overflow-x: auto; }
+.contract-doc table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.contract-doc th, .contract-doc td { text-align: left; padding: .55rem .7rem; border: 1px solid var(--line); vertical-align: top; }
+.contract-doc thead th { background: var(--green-soft); color: var(--ink); font-weight: 700; }
+.contract-doc tfoot th, .contract-doc tfoot td { font-weight: 700; background: var(--surface); }
+.contract-doc .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.contract-doc .cd-signed, .contract-doc .cd-unsigned { margin: .7rem 0 0; padding-top: .6rem; border-top: 1px dashed var(--line); font-size: .86rem; }
+.contract-doc .cd-signed { color: var(--green); }
+.contract-doc .cd-unsigned { color: var(--muted); font-style: italic; }
+.contract-doc .cd-finger { margin: 1.2rem 0 0; font-size: .72rem; color: var(--muted); font-family: Consolas, Menlo, monospace; }
+.contract-page .wrap { max-width: 900px; }
+.contract-wait { text-align: center; padding: 4rem 0; color: var(--muted); }
+.contract-note { border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 12px; padding: 1rem 1.2rem; background: #fff; max-width: 860px; margin: 0 auto 1rem; }
+.contract-note h1 { font-size: 1.25rem; margin: 0 0 .3rem; }
+.contract-note p { margin: 0; color: var(--ink); }
+.contract-note.ok { background: var(--green-soft); }
+.contract-note.warn { border-left-color: #b26a00; background: #fff8e6; }
+.contract-tools { max-width: 860px; margin: 0 auto .8rem; display: flex; justify-content: flex-end; }
+.contract-signbox { max-width: 860px; margin: 1.2rem auto 0; border: 2px solid var(--green); border-radius: 16px; padding: clamp(1.1rem, 3vw, 1.75rem); background: #fff; }
+.contract-signbox h2 { font-size: 1.2rem; margin: 0 0 .3rem; }
+.contract-signbox > p { margin: 0 0 1rem; }
+.contract-agree { display: flex; gap: .7rem; align-items: flex-start; font-weight: 500 !important; line-height: 1.5; cursor: pointer; }
+.contract-agree input { width: 22px; height: 22px; flex: none; margin-top: .1rem; accent-color: var(--green); }
+@media (max-width: 640px) {
+  .contract-doc .cd-facts, .contract-doc .cd-parties, .contract-doc .cd-sign { grid-template-columns: 1fr; }
+  .contract-doc .cd-meta { min-width: 0; width: 100%; }
+  .contract-signbox .btn { width: 100%; justify-content: center; }
+}
+@media print {
+  .contract-note, .contract-tools, .contract-signbox, #modal-root, #loadbar, .skip-link { display: none !important; }
+  body { background: #fff !important; }
+  .contract-page { padding: 0 !important; }
+  .contract-doc { border: 0; border-radius: 0; padding: 0; max-width: none; font-size: 11pt; }
+  .contract-doc h2 { break-after: avoid; }
+  .contract-doc tr, .contract-doc .cd-terms li, .contract-doc .cd-sign > div { break-inside: avoid; }
+  .contract-doc .cd-parties > div, .contract-doc .cd-sign > div, .contract-doc thead th, .contract-doc tfoot td, .contract-doc tfoot th { background: none !important; }
+}
+
+/* dashboard: contract editor and list */
+.con-edit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.con-edit fieldset { border: 1px solid var(--line-soft); border-radius: 14px; padding: 1rem; margin: 0 0 1rem; min-width: 0; }
+.con-edit legend { font-weight: 700; font-size: .95rem; padding: 0 .4rem; color: var(--ink); }
+.con-pv { position: sticky; top: 0; min-width: 0; }
+.con-pv-head { display: flex; justify-content: space-between; gap: .5rem; align-items: center; margin-bottom: .5rem; }
+.con-pv-head span { font-size: .8rem; color: var(--muted); }
+.con-pv-doc { max-height: 68vh; overflow: auto; border-radius: 16px; }
+.con-pv .contract-doc { font-size: .8rem; padding: 1.1rem; }
+.con-pv .contract-doc h1 { font-size: 1.15rem; }
+.con-pv .contract-doc h2 { font-size: .92rem; margin-top: 1.2rem; }
+.con-rows { display: grid; gap: .5rem; }
+.con-row { display: grid; gap: .4rem; align-items: center; }
+.con-row.r3 { grid-template-columns: 1fr 1fr 1.2fr 44px; }
+.con-row.rq { grid-template-columns: 1.6fr .9fr .9fr 44px; }
+.con-row.r1 { grid-template-columns: 1fr 44px; }
+.con-row input { width: 100%; min-width: 0; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; color: var(--ink); }
+.con-row .icon-btn { color: var(--danger); }
+.con-row-head { font-size: .78rem; font-weight: 600; color: var(--muted); }
+.con-total { display: flex; justify-content: space-between; font-weight: 700; padding: .6rem .2rem 0; }
+.con-checks { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; }
+.con-checks label { display: inline-flex; align-items: center; gap: .45rem; font-weight: 500; font-size: .92rem; min-height: 32px; }
+.con-checks input { width: 18px; height: 18px; accent-color: var(--green); }
+.con-list { display: grid; gap: .9rem; }
+.con-card { border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.2rem; background: #fff; display: grid; gap: .6rem; }
+.con-card .top { display: flex; gap: .5rem .7rem; align-items: center; flex-wrap: wrap; }
+.con-card .top strong { font-size: 1.02rem; }
+.con-card .row-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.con-card dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .5rem 1rem; margin: 0; }
+.con-card dt { font-size: .76rem; color: var(--muted); font-weight: 600; }
+.con-card dd { margin: 0; font-size: .92rem; overflow-wrap: anywhere; }
+.con-link { display: flex; gap: .5rem; align-items: center; }
+.con-link input { flex: 1; min-width: 0; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: .85rem; background: var(--surface); color: var(--ink); }
+@media (max-width: 900px) {
+  .con-edit { grid-template-columns: 1fr; }
+  .con-pv { position: static; }
+  .con-row.r3, .con-row.rq { grid-template-columns: 1fr 44px; }
+  .con-row.r3 input, .con-row.rq input { grid-column: 1; }
+  .con-row.r3 .icon-btn, .con-row.rq .icon-btn { grid-column: 2; grid-row: 1; }
+  .con-row-head { display: none; }
+}
 </style>
 
 <style>
@@ -1453,7 +1552,57 @@ var SNB = (function () {
   function mapUrl(place) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(place || '').trim()); }
   function mapEmbedUrl(place) { return 'https://www.google.com/maps?q=' + encodeURIComponent(String(place || '').trim()) + '&output=embed'; }
 
+  /* ---------- service proposal & contract: one drawing used by the client's page and the dashboard preview ---------- */
+  function peso(n) {
+    var s = (Math.round(Number(n || 0) * 100) / 100).toFixed(2).split('.');
+    return '₱' + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + s[1];
+  }
+  function stamp(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return '';
+    try { return d.toLocaleString('en-PH', { timeZone: 'Asia/Manila', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (Philippine time)'; }
+    catch (err) { return d.toISOString(); }
+  }
+  /** `c` is a contract as the server returns it (see contractOut_ in Code.gs). Every value is escaped. */
+  function contractDoc(c) {
+    var d = c.data || {}, blank = '<span class="cd-blank">to be filled in</span>';
+    var v = function (x) { return x ? esc(x) : blank; };
+    var when = d.date ? fmtDate(d.date) + (d.endDate ? ' to ' + fmtDate(d.endDate) : '') : '';
+    var n = 0, roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+    var h = function (title) { return '<h2><span>' + roman[n++] + '.</span> ' + title + '</h2>'; };
+    var row = function (label, value) { return value ? '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>' : ''; };
+    var contact = function (email, phone) { return [email ? 'Email: ' + esc(email) : '', phone ? 'Phone: ' + esc(phone) : ''].filter(String).join(' &nbsp;|&nbsp; '); };
+    var objectives = (d.objectives || []).map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('');
+    var modules = (d.modules || []).map(function (m) { return '<tr><td>' + esc(m[0]) + '</td><td>' + esc(m[1]) + '</td><td>' + esc(m[2]) + '</td></tr>'; }).join('');
+    var quote = (d.quote || []).map(function (q) { return '<tr><td>' + esc(q.desc) + '</td><td>' + esc(q.unit) + '</td><td class="num">' + peso(q.amount) + '</td></tr>'; }).join('');
+    var terms = (d.termsList || []).map(function (t) { return '<li><strong>' + esc(t.title) + '.</strong> ' + esc(t.text).replace(/\n/g, '<br>') + '</li>'; }).join('');
+    var signed = c.status === 'Signed';
+    return '<article class="contract-doc" aria-label="Service proposal and contract">' +
+      '<header class="cd-head"><div><p class="cd-kicker">Sibol ng Buhay</p><h1>Service Proposal &amp; Contract</h1></div>' +
+      '<dl class="cd-meta">' + row('Contract no.', esc(String(c.id || '').toUpperCase())) + row('Date sent', d.sentOn ? fmtDate(d.sentOn) : '') + row('Valid until', c.validUntil ? fmtDate(c.validUntil) : '') + '</dl></header>' +
+      h('Parties') + '<div class="cd-parties"><div><span class="cd-label">Service provider</span><strong>Sibol ng Buhay</strong><span>Represented by ' + v(d.repName) + (d.repTitle ? ', ' + esc(d.repTitle) : '') + '</span></div>' +
+      '<div><span class="cd-label">Client</span><strong>' + v(c.organization) + '</strong><span>Represented by ' + v(c.clientName) + (c.clientPosition ? ', ' + esc(c.clientPosition) : '') + '</span></div></div>' +
+      h('Project Overview') + '<dl class="cd-facts">' + row('Project title', v(c.title)) + row('Theme', esc(d.theme)) + row('Target audience', esc(d.audience)) + row('Date', when || blank) +
+      row('Time', esc(d.time)) + row('Venue', esc(d.venue)) + row('Estimated participants', esc(d.participants)) + '</dl>' +
+      (d.overview ? '<p class="cd-text">' + esc(d.overview).replace(/\n/g, '<br>') + '</p>' : '') +
+      (objectives ? h('Program Objectives') + '<ol class="cd-list">' + objectives + '</ol>' : '') +
+      (modules ? h('Core Modules &amp; Activities') + '<div class="cd-scroll"><table><thead><tr><th scope="col">Module</th><th scope="col">Activity</th><th scope="col">Focus</th></tr></thead><tbody>' + modules + '</tbody></table></div>' : '') +
+      h('Financial Quotation') + '<div class="cd-scroll"><table><thead><tr><th scope="col">Description</th><th scope="col">Quantity / unit</th><th scope="col" class="num">Amount</th></tr></thead><tbody>' +
+      (quote || '<tr><td colspan="3">' + blank + '</td></tr>') + '</tbody><tfoot><tr><th scope="row" colspan="2">Grand total</th><td class="num">' + peso(c.total) + '</td></tr></tfoot></table></div>' +
+      h('Terms of Agreement') + '<ol class="cd-terms">' + terms + '</ol>' +
+      h('Signatures') + '<div class="cd-sign"><div><span class="cd-label">For the Client</span><strong>' + v(signed ? c.signedName : c.clientName) + '</strong>' +
+      '<span>' + [esc(signed ? c.signedPosition : c.clientPosition), esc(c.organization)].filter(String).join(', ') + '</span>' +
+      (contact(c.clientEmail, c.clientPhone) ? '<span>' + contact(c.clientEmail, c.clientPhone) + '</span>' : '') +
+      (signed ? '<p class="cd-signed">Signed electronically by <b>' + esc(c.signedName) + '</b><br>' + esc(stamp(c.signedAt)) + '</p>' : '<p class="cd-unsigned">Not yet signed</p>') + '</div>' +
+      '<div><span class="cd-label">For Sibol ng Buhay</span><strong>' + v(d.repName) + '</strong><span>' + [esc(d.repTitle), 'Sibol ng Buhay'].filter(String).join(', ') + '</span>' +
+      (contact(d.repEmail, d.repPhone) ? '<span>' + contact(d.repEmail, d.repPhone) + '</span>' : '') +
+      (c.sentAt ? '<p class="cd-signed">Issued electronically by <b>Sibol ng Buhay</b><br>' + esc(stamp(c.sentAt)) + '</p>' : '<p class="cd-unsigned">Not yet sent</p>') + '</div></div>' +
+      (signed && c.fingerprint ? '<p class="cd-finger">Document fingerprint: ' + esc(c.fingerprint) + '</p>' : '') +
+      '</article>';
+  }
+
   return {
+    contractDoc: contractDoc, peso: peso,
     mapUrl: mapUrl, mapEmbedUrl: mapEmbedUrl, photoUrl: photoUrl, notAPhoto: notAPhoto,
     MONTHS: MONTHS, esc: esc, safeUrl: safeUrl, md: md, inline: inline, fmtDate: fmtDate, todayIso: todayIso,
     initials: initials, toast: toast, call: call, withButton: withButton, modal: modal, confirm: confirmBox, shownOnContactInstead: shownOnContactInstead
@@ -2836,6 +2985,60 @@ var SNB = (function () {
   }
   var revealSweep = null;
 
+  /* ---------- the client's private contract page (?p=contract&id=<number>.<key>) ---------- */
+  var contract = { ref: '', state: 'idle', doc: null };
+  function loadContract() {
+    if (contract.ref === state.id && contract.state !== 'idle') return;
+    contract = { ref: state.id, state: 'loading', doc: null };
+    SNB.call('getContract', state.id).then(function (res) {
+      if (contract.ref !== state.id) return;
+      contract.state = res && !res.unavailable ? 'ready' : 'gone'; contract.doc = res && !res.unavailable ? res : null;
+      if (state.page === 'contract') render();
+    }).catch(function (err) {
+      if (contract.ref !== state.id) return;
+      contract.state = 'error'; contract.error = /Unknown function/.test(err.message) ? 'This page is being updated. Please try again in a little while.' : err.message;
+      if (state.page === 'contract') render();
+    });
+  }
+  function renderContractPage() {
+    var help = cfg.contact_email ? ' You can reach us at <a href="mailto:' + esc(cfg.contact_email) + '">' + esc(cfg.contact_email) + '</a>.' : '';
+    var shell = function (inner) { return '<section class="section tight contract-page"><div class="wrap">' + inner + '</div></section>'; };
+    if (contract.state === 'loading' || contract.state === 'idle') return shell('<p class="contract-wait" role="status"><span class="spinner" aria-hidden="true"></span> Opening your proposal…</p>');
+    if (contract.state === 'error') return shell('<div class="contract-note warn" role="alert"><h1>We could not open this page</h1><p>' + esc(contract.error) + help + '</p></div>');
+    if (contract.state === 'gone') return shell('<div class="contract-note warn"><h1>This link is not available</h1><p>The proposal may have been updated or withdrawn, or the link may be incomplete. Please ask Sibol ng Buhay for a new link.' + help + '</p></div>');
+    var c = contract.doc, signed = c.status === 'Signed';
+    var banner = signed
+      ? '<div class="contract-note ok" role="status"><h1>This contract is signed</h1><p>Signed by ' + esc(c.signedName) + '. You can print this page or save it as a PDF for your records.</p></div>'
+      : c.expired
+        ? '<div class="contract-note warn"><h1>This proposal is no longer valid</h1><p>It was valid until ' + esc(SNB.fmtDate(c.validUntil)) + '. Please ask Sibol ng Buhay for an updated proposal.' + help + '</p></div>'
+        : '<div class="contract-note"><h1>Proposal for ' + esc(c.organization) + '</h1><p>Please read the proposal and contract below. If you agree, sign at the bottom of the page. Nothing is signed until you type your name and confirm.' +
+          (c.validUntil ? ' Valid until ' + esc(SNB.fmtDate(c.validUntil)) + '.' : '') + '</p></div>';
+    var form = signed || c.expired ? '' :
+      '<form id="contract-sign" class="contract-signbox" novalidate><h2>Sign this contract</h2>' +
+      '<p>By signing, you accept this proposal and contract on behalf of <strong>' + esc(c.organization) + '</strong>.</p>' +
+      '<div class="form-grid"><div class="field"><label for="cs-name">Your full name <span class="req" aria-hidden="true">*</span></label>' +
+      '<input id="cs-name" name="name" type="text" maxlength="120" autocomplete="name" required value="' + esc(c.clientName) + '"><span class="hint">Typing your name here is your signature.</span></div>' +
+      '<div class="field"><label for="cs-position">Your position</label><input id="cs-position" name="position" type="text" maxlength="120" autocomplete="organization-title" value="' + esc(c.clientPosition) + '"></div>' +
+      '<div class="field full"><label class="contract-agree" for="cs-agree"><input id="cs-agree" name="agree" type="checkbox" required> <span>I have read this proposal and contract, I am allowed to sign for ' + esc(c.organization) + ', and I agree to it.</span></label></div></div>' +
+      '<p class="field"><span class="error" id="cs-error" role="alert"></span></p>' +
+      '<button type="submit" class="btn" id="cs-submit" data-busy="Signing…">' + icon('draw') + ' Sign contract</button></form>';
+    return shell(banner + '<div class="contract-tools"><button type="button" class="btn btn-outline btn-sm" data-act="print-contract">' + icon('print') + ' Print or save as PDF</button></div>' + SNB.contractDoc(c) + form);
+  }
+  function signContract(form) {
+    var name = form.elements.name.value.replace(/\s+/g, ' ').trim(), err = form.querySelector('#cs-error');
+    var bad = function (msg, el) { err.textContent = msg; el.focus(); };
+    err.textContent = '';
+    if (name.length < 4 || name.indexOf(' ') === -1) return bad('Please type your full name (first name and surname).', form.elements.name);
+    if (!form.elements.agree.checked) return bad('Please tick the box to confirm that you agree.', form.elements.agree);
+    SNB.confirm('Sign this contract?', 'You are signing as ' + name + ' for ' + contract.doc.organization + '. This cannot be undone here.', 'Sign contract').then(function (ok) {
+      if (!ok) return;
+      return SNB.withButton(form.querySelector('#cs-submit'), SNB.call('signContract', state.id, { name: name, position: form.elements.position.value.trim(), agree: true })).then(function (res) {
+        contract.doc = res; render(); window.scrollTo(0, 0);
+        SNB.toast('Thank you. The contract is signed' + (res.clientEmail ? ' and a copy is on its way to ' + res.clientEmail + '.' : '.'));
+      });
+    }).catch(function (e2) { err.textContent = e2.message; });
+  }
+
   function setMeta() {
     var meta = PAGES[state.page] || {};
     var title = meta.title, desc = meta.desc;
@@ -2844,12 +3047,17 @@ var SNB = (function () {
       title = p ? p.title : 'Page not found';
       desc = p ? String(p.summary || p.body || '').replace(/[#*\[\]]/g, '').replace(/\s+/g, ' ').substring(0, 180) : '';
     }
+    if (state.page === 'contract') { title = 'Service proposal and contract'; desc = ''; }
+    // A private page (a contract) must not be listed by search engines.
+    var robots = document.querySelector('meta[name="robots"][data-private]');
+    if (state.page === 'contract' && !robots) { robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex, nofollow'; robots.setAttribute('data-private', ''); document.head.appendChild(robots); }
+    else if (state.page !== 'contract' && robots) robots.remove();
     var site = cfg.site_title || 'Sibol ng Buhay';
     document.title = state.page === 'home' ? (meta.title || site) : title + ' — ' + site;
     var tag = document.querySelector('meta[name="description"]');
     if (tag && desc) tag.setAttribute('content', desc);
     var canon = document.querySelector('link[rel="canonical"]');
-    if (canon && /^https?:/.test(BASE)) canon.setAttribute('href', state.page === 'post' ? href('post', state.id) : href(state.page));
+    if (canon && /^https?:/.test(BASE)) canon.setAttribute('href', state.page === 'contract' ? href('home') : state.page === 'post' ? href('post', state.id) : href(state.page));
   }
 
   function render() {
@@ -2857,6 +3065,9 @@ var SNB = (function () {
     var html;
     if (boot.setupRequired) {
       html = pageHead('Almost there', 'The website database has not been set up yet. Site owner: open the Apps Script editor and run setupDatabase(), then reload this page.');
+    } else if (state.page === 'contract') {
+      loadContract();
+      html = renderContractPage();
     } else if (state.page === 'post') {
       html = renderPost(findPost(state.id)) + ctaBlock();
     } else if (state.page === 'home') {
@@ -2901,7 +3112,7 @@ var SNB = (function () {
 
   function navigate(page, id, replace) {
     if (pendingData) { applyData(pendingData, true); pendingData = null; }
-    if (page !== 'post' && !PAGES[page]) page = 'home';
+    if (page !== 'post' && page !== 'contract' && !PAGES[page]) page = 'home';
     state.page = page; state.id = id || '';
     window.scrollTo(0, 0);
     render();
@@ -2924,6 +3135,7 @@ var SNB = (function () {
     var next = JSON.stringify([data.config, data.sections, data.posts]);
     if (next === JSON.stringify([cfg, sections, posts])) return;
     var busy = document.querySelector('.modal-backdrop') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+    if (state.page === 'contract') silent = true;          // never redraw a contract someone is reading or signing
     if (busy && !silent) { pendingData = data; return; }   // do not redraw under someone who is typing; apply on the next page change
     cfg = data.config || {}; sections = data.sections || []; posts = data.posts || [];
     boot.setupRequired = false;
@@ -3191,6 +3403,8 @@ var SNB = (function () {
       openStoryForm();
     } else if (a('data-act') === 'share') {
       var sp = findPost(a('data-id')); if (sp) sharePost(sp);
+    } else if (a('data-act') === 'print-contract') {
+      window.print();
     } else if (a('data-act') === 'ics') {
       var ip = findPost(a('data-id')); if (ip) downloadIcs(ip);
     } else if (a('data-act') === 'bar-step') {
@@ -3297,16 +3511,17 @@ var SNB = (function () {
 
   document.addEventListener('submit', function (e) {
     if (e.target.id === 'booking-form') { e.preventDefault(); submitBooking(e.target); }
+    if (e.target.id === 'contract-sign') { e.preventDefault(); signContract(e.target); }
   });
 
   /* ---------- start ---------- */
   var route = boot.route || {};
-  navigate(route.id ? 'post' : (route.p || 'home'), route.id, true);
+  navigate(route.p === 'contract' ? 'contract' : route.id ? 'post' : (route.p || 'home'), route.id, true);
   try {
     if (window.google && google.script && google.script.history) {
       google.script.history.setChangeHandler(function (ev) {
         var st = (ev && ev.state) || {};
-        navigate(st.id ? 'post' : (st.p || 'home'), st.id, true);
+        navigate(st.p === 'contract' ? 'contract' : st.id ? 'post' : (st.p || 'home'), st.id, true);
       });
     }
   } catch (err) { /* history is optional */ }
@@ -3330,7 +3545,7 @@ function snbStartAdmin() {
   var boot = window.__BOOT__ || {};
   var TOKEN_KEY = 'snb_admin_token';
 
-  var state = { token: '', me: null, data: null, view: 'overview', queueTab: 'Pending', postType: 'all', secPage: 'home', listView: 'cards' };
+  var state = { token: '', me: null, data: null, view: 'overview', queueTab: 'Pending', conTab: 'all', postType: 'all', secPage: 'home', listView: 'cards' };
   try { if (localStorage.getItem('snb_admin_view') === 'list') state.listView = 'list'; } catch (err) { /* private mode: cards */ }
   var EVENT_TRACKS = ['Team Building', 'Leadership Trainings', 'Guide and Retreats', 'Holistic Formation Activities', 'Organizational Planning and Development', 'Youth Camp', 'Recollection', 'Community Activity'];
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -3482,7 +3697,7 @@ function snbStartAdmin() {
    * open or something has been typed but not saved, the update waits for the next check.
    */
   var lastSync = Date.now(), syncing = false, waiting = false;   // waiting: an update is held back until unsaved typing is done
-  function snapshot(d) { return JSON.stringify([d.submissions, d.posts, d.sections, d.config, d.admins, d.activity]); }
+  function snapshot(d) { return JSON.stringify([d.submissions, d.posts, d.sections, d.config, d.admins, d.activity, d.contracts]); }
   function unsavedWork() {
     if (document.querySelector('.modal-backdrop')) return true;
     var fields = document.querySelectorAll('#view input, #view textarea, #view select');
@@ -3650,7 +3865,7 @@ function snbStartAdmin() {
     var site = safeUrl(state.data.appUrl || boot.appUrl);
     root.innerHTML = '<div class="shell"><aside class="side">' +
       '<div class="brandline">Sibol ng Buhay<small>Admin Dashboard</small></div>' +
-      nav('overview', 'Overview', 0, 'dashboard') + nav('events', 'Events &amp; Calendar', 0, 'event') + nav('queue', 'Pending Approval', n, 'inbox') +
+      nav('overview', 'Overview', 0, 'dashboard') + nav('events', 'Events &amp; Calendar', 0, 'event') + nav('queue', 'Pending Approval', n, 'inbox') + nav('contracts', 'Contracts', contracts().filter(function (c) { return c.status === 'Sent'; }).length, 'description') +
       nav('content', 'Other Content', 0, 'article') + nav('pages', 'Pages &amp; Sections', 0, 'web') +
       nav('settings', 'Site Settings', 0, 'settings') + nav('admins', 'Admins &amp; Security', 0, 'admin_panel_settings') +
       '<div class="spacer"></div>' +
@@ -3664,7 +3879,7 @@ function snbStartAdmin() {
 
   function renderView() {
     var view = document.getElementById('view');
-    view.innerHTML = ({ overview: vOverview, events: vEvents, queue: vQueue, content: vContent, pages: vPages, settings: vSettings, admins: vAdmins }[state.view] || vOverview)();
+    view.innerHTML = ({ overview: vOverview, events: vEvents, queue: vQueue, contracts: vContracts, content: vContent, pages: vPages, settings: vSettings, admins: vAdmins }[state.view] || vOverview)();
     document.querySelectorAll('.side [data-view]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === state.view); });
   }
 
@@ -3740,6 +3955,7 @@ function snbStartAdmin() {
     if (inquiry && (s.status === 'Pending' || s.status === 'Rejected')) actions += '<button type="button" class="btn btn-sm" data-mod="handle" data-id="' + esc(s.id) + '" data-busy="Saving…">✓ Mark as replied</button>';
     if (s.status !== 'Approved') actions += '<button type="button" class="btn ' + (inquiry ? 'btn-outline ' : '') + 'btn-sm" data-mod="approve" data-id="' + esc(s.id) + '" data-busy="Publishing…">' + (inquiry ? 'Confirm &amp; add to calendar' : '✓ Approve &amp; publish') + '</button>';
     if (s.status === 'Pending') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="reject" data-id="' + esc(s.id) + '" data-busy="Saving…">' + (inquiry ? 'Decline' : 'Reject') + '</button>';
+    if (inquiry && s.status !== 'Rejected' && s.status !== 'Cancelled') actions += '<button type="button" class="btn btn-outline btn-sm" data-act="new-contract" data-id="' + esc(s.id) + '">Create contract</button>';
     if (inquiry && s.status === 'Approved') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="cancel" data-id="' + esc(s.id) + '">Cancel this booking</button>';
     if (s.status === 'Handled' || s.status === 'Rejected' || s.status === 'Cancelled') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="reopen" data-id="' + esc(s.id) + '" data-busy="Saving…">Move back to New</button>';
     actions += '<button type="button" class="btn btn-ghost btn-sm" data-mod="delete" data-id="' + esc(s.id) + '" data-busy="Deleting…" style="color:var(--danger)">Delete</button>';
@@ -3776,6 +3992,274 @@ function snbStartAdmin() {
       '<button type="button" class="btn btn-outline btn-sm" data-act="export-inquiries" id="btn-export">' + icon('download') + ' Export inquiries</button>') +
       '<div class="panel"><div class="panel-head"><div class="tabs">' + tab('Pending', counts.Pending) + tab('Drafts', dr.length) + tab('Scheduled', sc.length) + tab('Handled', counts.Handled) + tab('Approved', counts.Approved) + tab('Rejected', counts.Rejected) + tab('Cancelled', counts.Cancelled) + '</div></div>' +
       '<div class="' + ((state.queueTab === 'Drafts' && dr.length) || (state.queueTab === 'Scheduled' && sc.length) ? '' : 'panel-body') + '">' + body + '</div></div>';
+  }
+
+  /* ---------- Contracts ----------
+   * A proposal and contract is written here, sent to the client as a private link, and signed by the
+   * client on the website. It can be changed only while it is a draft.
+   */
+  var CON_METHODS = ['Bank Transfer', 'Check', 'Cash', 'GCash', 'Maya'];
+  var CON_DEPOSITS = [['recommended', 'Refund less costs already spent (recommended)'], ['refundable', 'Full refund when cancelled with enough notice'], ['nonrefundable', 'Not refundable']];
+  var CON_QUOTE = [{ desc: 'Professional Facilitation Fee (Lead & Support Team)', unit: '', amount: '' }, { desc: 'Workshop Materials & Kits', unit: '', amount: '' }, { desc: 'Logistics & Coordination', unit: 'Lump sum', amount: '' }];
+  function contracts() { return (state.data && state.data.contracts) || []; }
+  function conState(c) { return c.status === 'Sent' ? (c.expired ? 'Expired' : c.viewedAt ? 'Opened by client' : 'Sent') : c.status; }
+  function conBadge(c) {
+    var s = conState(c), cls = s === 'Signed' ? '' : s === 'Draft' ? 'gray' : s === 'Expired' ? 'red' : 'warn';
+    return '<span class="badge ' + cls + '">' + esc(s) + '</span>';
+  }
+  function conLink(c) {
+    var base = String(c.siteUrl || '').replace(/[?#].*$/, '');
+    return base && c.key ? base + '?p=contract&id=' + encodeURIComponent(c.id + '.' + c.key) : '';
+  }
+  /** The address clients should open: the public website when it is set in Site Settings, otherwise this page. */
+  function siteBase() {
+    var row = ((state.data && state.data.config) || []).filter(function (x) { return x.key === 'public_site_url'; })[0];
+    return safeUrl(row && row.value) || safeUrl(boot.appUrl) || safeUrl(state.data.appUrl) || '';
+  }
+  function teamMembers() {
+    var out = [];
+    state.data.sections.filter(function (s) { return s.type === 'team'; }).forEach(function (s) {
+      (s.items || []).forEach(function (it) { if (it.title) out.push({ name: it.title, title: it.subtitle || '' }); });
+    });
+    return out;
+  }
+  function conCard(c) {
+    var d = c.data || {}, link = conLink(c), btn = function (act, label, cls, busy) {
+      return '<button type="button" class="btn ' + (cls || 'btn-outline') + ' btn-sm" data-act="' + act + '" data-id="' + esc(c.id) + '"' + (busy ? ' data-busy="' + busy + '"' : '') + '>' + label + '</button>';
+    };
+    var rows = [['Client', [c.clientName, c.clientPosition].filter(String).join(', ')], ['Email', c.clientEmail], ['Program date', d.date ? SNB.fmtDate(d.date) + (d.endDate ? ' – ' + SNB.fmtDate(d.endDate) : '') : ''],
+      ['Grand total', SNB.peso(c.total)], ['Sent', c.sentAt ? when(c.sentAt).replace(/&nbsp;/g, ' ') : ''], ['Valid until', c.validUntil ? SNB.fmtDate(c.validUntil) : ''],
+      ['Signed by', c.status === 'Signed' ? [c.signedName, c.signedPosition].filter(String).join(', ') : ''], ['Signed on', c.signedAt ? when(c.signedAt) : ''], ['Latest email', c.mailNote]]
+      .filter(function (r) { return r[1]; }).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[0] === 'Sent' || r[0] === 'Signed on' ? r[1] : esc(r[1])) + '</dd></div>'; }).join('');
+    var actions = '';
+    if (c.status === 'Draft') actions += btn('edit-contract', 'Edit', 'btn') + btn('send-contract', 'Send to client…');
+    else actions += btn('view-contract', c.status === 'Signed' ? 'View signed copy' : 'View') + (link ? btn('link-contract', 'Copy client link') : '');
+    if (c.status === 'Sent' && !c.expired && c.clientEmail) actions += btn('remind-contract', 'Email a reminder', '', 'Sending…');
+    if (c.status === 'Sent') actions += btn('withdraw-contract', 'Withdraw to edit', '', 'Working…');
+    actions += btn('copy-contract', 'Use as a template', 'btn-ghost', 'Copying…') +
+      '<button type="button" class="btn btn-ghost btn-sm" data-act="delete-contract" data-id="' + esc(c.id) + '" style="color:var(--danger)">Delete</button>';
+    return '<article class="con-card" id="con-' + esc(c.id) + '"><div class="top">' + conBadge(c) + '<strong>' + esc(c.organization || '(no organization yet)') + '</strong>' +
+      '<span style="color:var(--muted)">' + esc(c.title) + '</span><span style="margin-left:auto;font-size:.8rem;color:var(--muted)">' + esc(String(c.id).toUpperCase()) + '</span></div>' +
+      '<dl>' + rows + '</dl><div class="row-actions">' + actions + '</div></article>';
+  }
+  function vContracts() {
+    var all = contracts().slice().sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
+    var tabs = [['all', 'All'], ['Draft', 'Drafts'], ['Sent', 'Waiting for client'], ['Signed', 'Signed']];
+    var count = function (k) { return k === 'all' ? all.length : all.filter(function (c) { return c.status === k; }).length; };
+    var list = all.filter(function (c) { return state.conTab === 'all' || c.status === state.conTab; });
+    var old = state.data && !state.data.contracts;
+    return pageHead('Contracts', 'Write a service proposal and contract, send the client a private link, and they sign it online. A contract can be changed only while it is a draft.',
+      '<button type="button" class="btn btn-sm" data-act="new-contract" id="btn-new-contract">+ New contract</button>') +
+      (old ? '<div class="panel"><div class="panel-body"><div class="empty">Contracts need the latest Code.gs. Paste page 02 in the Apps Script editor and deploy a new version.</div></div></div>' :
+      '<div class="panel"><div class="panel-head"><div class="tabs">' + tabs.map(function (t) {
+        return '<button type="button" class="chip ' + (state.conTab === t[0] ? 'active' : '') + '" data-contab="' + t[0] + '">' + t[1] + ' (' + count(t[0]) + ')</button>';
+      }).join('') + '</div></div><div class="panel-body">' +
+      (list.length ? '<div class="con-list">' + list.map(conCard).join('') + '</div>' : '<div class="empty">' + (all.length ? 'Nothing in this tab.' : 'No contracts yet. Start with “+ New contract”, or use “Create contract” on a booking inquiry to fill in the client’s details for you.') + '</div>') +
+      '</div></div>');
+  }
+
+  function conRow(kind, r) {
+    var inp = function (f, label, value, extra) { return '<input type="text" data-f="' + f + '" aria-label="' + label + '" placeholder="' + label + '" value="' + esc(value) + '"' + (extra || '') + '>'; };
+    var del = '<button type="button" class="icon-btn" data-delrow aria-label="Remove this row">×</button>';
+    if (kind === 'objectives') return '<div class="con-row r1">' + inp('0', 'Objective', r, ' maxlength="300"') + del + '</div>';
+    if (kind === 'modules') return '<div class="con-row r3">' + inp('0', 'Module', r[0], ' maxlength="200"') + inp('1', 'Activity', r[1], ' maxlength="200"') + inp('2', 'Focus', r[2], ' maxlength="300"') + del + '</div>';
+    return '<div class="con-row rq">' + inp('desc', 'Description', r.desc, ' maxlength="200"') + inp('unit', 'Quantity / unit', r.unit, ' maxlength="60"') +
+      inp('amount', 'Amount in pesos', r.amount === 0 || r.amount ? r.amount : '', ' inputmode="decimal" maxlength="14"') + del + '</div>';
+  }
+  function conRows(kind, rows, addLabel) {
+    return '<div class="con-rows" data-rows="' + kind + '">' + rows.map(function (r) { return conRow(kind, r); }).join('') + '</div>' +
+      '<button type="button" class="btn btn-tonal btn-sm" data-addrow="' + kind + '" style="margin-top:.6rem">+ ' + addLabel + '</button>';
+  }
+  function contractEditor(c, fromSub) {
+    c = c || {};
+    var d = c.data || {}, t = d.terms || {}, cl = t.clauses || {}, isNew = !c.id, team = teamMembers();
+    if (fromSub) {
+      var sd = fromSub.data || {};
+      c = { organization: fromSub.organization, clientName: fromSub.name, clientEmail: fromSub.email, clientPhone: fromSub.phone, title: fromSub.category, submissionId: fromSub.id };
+      d = { date: sd.date, endDate: sd.endDate, time: sd.timeWindow, venue: sd.venueDetails, participants: sd.participants };
+    }
+    var methods = t.methods || CON_METHODS, on = function (v) { return v === undefined ? true : !!v; };
+    var objectives = d.objectives && d.objectives.length ? d.objectives : ['', '', ''];
+    var modules = d.modules && d.modules.length ? d.modules : [['', '', ''], ['', '', ''], ['', '', '']];
+    var quote = d.quote && d.quote.length ? d.quote : CON_QUOTE;
+    var reps = team.map(function (m) { return [m.name, m.name + (m.title ? ' — ' + m.title : '')]; });
+    if (d.repName && !team.some(function (m) { return m.name === d.repName; })) reps.unshift([d.repName, d.repName]);
+    reps.unshift(['', 'Choose who signs…']);
+    var check = function (name, label, checked) { return '<label><input type="checkbox" name="' + name + '"' + (checked ? ' checked' : '') + '> ' + label + '</label>'; };
+    var m = SNB.modal({
+      title: (isNew ? 'New contract' : 'Edit contract') + (c.organization ? ': ' + c.organization : ''), wide: true, className: 'con-modal',
+      body: '<div class="con-edit"><form id="con-form" novalidate>' +
+        '<fieldset><legend>Client</legend><div class="form-grid">' +
+        fld('organization', 'Organization *', c.organization || '', { max: 200, full: true, required: true }) +
+        fld('clientName', 'Representative’s name', c.clientName || '', { max: 120, hint: 'The person who will sign.' }) + fld('clientPosition', 'Position', c.clientPosition || '', { max: 120 }) +
+        fld('clientEmail', 'Email', c.clientEmail || '', { type: 'email', max: 200, hint: 'The link is emailed here.' }) + fld('clientPhone', 'Phone', c.clientPhone || '', { max: 40 }) +
+        '</div></fieldset>' +
+        '<fieldset><legend>Project</legend><div class="form-grid">' +
+        fld('title', 'Project or workshop title *', c.title || '', { max: 200, full: true, required: true }) +
+        fld('theme', 'Theme', d.theme || '', { max: 200 }) + fld('audience', 'Target audience', d.audience || '', { max: 200, placeholder: 'e.g. Youth leaders' }) +
+        fld('overview', 'Overview', d.overview || '', { type: 'textarea', rows: 90, max: 3000, full: true, hint: 'Background, purpose and overall plan of the program.' }) +
+        '</div></fieldset>' +
+        '<fieldset><legend>Schedule</legend><div class="form-grid">' +
+        fld('date', 'Date', d.date || '', { type: 'date' }) + fld('endDate', 'Last day (only if more than one day)', d.endDate || '', { type: 'date' }) +
+        timePickers(d.time || '') + fld('venue', 'Venue', d.venue || '', { max: 200 }) + fld('participants', 'Estimated participants', d.participants || '', { max: 60 }) +
+        '</div></fieldset>' +
+        '<fieldset><legend>Program objectives</legend>' + conRows('objectives', objectives, 'Add an objective') + '</fieldset>' +
+        '<fieldset><legend>Core modules and activities</legend><div class="con-row r3 con-row-head" aria-hidden="true"><span>Module</span><span>Activity</span><span>Focus</span><span></span></div>' + conRows('modules', modules, 'Add a module') + '</fieldset>' +
+        '<fieldset><legend>Financial quotation</legend><div class="con-row rq con-row-head" aria-hidden="true"><span>Description</span><span>Quantity / unit</span><span>Amount (₱)</span><span></span></div>' + conRows('quote', quote, 'Add a line') +
+        '<div class="con-total"><span>Grand total</span><span id="con-total">₱0.00</span></div></fieldset>' +
+        '<fieldset><legend>Terms</legend><div class="form-grid">' +
+        fld('downPercent', 'Downpayment (%)', t.downPercent === undefined ? 50 : t.downPercent, { type: 'number', hint: 'Paid when the schedule is confirmed. The rest is due on the last day of the event.' }) +
+        fld('validDays', 'Proposal is valid for (days)', t.validDays || 30, { type: 'number' }) +
+        fld('noticeDays', 'Notice to cancel or reschedule (days)', t.noticeDays === undefined ? 7 : t.noticeDays, { type: 'number' }) +
+        fld('deposit', 'If the client cancels, the downpayment is', t.deposit || 'recommended', { type: 'select', options: CON_DEPOSITS }) +
+        '<div class="field full"><span class="label" id="con-m-label">Ways to pay</span><div class="con-checks" role="group" aria-labelledby="con-m-label">' +
+        CON_METHODS.map(function (x) { return '<label><input type="checkbox" data-method="' + esc(x) + '"' + (methods.indexOf(x) !== -1 ? ' checked' : '') + '> ' + esc(x) + '</label>'; }).join('') + '</div></div>' +
+        '<div class="field full"><span class="label" id="con-c-label">Extra clauses to include</span><div class="con-checks" role="group" aria-labelledby="con-c-label">' +
+        check('c_minors', 'Participants below 18 (consent and chaperones)', on(cl.minors)) + check('c_safety', 'Safety and conduct', on(cl.safety)) +
+        check('c_photos', 'Photos and videos', on(cl.photos)) + check('c_costs', 'Facilitators’ transport and lodging', on(cl.costs)) + '</div></div>' +
+        fld('additional', 'Additional terms (optional)', t.additional || '', { type: 'textarea', rows: 80, max: 3000, full: true, hint: 'Anything special you agreed with this client. It is added as the last item.' }) +
+        '</div></fieldset>' +
+        '<fieldset><legend>Signing for Sibol ng Buhay</legend><div class="form-grid">' +
+        fld('repName', 'Representative', d.repName || '', { type: 'select', options: reps, hint: 'The list comes from “Meet the Team” on the About page.' }) +
+        fld('repTitle', 'Title', d.repTitle || '', { max: 120 }) + '</div></fieldset>' +
+        '</form><div class="con-pv"><div class="con-pv-head"><strong>What the client will see</strong><span id="con-pv-state" role="status"></span></div><div id="con-pv-doc" class="con-pv-doc" tabindex="0" role="region" aria-label="Preview of the contract"></div></div></div>',
+      footer: '<button type="button" class="btn btn-outline" data-close>Cancel</button><button type="submit" form="con-form" class="btn" id="con-save" data-busy="Saving…">Save draft</button>'
+    });
+    var form = m.el.querySelector('#con-form'), box = m.el.querySelector('#con-pv-doc'), stateEl = m.el.querySelector('#con-pv-state');
+    bindPickers(form);
+    var rowsOf = function (kind) {
+      return Array.prototype.map.call(form.querySelectorAll('[data-rows="' + kind + '"] .con-row'), function (row) {
+        var get = function (f) { var el = row.querySelector('[data-f="' + f + '"]'); return el ? el.value.trim() : ''; };
+        return kind === 'objectives' ? get('0') : kind === 'modules' ? [get('0'), get('1'), get('2')] : { desc: get('desc'), unit: get('unit'), amount: get('amount') };
+      });
+    };
+    var read = function () {
+      var v = values(form);
+      return { id: c.id || '', submissionId: c.submissionId || '', organization: v.organization, clientName: v.clientName, clientPosition: v.clientPosition, clientEmail: v.clientEmail, clientPhone: v.clientPhone,
+        title: v.title, theme: v.theme, audience: v.audience, overview: v.overview, date: v.date, endDate: v.endDate, time: v.time, venue: v.venue, participants: v.participants,
+        objectives: rowsOf('objectives'), modules: rowsOf('modules'), quote: rowsOf('quote'),
+        terms: { downPercent: v.downPercent, validDays: v.validDays, noticeDays: v.noticeDays, deposit: v.deposit, additional: v.additional,
+          methods: Array.prototype.filter.call(form.querySelectorAll('[data-method]'), function (el) { return el.checked; }).map(function (el) { return el.getAttribute('data-method'); }),
+          clauses: { minors: !!v.c_minors, safety: !!v.c_safety, photos: !!v.c_photos, costs: !!v.c_costs } },
+        repName: v.repName, repTitle: v.repTitle };
+    };
+    var seq = 0, timer = null;
+    var refresh = function () {
+      var mine = ++seq;
+      stateEl.textContent = 'Updating…';
+      api('adminPreviewContract', read()).then(function (pv) {
+        if (mine !== seq || !box.isConnected) return;
+        box.innerHTML = SNB.contractDoc(pv);
+        m.el.querySelector('#con-total').textContent = SNB.peso(pv.total);
+        stateEl.textContent = '';
+      }).catch(function (err) {
+        if (mine !== seq) return;
+        stateEl.textContent = /Unknown function/.test(err.message) ? 'Needs the latest Code.gs (paste page 02 and deploy a new version).' : err.message;
+      });
+    };
+    var queue = function () { clearTimeout(timer); timer = setTimeout(refresh, 700); };
+    form.addEventListener('input', queue); form.addEventListener('change', queue);
+    form.elements.repName.addEventListener('change', function () {
+      var who = team.filter(function (x) { return x.name === form.elements.repName.value; })[0];
+      if (who) form.elements.repTitle.value = who.title;
+    });
+    form.addEventListener('click', function (e) {
+      var add = e.target.closest('[data-addrow]'), del = e.target.closest('[data-delrow]');
+      if (add) {
+        var kind = add.getAttribute('data-addrow'), holder = form.querySelector('[data-rows="' + kind + '"]');
+        if (holder.children.length >= (kind === 'quote' ? 15 : kind === 'modules' ? 12 : 10)) { SNB.toast('That is the most rows this part can hold.'); return; }
+        holder.insertAdjacentHTML('beforeend', conRow(kind, kind === 'objectives' ? '' : kind === 'modules' ? ['', '', ''] : { desc: '', unit: '', amount: '' }));
+        holder.lastElementChild.querySelector('input').focus();
+      } else if (del) {
+        var row = del.closest('.con-row'), next = row.nextElementSibling || row.previousElementSibling;
+        row.remove(); queue();
+        if (next) next.querySelector('input').focus();
+      }
+    });
+    refresh();
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = read();
+      if (!input.organization) { SNB.toast('Enter the client’s organization.', 'error'); form.elements.organization.focus(); return; }
+      if (!input.title) { SNB.toast('Enter the project title.', 'error'); form.elements.title.focus(); return; }
+      if (input.endDate && input.date && input.endDate < input.date) { SNB.toast('The last day cannot be before the first day.', 'error'); return; }
+      if (!timesInOrder(values(form))) return;
+      SNB.withButton(m.el.querySelector('#con-save'), api('adminSaveContract', input)).then(function (saved) {
+        if (!state.data.contracts) state.data.contracts = [];
+        replaceIn(state.data.contracts, 'id', saved);
+        m.close(); state.view = 'contracts'; render();
+        SNB.toast('Draft saved. Press “Send to client…” when it is ready.');
+      }).catch(fail);
+    });
+  }
+  function conFind(id) { return contracts().filter(function (c) { return c.id === id; })[0]; }
+  function conReplace(res) { if (res && res.contract) replaceIn(state.data.contracts, 'id', res.contract); render(); }
+  function conShowLink(c, lead) {
+    var link = conLink(c);
+    var m = SNB.modal({ title: 'Private link for ' + (c.organization || 'the client'),
+      body: '<p style="margin-top:0">' + esc(lead) + '</p><div class="con-link"><label class="sr-only" for="con-link-box">Private link</label><input id="con-link-box" type="text" readonly value="' + esc(link) + '">' +
+        '<button type="button" class="btn btn-sm" id="con-link-copy">Copy</button></div>' +
+        '<p class="note" style="margin-bottom:0">Anyone who has this link can read and sign the contract, so send it only to the client (for example by email or Messenger).</p>',
+      footer: '<button type="button" class="btn" data-close>Done</button>' });
+    var boxEl = m.el.querySelector('#con-link-box');
+    m.el.querySelector('#con-link-copy').addEventListener('click', function () {
+      boxEl.select();
+      var ok = function () { SNB.toast('Link copied.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, function () { try { document.execCommand('copy'); ok(); } catch (err) { SNB.toast('Select the link and copy it.', 'error'); } });
+      else { try { document.execCommand('copy'); ok(); } catch (err) { SNB.toast('Select the link and copy it.', 'error'); } }
+    });
+  }
+  function conSend(c) {
+    var hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.clientEmail || ''), days = ((c.data || {}).terms || {}).validDays || 30;
+    var m = SNB.modal({ title: 'Send to ' + (c.organization || 'the client'),
+      body: '<form id="con-send-form"><p style="margin-top:0">The client gets a private link to read the proposal and sign it online. It stays valid for <strong>' + esc(days) + ' days</strong> from today.</p>' +
+        '<p class="note">Once sent, the wording is locked. To change something later, use “Withdraw to edit”, which also switches the old link off.</p>' +
+        '<div class="field"><label class="switch"><input type="checkbox" name="notify"' + (hasEmail ? ' checked' : ' disabled') + '> Email the link to the client</label>' +
+        '<span class="hint">' + (hasEmail ? 'Goes to ' + esc(c.clientEmail) + '. If you untick this, you get the link to send yourself.' : 'This contract has no client email, so you will get the link to send yourself.') + '</span></div></form>',
+      footer: '<button type="button" class="btn btn-outline" data-close>Back</button><button type="submit" form="con-send-form" class="btn" id="con-send-go" data-busy="Sending…">Send</button>' });
+    m.el.querySelector('#con-send-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var notify = e.target.elements.notify.checked;
+      SNB.withButton(m.el.querySelector('#con-send-go'), api('adminContractAction', c.id, 'send', { notify: notify, siteUrl: siteBase() })).then(function (res) {
+        m.close(); conReplace(res);
+        var failed = res.mail && /^Not sent/.test(res.mail);
+        if (failed) SNB.toast('The email was not sent: ' + res.mail.replace(/^Not sent: /, '') + '.', 'error');
+        conShowLink(res.contract, failed || !res.mail ? 'The contract is ready for the client. Copy this link and send it to them.' : res.mail + '. You can also share the same link yourself.');
+      }).catch(fail);
+    });
+  }
+  function contractAction(t, act, id) {
+    var c = conFind(id);
+    if (act === 'new-contract') { var sub = id ? state.data.submissions.filter(function (s) { return s.id === id; })[0] : null; contractEditor(null, sub); return; }
+    if (!c) return;
+    if (act === 'edit-contract') contractEditor(c);
+    else if (act === 'send-contract') conSend(c);
+    else if (act === 'link-contract') conShowLink(c, c.status === 'Signed' ? 'This link opens the signed copy.' : 'This link opens the contract for the client to read and sign.');
+    else if (act === 'view-contract') {
+      SNB.modal({ title: (c.status === 'Signed' ? 'Signed contract: ' : 'Contract: ') + c.organization, wide: true, body: SNB.contractDoc(c),
+        footer: '<button type="button" class="btn" data-close>Close</button>' });
+    } else if (act === 'remind-contract') {
+      SNB.confirm('Email a reminder?', 'A short reminder with the same link goes to ' + c.clientEmail + '.', 'Send reminder').then(function (ok) {
+        if (!ok) return;
+        return SNB.withButton(t, api('adminContractAction', id, 'remind')).then(function (res) {
+          conReplace(res);
+          SNB.toast(/^Not sent/.test(res.mail) ? 'The reminder was not sent: ' + res.mail.replace(/^Not sent: /, '') + '.' : res.mail + '.', /^Not sent/.test(res.mail) ? 'error' : undefined);
+        });
+      }).catch(fail);
+    } else if (act === 'withdraw-contract') {
+      SNB.confirm('Withdraw this contract?', 'It goes back to Drafts so you can change it. The link the client has stops working, and you will need to send it again.', 'Withdraw').then(function (ok) {
+        if (!ok) return;
+        return SNB.withButton(t, api('adminContractAction', id, 'withdraw')).then(function (res) { conReplace(res); SNB.toast('Withdrawn. It is a draft again and the old link no longer works.'); });
+      }).catch(fail);
+    } else if (act === 'copy-contract') {
+      SNB.withButton(t, api('adminContractAction', id, 'copy')).then(function (res) { conReplace(res); SNB.toast('A new draft was made from it. Edit the client’s details before sending.'); contractEditor(res.contract); }).catch(fail);
+    } else if (act === 'delete-contract') {
+      SNB.confirm(c.status === 'Signed' ? 'Delete this SIGNED contract?' : 'Delete this contract?',
+        c.status === 'Signed' ? 'This removes your only stored record of the signed contract, and the client’s link will stop working. Print or save it first if you need a copy.' : 'It is removed from the sheet' + (c.status === 'Sent' ? ' and the client’s link stops working.' : '.'), 'Delete', true).then(function (ok) {
+        if (!ok) return;
+        return api('adminContractAction', id, 'delete').then(function () { removeFrom(state.data.contracts, 'id', id); render(); SNB.toast('Contract deleted.'); });
+      }).catch(fail);
+    }
   }
 
   /* ---------- Events & Calendar ---------- */
@@ -4579,12 +5063,14 @@ function snbStartAdmin() {
   }
 
   root.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-view],[data-act],[data-mod],[data-qtab],[data-ptype],[data-spage],[data-listview]');
+    var t = e.target.closest('[data-view],[data-act],[data-mod],[data-qtab],[data-contab],[data-ptype],[data-spage],[data-listview]');
     if (!t) return;
     var a = function (n) { return t.getAttribute(n); };
     var id = a('data-id');
     if (t.hasAttribute('data-view')) { state.view = a('data-view'); renderView(); window.scrollTo(0, 0); return; }
     if (t.hasAttribute('data-qtab')) { state.queueTab = a('data-qtab'); renderView(); return; }
+    if (t.hasAttribute('data-contab')) { state.conTab = a('data-contab'); renderView(); return; }
+    if (/-contract$/.test(a('data-act') || '')) { contractAction(t, a('data-act'), id); return; }
     if (t.hasAttribute('data-ptype')) { state.postType = a('data-ptype'); renderView(); return; }
     if (t.hasAttribute('data-listview')) {
       state.listView = a('data-listview') === 'list' ? 'list' : 'cards';
