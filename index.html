@@ -843,12 +843,15 @@ h2 { letter-spacing: -.025em; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  /* Gentle mode: nothing slides, zooms or scrolls by itself, but blocks still fade in softly. */
+  /* Gentle mode, for phones and computers set to "reduce motion": nothing zooms, slides in or bounces,
+     and blocks fade in softly. The photo strip, the map tour and the slides still play, but calmly,
+     and each has a pause button. */
   .reveal { transition: opacity .6s ease !important; }
   .reveal-pending { opacity: 0; transform: none; }
   .enter > *, .collage.enter > figure, .collage.enter > .art, main.page-in, .abar-text.swap { animation: soft-in .6s ease both !important; }
-  .strip-view { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
-  .strip-set[aria-hidden="true"] { display: none; }
+  .strip-track { animation: strip calc(var(--dur, 60s) * 1.6) linear infinite !important; }
+  .photo-strip[data-paused] .strip-track, .strip-view:has(:focus-visible) .strip-track { animation-play-state: paused !important; }
+  .cm-town { transition: fill .6s ease !important; }
 }
 @media print { .site-header, .site-footer, .cta, #toasts { display: none; } }
 
@@ -1976,7 +1979,7 @@ var SNB = (function () {
       '<div class="cmap-stage"><svg viewBox="0 0 ' + CAVITE_MAP.w + ' ' + CAVITE_MAP.h + '" role="img" aria-label="Map of the province of Cavite. Highlighted: ' + esc(list.join(', ')) + '.">' +
       '<g class="cm-zoom">' + paths + pin + labels + '</g></svg>' +
       '<div class="cmap-cap" aria-hidden="true">' + icon('location_on') + '<span data-cm-cap>Cavite</span></div>' +
-      (reduceMotion || served.length < 2 ? '' : '<button type="button" class="cmap-pause" data-cm-pause aria-pressed="false" aria-label="Pause the map">' + icon('pause') + '</button>') + '</div>' +
+      (served.length < 2 ? '' : '<button type="button" class="cmap-pause" data-cm-pause aria-pressed="false" aria-label="Pause the map">' + icon('pause') + '</button>') + '</div>' +
       '<div class="cmap-side"><span class="eyebrow">Where we serve</span><h3>We come to you in Cavite</h3>' +
       '<p>We bring our programs to schools, parishes and organizations in these cities and municipalities. Select a place to find it on the map.</p>' +
       '<div class="chips" role="group" aria-label="Places we serve">' + chips + '</div>' +
@@ -1991,11 +1994,11 @@ var SNB = (function () {
       var served = box.getAttribute('data-served').split(',').map(Number), home = Number(box.getAttribute('data-home'));
       var zoom = box.querySelector('.cm-zoom'), cap = box.querySelector('[data-cm-cap]'), pause = box.querySelector('[data-cm-pause]');
       var W = CAVITE_MAP.w, H = CAVITE_MAP.h, current = -1, step = -1, paused = false, seen = false;
-      function show(i) {            // -1 = the whole province
+      function show(i, still) {     // -1 = the whole province; still = point the place out without zooming in
         current = i;
         var t = CAVITE_MAP.towns[i];
-        box.classList.toggle('zoomed', !!t);
-        if (!t) { zoom.style.transform = 'translate(0px,0px) scale(1)'; box.style.setProperty('--cm-k', '1'); }
+        box.classList.toggle('zoomed', !!t && !still);
+        if (!t || still) { zoom.style.transform = 'translate(0px,0px) scale(1)'; box.style.setProperty('--cm-k', '1'); }
         else {
           var k = Math.max(1.5, Math.min(3, Math.min(W / ((t.b[2] - t.b[0]) * 2.3), H / ((t.b[3] - t.b[1]) * 2.3))));
           var cx = (t.b[0] + t.b[2]) / 2, cy = (t.b[1] + t.b[3]) / 2;
@@ -2026,13 +2029,14 @@ var SNB = (function () {
       if (!('IntersectionObserver' in window)) { start(); return; }
       var visible = false;
       new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; if (visible) start(); }, { threshold: 0.2 }).observe(box);
-      if (reduceMotion || served.length < 2) return;          // no moving tour for visitors who asked for less motion
-      // Tour: the whole province, then each place in turn.
+      if (served.length < 2) return;
+      // Tour: the whole province, then each place in turn. On a phone set to "reduce motion" the tour
+      // still runs, but calmly: each place lights up in turn and the map does not zoom or slide.
       cmapTimers.push(setInterval(function () {
         if (!box.isConnected || paused || !visible || document.hidden || document.querySelector('.modal-backdrop')) return;
         step = (step + 1) % (served.length + 1);
-        show(step === served.length ? -1 : served[step]);
-      }, 3200));
+        show(step === served.length ? -1 : served[step], reduceMotion);
+      }, reduceMotion ? 4000 : 3200));
     });
   }
 
@@ -2056,7 +2060,7 @@ var SNB = (function () {
     var strip = tiles.length < 4 ? '' : '<div class="photo-strip" data-strip style="--dur:' + (tiles.length * 5) + 's">' +
       '<div class="strip-view"><div class="strip-track"><div class="strip-set">' + tiles.map(function (t) { return tileHtml(t, false); }).join('') + '</div>' +
       '<div class="strip-set" aria-hidden="true">' + tiles.map(function (t) { return tileHtml(t, true); }).join('') + '</div></div></div>' +
-      (reduceMotion ? '' : '<div class="wrap strip-bar"><button type="button" class="strip-pause" data-strip-pause aria-pressed="false">' + icon('pause') + '<span>Pause photos</span></button></div>') + '</div>';
+      '<div class="wrap strip-bar"><button type="button" class="strip-pause" data-strip-pause aria-pressed="false">' + icon('pause') + '<span>Pause photos</span></button></div></div>';
     var grid = strip || !tiles.length ? '' : '<div class="mosaic">' + tiles.map(function (t) { return tileHtml(t, false); }).join('') + '</div>';
     if (!stats && !tiles.length) return '';
     return '<section class="section" id="' + (s ? 'sec-' + esc(s.id) : 'home-impact') + '"><div class="wrap"><div class="head-row">' +
@@ -2217,7 +2221,7 @@ var SNB = (function () {
         return '<li>' + (it.title && !repeat ? '<h3>' + esc(it.title) + '</h3>' : '') + (it.body ? '<p>' + SNB.inline(it.body) + '</p>' : '') + '</li>';
       }).join('');
       return wrapSection(s, '', '<div class="deck-split' + (notes ? (notes.split('<li>').length <= 2 ? ' brief' : '') : ' solo') + '">' +
-        '<div class="deck"><div class="frame"><iframe src="' + esc(base + '/embed?start=' + (reduceMotion ? 'false' : 'true') + '&loop=true&delayms=5000') + '" title="' + esc((s.title || 'Sibol ng Buhay') + ' — presentation slides') + '" loading="lazy" allowfullscreen></iframe></div>' +
+        '<div class="deck"><div class="frame"><iframe src="' + esc(base + '/embed?start=true&loop=true&delayms=5000') + '" title="' + esc((s.title || 'Sibol ng Buhay') + ' — presentation slides') + '" loading="lazy" allowfullscreen></iframe></div>' +
         '<div class="actions"><a class="btn btn-outline btn-sm" href="' + esc(base + (published ? '/pub?start=true&loop=true&delayms=5000' : '/present')) + '" target="_blank" rel="noopener">' + icon('fullscreen') + ' Full screen</a></div></div>' +
         '<div class="deck-head">' + head(s) + '</div>' +
         (notes ? '<ul class="deck-notes">' + notes + '</ul>' : '') + '</div>');
@@ -2797,7 +2801,7 @@ var SNB = (function () {
       if (n) n.textContent = (barIndex + 1) + ' of ' + list.length;
     };
     host.barStep = function (step) { show(barIndex + step); };
-    if (many && !reduceMotion) {
+    if (many) {
       var hold = false, bar = host.firstChild;
       bar.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hold = true; });
       bar.addEventListener('pointerleave', function () { hold = false; });
