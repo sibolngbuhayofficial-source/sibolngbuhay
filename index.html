@@ -1924,17 +1924,20 @@ var SNB = (function () {
     return '<div class="welcome-strip" id="sec-' + esc(s.id) + '"><div class="wrap"><strong>' + esc(s.title) + '</strong><span>' + SNB.inline(s.body) + '</span></div></div>';
   }
 
-  function serviceRows() {
+  /** The five services. `brief` (Home page) keeps each to one sentence; the full details are on Our Expertise. */
+  function serviceRows(brief) {
     var list = programs();
     return '<div class="svc-list">' + list.map(function (p, i) {
       var parsed = parseProgram(p);
       var audience = glanceValue(parsed, 'audience');
-      var includes = parsed ? parsed.offers.map(function (o) { return o.k; }).join(' · ') : '';
+      var includes = parsed && !brief ? parsed.offers.map(function (o) { return o.k; }).join(' · ') : '';
+      var first = /^[\s\S]*?[.!?](?=\s|$)/.exec(String(p.summary || ''));
+      var lead = brief && first ? first[0] : p.summary;
       var evs = serviceEvents(p);
       var photo = safeUrl(p.imageUrl) || (evs[0] ? thumbOf(evs[0]) : '');
       var alt = safeUrl(p.imageUrl) ? p.title : (evs[0] ? 'Photo from ' + evs[0].title : '');
       return '<article class="svc"><span class="num" aria-hidden="true">' + ('0' + (i + 1)).slice(-2) + '</span><div>' +
-        '<h3>' + postLink(p.id, esc(p.title)) + '</h3><p>' + esc(p.summary) + '</p>' +
+        '<h3>' + postLink(p.id, esc(p.title)) + '</h3><p>' + esc(lead) + '</p>' +
         (audience || includes ? '<dl>' + (audience ? '<div><dt>Who it’s for</dt><dd>' + esc(audience) + '</dd></div>' : '') +
           (includes ? '<div><dt>Includes</dt><dd>' + esc(includes) + '</dd></div>' : '') + '</dl>' : '') +
         '<div class="links">' + postLink(p.id, 'Learn more<span class="sr-only"> about ' + esc(p.title) + '</span> ' + icon('arrow_forward'), 'link-arrow') +
@@ -1950,7 +1953,7 @@ var SNB = (function () {
     return '<section class="section" id="home-expertise"><div class="wrap"><div class="head-row"><div class="section-head">' +
       '<span class="eyebrow">Our Expertise</span><h2>Programs shaped around your people</h2>' +
       '<p>Five areas of work, each adapted to the group in front of us: students, youth ministries, teams and organizations.</p></div>' +
-      navLink('expertise', 'View all programs ' + icon('arrow_forward'), 'link-arrow') + '</div>' + serviceRows() + '</div></section>';
+      navLink('expertise', 'View all programs ' + icon('arrow_forward'), 'link-arrow') + '</div>' + serviceRows(true) + '</div></section>';
   }
 
   function identityBlock(mission, pillars) {
@@ -2364,8 +2367,7 @@ var SNB = (function () {
       ['call', 'Phone', cfg.contact_phone_display || cfg.contact_phone, cfg.contact_phone ? 'tel:' + cfg.contact_phone : ''],
       ['chat', 'Messenger', 'Message us on Messenger', cfg.messenger_url],
       ['chat', 'Viber', 'Chat on Viber', cfg.viber_url],
-      ['public', 'Facebook', 'Sibol ng Buhay on Facebook', cfg.facebook_url],
-      ['description', 'Google Form', 'Official booking Google Form', cfg.google_form_url]
+      ['public', 'Facebook', 'Sibol ng Buhay on Facebook', cfg.facebook_url]
     ].filter(function (c) { return c[2] && safeUrl(c[3]); });
   }
 
@@ -2633,7 +2635,6 @@ var SNB = (function () {
   function pickedText(iso) { return icon('check_circle') + ' Preferred schedule set to ' + esc(SNB.fmtDate(iso)) + '.'; }
 
   R.booking_form = function (s) {
-    var gf = safeUrl(cfg.google_form_url);
     var services = serviceNames().concat(['Not sure yet / General inquiry']);
     var side = contactItems().map(function (c) {
       return '<div class="item">' + icon(c[0]) + '<div><b>' + esc(c[1]) + '</b><a href="' + esc(safeUrl(c[3])) + '"' + (/^https?:/.test(c[3]) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(c[2]) + '</a></div></div>';
@@ -2661,8 +2662,7 @@ var SNB = (function () {
       field('bk-msg', 'Additional information', '<textarea id="bk-msg" name="message" maxlength="4000"></textarea>', { full: true, hint: 'Your goals for the group, or anything else we should know' }) +
       '</div></fieldset><div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
       '<p class="note">' + icon('lock') + ' Fields marked * are required. Your details are used only to respond to this inquiry and are never shown on the website.</p>' +
-      '<div class="actions"><button type="submit" class="btn" id="bk-submit" data-busy="Sending…">Send inquiry</button>' +
-      (gf ? '<a class="btn btn-ghost" href="' + esc(gf) + '" target="_blank" rel="noopener">Use our Google Form instead</a>' : '') + '</div></form>';
+      '<div class="actions"><button type="submit" class="btn" id="bk-submit" data-busy="Sending…">Send inquiry</button></div></form>';
     return wrapSection(s, '', '<div class="contact-layout"><div><div class="section-head"><span class="eyebrow">' + esc(s.subtitle || 'Inquiry form') + '</span><h2 id="booking-title">' + esc(s.title || 'Tell us about your group') + '</h2>' +
       (s.body ? '<p>' + SNB.inline(s.body) + '</p>' : '') + '</div>' + form + '</div>' +
       '<aside class="contact-aside">' + pickCal +
