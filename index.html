@@ -372,6 +372,16 @@ button.chip.active, button.chip[aria-pressed="true"] { background: var(--green);
 .split figure img { width: 100%; height: 100%; object-fit: cover; }
 .split .chips { margin-top: 1.25rem; }
 @media (max-width: 820px) { .split { grid-template-columns: 1fr; } }
+/* Short film on the Home page */
+.film { background: var(--sand, #f6f0e4); }
+.film-grid { display: grid; gap: clamp(1.5rem, 4vw, 3.5rem); grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
+.film-player { border-radius: 22px; overflow: hidden; background: #0a3a25; box-shadow: 0 30px 60px -34px rgba(10, 40, 25, .55); aspect-ratio: 16 / 9; }
+.film-player video { display: block; width: 100%; height: 100%; object-fit: contain; background: #0a3a25; }
+.film-player video::cue { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: rgba(8, 40, 25, .82); color: #fff; }
+.film-text h2 { margin-top: .35em; }
+.film-text p { color: var(--muted); max-width: 46ch; }
+.film-note { display: flex; align-items: center; gap: .4rem; font-size: .92rem; margin: 1rem 0 0; }
+@media (max-width: 820px) { .film-grid { grid-template-columns: 1fr; } .film-player { border-radius: 16px; } }
 
 /* ---------- services (home list + grid) ---------- */
 .svc-list { border-top: 1px solid var(--line); }
@@ -2224,6 +2234,49 @@ var SNB = (function () {
       (cfg.contact_email ? '<a class="btn btn-ghost-light" href="mailto:' + esc(cfg.contact_email) + '">' + icon('mail') + ' Email us</a>' : '') + '</div></div></section>';
   }
 
+  /**
+   * The short film on the Home page. Its three files sit in the website's own "media" folder
+   * (film, cover picture, captions). The block stays hidden until the cover picture actually
+   * loads, so nothing broken ever shows if the files are not uploaded yet. It never plays by
+   * itself: the visitor presses play. Site Settings → "promo_video": auto (default) or off.
+   */
+  var FILM = 'sibol-ng-buhay-film', filmOk = null;
+  function filmBase() {
+    var mode = String(cfg.promo_video === undefined || cfg.promo_video === '' ? 'auto' : cfg.promo_video).trim();
+    if (/^off$/i.test(mode)) return '';
+    if (/^https:\/\//i.test(mode)) return mode.replace(/\/?$/, '/');
+    // On the hosted website the folder is beside the page; inside Apps Script it is read from the hosted site.
+    var hosted = !/(^|\.)google(usercontent)?\.com$/i.test(location.hostname) && /^https?:$/.test(location.protocol);
+    return hosted ? 'media/' : String(cfg.public_site_url || 'https://sibolngbuhayofficial-source.github.io/sibolngbuhay/').replace(/\/?$/, '/') + 'media/';
+  }
+  function filmBlock() {
+    var base = filmBase();
+    if (!base || filmOk === false) return '';
+    var f = esc(base + FILM);
+    return '<section class="section film" id="sec-film"' + (filmOk ? '' : ' hidden') + ' data-poster="' + f + '.jpg"><div class="wrap"><div class="film-grid">' +
+      '<div class="film-player"><video controls preload="none" playsinline crossorigin="anonymous" poster="' + f + '.jpg" width="1280" height="720" aria-label="Sibol ng Buhay short film, one and a half minutes, narrated in English with captions">' +
+      '<source src="' + f + '.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="' + f + '.vtt" default>' +
+      'Your browser cannot play this video. <a href="' + f + '.mp4">Download the film</a>.</video></div>' +
+      '<div class="film-text"><span class="eyebrow">Watch our short film</span><h2>Beyond Activities. Towards Transformation.</h2>' +
+      '<p>In a minute and a half: who we are, the five programs we offer, and how to work with us.</p>' +
+      '<div class="actions">' + inquireLink('', 'Send an inquiry', 'btn') + navLink('expertise', 'Explore our programs', 'btn btn-outline') + '</div>' +
+      '<p class="film-note">' + icon('play_arrow') + ' Press play to watch. Narrated in English, with captions.</p></div>' +
+      '</div></div></section>';
+  }
+  function initFilm(root) {
+    var sec = root.querySelector('#sec-film');
+    if (!sec) return;
+    // Some phones leave captions switched off even when the page asks for them: switch them on when the film starts.
+    var video = sec.querySelector('video');
+    var captionsOn = function () { var t = video.textTracks && video.textTracks[0]; if (t && t.mode === 'disabled') t.mode = 'showing'; };
+    captionsOn(); video.addEventListener('play', captionsOn, { once: true });
+    if (filmOk) return;
+    var probe = new Image();
+    probe.onload = function () { filmOk = true; sec.hidden = false; };
+    probe.onerror = function () { filmOk = false; sec.remove(); };
+    probe.src = sec.getAttribute('data-poster');
+  }
+
   function renderHome() {
     var list = pageSections('home');
     var used = {};
@@ -2237,6 +2290,7 @@ var SNB = (function () {
     var html = homeHero();
     if (intro) html += welcomeStrip(intro);
     if (story) html += R.split(story).replace('class="section sand"', 'class="section"');
+    html += filmBlock();
     html += homeExpertise();
     html += identityBlock(mission, pillars);
     html += impactBlock(stats);
@@ -3253,6 +3307,7 @@ var SNB = (function () {
     initCountUp(app);
     initServiceMaps(app);
     initTimelines(app);
+    initFilm(app);
     syncSnow();
   }
 
