@@ -1353,6 +1353,14 @@ table.log td { font-size: .88rem; }
 #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 250; }
 .snow-toggle { position: fixed; left: .9rem; bottom: .9rem; z-index: 260; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: #2f6fb5; display: grid; place-items: center; box-shadow: 0 2px 10px rgba(20, 37, 28, .12); cursor: pointer; }
 .snow-toggle .ms { font-size: 22px; }
+.site-header { transition: box-shadow .25s ease; }
+.site-header.scrolled { box-shadow: 0 6px 24px -14px rgba(20, 37, 28, .35); }
+.to-top { position: fixed; right: .9rem; bottom: .9rem; z-index: 240; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--green); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 22px -8px rgba(5, 104, 57, .6); cursor: pointer; animation: fade .25s ease; }
+.to-top[hidden] { display: none; }
+.to-top .ms { font-size: 24px; }
+.to-top:hover { background: #04532e; }
+.to-top:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+@media print { .to-top, .snow-toggle { display: none; } }
 .snow-toggle[aria-pressed="false"] { color: var(--muted); }
 .snow-toggle[aria-pressed="false"]::after { content: ''; position: absolute; width: 26px; height: 2px; background: var(--muted); transform: rotate(-45deg); border-radius: 2px; }
 .snow-toggle:hover { border-color: var(--green); }
@@ -3787,6 +3795,31 @@ var SNB = (function () {
   }
   window.addEventListener('resize', function () { if (snow.on && snow.resize) snow.resize(); }, { passive: true });
   /** Called after every page draw: starts, stops and labels the snowfall as needed. */
+  /**
+   * Back-to-top button (bottom right, appears after about one screen of scrolling) and a soft
+   * shadow under the header once the page has moved, so the fixed menu reads as floating.
+   */
+  (function initScrollAids() {
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'to-top'; btn.className = 'to-top'; btn.hidden = true;
+    btn.setAttribute('aria-label', 'Back to top'); btn.title = 'Back to top';
+    btn.innerHTML = icon('arrow_upward');
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      var brand = document.querySelector('#site-header a'); if (brand) { try { brand.focus({ preventScroll: true }); } catch (err) {} }
+    });
+    document.body.appendChild(btn);
+    var queued = false;
+    function update() {
+      queued = false;
+      var y = window.scrollY || document.documentElement.scrollTop || 0, header = document.getElementById('site-header');
+      btn.hidden = y < Math.max(500, window.innerHeight * 0.9);
+      if (header) header.classList.toggle('scrolled', y > 8);
+    }
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  })();
+
   function syncSnow() {
     var season = !boot.setupRequired && snowSeason() && state.page !== 'contract';
     var btn = document.getElementById('snow-toggle');
