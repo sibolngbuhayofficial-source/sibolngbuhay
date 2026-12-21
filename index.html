@@ -1307,6 +1307,12 @@ table.log td { font-size: .88rem; }
   .vtl-head .badge { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
   .vtl-body { padding: 0 .9rem 1rem; }
 }
+.served { margin-top: clamp(1.5rem, 4vw, 2.5rem); }
+.served h3 { font-size: .8rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 .7rem; font-family: var(--font-body, inherit); font-weight: 700; }
+.served ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem; }
+.served li { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-weight: 600; color: var(--ink); font-size: .95rem; }
+.served li .ms { font-size: 20px; color: var(--green); }
+.vtl-body .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
 </style>
 
 <style>
@@ -1690,6 +1696,8 @@ var SNB = (function () {
     ctaTitle: 'Let’s Grow Something Meaningful Together.',
     ctaText: 'Schools, parishes, organizations and communities: tell us about your group and what you hope to achieve. We will help you shape a program that fits.'
   };
+  var DEFAULT_NEARBY = ['Metro Manila', 'Rizal', 'Laguna', 'Batangas', 'Central Luzon'];
+  var DEFAULT_ORGS = ['Paliparan National High School', 'Dasmariñas De La Salle Bahay Pag-asa'];
   var SERVICE_FALLBACK = ['Camping and Outdoor Adventures', 'Team Building and Leadership Trainings', 'Guide and Retreats',
     'Holistic Formation Activities', 'Organizational Planning and Development'];
   var SERVICE_ICONS = ['hiking', 'groups', 'self_improvement', 'spa', 'account_tree'];
@@ -2026,6 +2034,12 @@ var SNB = (function () {
       '<p>We bring our programs to schools, parishes and organizations in these cities and municipalities. Select a place to find it on the map.</p>' +
       '<div class="chips" role="group" aria-label="Places we serve">' + chips + '</div>' +
       (home !== -1 ? '<p class="cmap-note">' + icon('location_on') + ' Our home base is ' + esc(CAVITE_MAP.towns[home].n) + '.</p>' : '') +
+      (function () {   // areas outside the province that are open to requests (Site Settings); worded as an offer, not as places already served
+        var near = (cfg.nearby_areas === undefined ? DEFAULT_NEARBY : String(cfg.nearby_areas).split(/[\n;]/)).map(function (n) { return String(n).trim(); }).filter(String).slice(0, 12);
+        if (!near.length) return '';
+        var text = near.length > 1 ? near.slice(0, -1).join(', ') + ' and ' + near[near.length - 1] : near[0];
+        return '<p class="cmap-note">' + icon('directions_bus') + ' Outside Cavite, we are also open to requests from ' + esc(text) + '.</p>';
+      })() +
       '<div class="actions">' + inquireLink('', 'Ask about your area', 'btn btn-outline btn-sm') + '</div>' +
       '<p class="cmap-credit">Map boundaries: NAMRIA, PSA and OCHA Philippines, via geoBoundaries (CC BY 3.0 IGO).</p></div></div>';
   }
@@ -2084,6 +2098,9 @@ var SNB = (function () {
 
   function impactBlock(s) {
     var stats = s ? serviceMap() : '';
+    // Organizations named with their permission (Site Settings); none are shown if the list is emptied.
+    var orgs = (cfg.served_orgs === undefined ? DEFAULT_ORGS : String(cfg.served_orgs).split(/[\n;]/)).map(function (n) { return String(n).trim(); }).filter(String).slice(0, 24);
+    var served = !s || !orgs.length ? '' : '<div class="served"><h3>Organizations we have worked with</h3><ul>' + orgs.map(function (n) { return '<li>' + icon('handshake') + esc(n) + '</li>'; }).join('') + '</ul></div>';
     // Moving strip of real event photos. Four from each of the newest events, interleaved so
     // neighbouring tiles come from different activities. Each opens the full-size viewer.
     var tiles = [], groups = eventsNewestFirst().filter(function (e) { return photosOf(e).length; }).slice(0, 4);
@@ -2107,7 +2124,7 @@ var SNB = (function () {
     if (!stats && !tiles.length) return '';
     return '<section class="section" id="' + (s ? 'sec-' + esc(s.id) : 'home-impact') + '"><div class="wrap"><div class="head-row">' +
       head({ subtitle: 'Our Impact', title: (s && s.title) || 'Real activities, real communities', body: s && s.body }) +
-      navLink('events', 'See our activities ' + icon('arrow_forward'), 'link-arrow') + '</div>' + stats +
+      navLink('events', 'See our activities ' + icon('arrow_forward'), 'link-arrow') + '</div>' + stats + served +
       grid + '</div>' + strip + '</section>';
   }
 
@@ -2308,10 +2325,22 @@ var SNB = (function () {
         '<span class="txt">' + (it.tag ? '<span class="tagline">' + esc(it.tag) + '</span>' : '') + '<span class="vtl-title">' + esc(it.title) + '</span></span>' +
         (it.subtitle ? '<span class="badge">' + esc(it.subtitle) + '</span>' : '') + icon('expand_more') + '</button></h3>' +
         '<div class="vtl-body" id="' + id + '" role="region" aria-labelledby="' + id + '-h"' + (open ? '' : ' hidden') + '>' + md(it.body) +
-        '<div class="actions">' + (it.linkLabel ? linkButton(it.linkLabel, it.linkUrl, 'btn btn-sm') : inquireLink(it.title, 'Inquire about this', 'btn btn-sm')) + '</div></div></div></li>';
+        '<div class="actions">' + (it.linkLabel ? linkButton(it.linkLabel, it.linkUrl, 'btn btn-sm') : inquireLink(it.title, 'Inquire about this<span class="sr-only">: ' + esc(it.title) + '</span>', 'btn btn-sm')) +
+        (it.postId ? postLink(it.postId, 'Learn more<span class="sr-only"> about ' + esc(it.title) + '</span> ' + icon('arrow_forward'), 'link-arrow') : '') + '</div></div></div></li>';
     }).join('');
     return wrapSection(s, '', head(s) + '<ol class="vtl" data-vtl>' + items + '</ol>' + sectionLink(s, 'btn btn-outline'));
   };
+  function tracksFromPrograms(s) {
+    var list = programs();
+    if (!list.length) return R.timeline(s);
+    var copy = {}; for (var k in s) copy[k] = s[k];
+    copy.title = String(s.title || '').replace(/^Our \d+ Core /, 'Our ' + list.length + ' Core ');
+    copy.items = list.map(function (p) {
+      var parsed = parseProgram(p), offers = parsed ? parsed.offers.map(function (o) { return '- ' + o.k; }).join('\n') : '';
+      return { title: p.title, tag: p.category, subtitle: '', body: String(p.summary || '') + (offers ? '\n\n' + offers : ''), postId: p.id };
+    });
+    return R.timeline(copy);
+  }
   function vtlFill(list) {
     var items = list.children, at = -1;
     for (var i = 0; i < items.length; i++) if (items[i].classList.contains('open')) at = i;
@@ -2709,8 +2738,9 @@ var SNB = (function () {
 
   function renderSection(s) {
     var fn = R[s.type] || R.richtext;
-    // The formation tracks were first saved as a card grid; they are shown as the vertical timeline.
-    if (s.type === 'cards' && s.id === 'contact-tracks') fn = R.timeline;
+    // The formation tracks are the five services of Our Expertise, shown as the vertical timeline,
+    // so both pages always name the same programs (the items once typed into this section are not used).
+    if (s.id === 'contact-tracks' && (s.type === 'cards' || s.type === 'timeline')) fn = tracksFromPrograms;
     try { return fn(s); } catch (err) { console.error('Section ' + s.id, err); return ''; }
   }
 
