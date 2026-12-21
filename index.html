@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=account_tree,add,add_photo_alternate,admin_panel_settings,arrow_back,arrow_forward,article,calendar_month,call,campaign,celebration,chat,check_circle,chevron_left,chevron_right,church,close,dashboard,delete,description,download,eco,edit,edit_note,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,grid_view,groups,hiking,history,inbox,key,location_on,lock,logout,mail,map,menu,open_in_new,pause,photo_library,play_arrow,public,rate_review,schedule,search,search_off,self_improvement,settings,share,slideshow,spa,target,today,undo,upload,view_carousel,view_list,visibility,visibility_off,volunteer_activism,web&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=ac_unit,account_tree,add,add_photo_alternate,admin_panel_settings,arrow_back,arrow_downward,arrow_forward,arrow_upward,article,calendar_month,call,campaign,celebration,chat,check_circle,chevron_left,chevron_right,church,close,dashboard,delete,description,directions_bus,download,draw,eco,edit,edit_note,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,grid_view,groups,handshake,hiking,history,inbox,key,location_on,lock,logout,mail,map,menu,open_in_new,pause,photo_library,play_arrow,print,public,rate_review,schedule,search,search_off,self_improvement,settings,share,slideshow,spa,target,today,undo,upload,view_carousel,view_list,visibility,visibility_off,volunteer_activism,web&display=block" rel="stylesheet">
 <style>
 /* =====================================================================
    Sibol ng Buhay — design system (public site + admin dashboard)
@@ -1338,6 +1338,15 @@ table.log td { font-size: .88rem; }
   .tm-edit { grid-template-columns: 1fr; }
   .tm-pv { position: static; }
 }
+
+/* ---------- seasonal snow ---------- */
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 250; }
+.snow-toggle { position: fixed; left: .9rem; bottom: .9rem; z-index: 260; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: #2f6fb5; display: grid; place-items: center; box-shadow: 0 2px 10px rgba(20, 37, 28, .12); cursor: pointer; }
+.snow-toggle .ms { font-size: 22px; }
+.snow-toggle[aria-pressed="false"] { color: var(--muted); }
+.snow-toggle[aria-pressed="false"]::after { content: ''; position: absolute; width: 26px; height: 2px; background: var(--muted); transform: rotate(-45deg); border-radius: 2px; }
+.snow-toggle:hover { border-color: var(--green); }
+@media print { #snow, .snow-toggle { display: none !important; } }
 </style>
 
 <style>
@@ -3244,6 +3253,7 @@ var SNB = (function () {
     initCountUp(app);
     initServiceMaps(app);
     initTimelines(app);
+    syncSnow();
   }
 
   function navigate(page, id, replace) {
@@ -3539,6 +3549,9 @@ var SNB = (function () {
       openStoryForm();
     } else if (a('data-act') === 'share') {
       var sp = findPost(a('data-id')); if (sp) sharePost(sp);
+    } else if (a('data-act') === 'snow') {
+      try { localStorage.setItem('snb_snow', snowPaused() ? 'on' : 'off'); } catch (err) { /* not remembered in private mode */ }
+      syncSnow();
     } else if (a('data-act') === 'print-contract') {
       window.print();
     } else if (a('data-act') === 'ics') {
@@ -3649,6 +3662,92 @@ var SNB = (function () {
     if (e.target.id === 'booking-form') { e.preventDefault(); submitBooking(e.target); }
     if (e.target.id === 'contract-sign') { e.preventDefault(); signContract(e.target); }
   });
+
+  /* ---------- seasonal snow ----------
+   * A light snowfall over the public pages during the Christmas season only: December 1 to January 6
+   * (Philippine time), every year, with nothing to switch on or off. Site Settings → "snow_effect"
+   * can force it "off" (or "on" for a preview). It never blocks a tap, stops while the tab is hidden,
+   * is not shown on a contract page or in print, and visitors can pause it with the snowflake button.
+   */
+  var snow = { on: false, canvas: null, raf: 0, flakes: [], last: 0 };
+  function snowSeason() {
+    var mode = String(cfg.snow_effect === undefined ? 'auto' : cfg.snow_effect).trim().toLowerCase();
+    if (mode === 'off' || mode === 'no') return false;
+    if (mode === 'on' || mode === 'yes') return true;
+    var md = '';
+    try { md = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' }).substring(5); } catch (err) { md = SNB.todayIso().substring(5); }
+    return md >= '12-01' || md <= '01-06';
+  }
+  function snowPaused() { try { return localStorage.getItem('snb_snow') === 'off'; } catch (err) { return false; } }
+  function snowStop() {
+    cancelAnimationFrame(snow.raf); snow.raf = 0; snow.on = false;
+    if (snow.canvas) { snow.canvas.remove(); snow.canvas = null; }
+  }
+  function snowStart() {
+    if (snow.on) return;
+    var c = document.createElement('canvas');
+    c.id = 'snow'; c.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(c);
+    var ctx = c.getContext('2d');
+    if (!ctx) { c.remove(); return; }
+    snow.canvas = c; snow.on = true; snow.last = 0;
+    var W = 0, H = 0, ratio = 1;
+    var size = function () {
+      ratio = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
+      c.width = Math.round(W * ratio); c.height = Math.round(H * ratio); ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      // Fewer flakes on small screens and for visitors who asked for less motion.
+      var want = Math.round(Math.min(46, Math.max(14, W * H / 26000)) * (reduceMotion ? 0.5 : 1));
+      while (snow.flakes.length < want) snow.flakes.push(make(true));
+      snow.flakes.length = want;
+    };
+    var make = function (anywhere) {
+      var star = Math.random() < 0.3, r = star ? 4 + Math.random() * 4 : 1.6 + Math.random() * 2.6;
+      return { x: Math.random() * (W || window.innerWidth), y: anywhere ? Math.random() * (H || window.innerHeight) : -12, r: r, star: star,
+        v: (18 + Math.random() * 30) * (star ? 0.8 : 1) * (reduceMotion ? 0.55 : 1), sway: 8 + Math.random() * 18, phase: Math.random() * 6.28, spin: Math.random() * 6.28 };
+    };
+    var draw = function (now) {
+      snow.raf = requestAnimationFrame(draw);
+      if (document.hidden) { snow.last = 0; return; }
+      var dt = snow.last ? Math.min(0.05, (now - snow.last) / 1000) : 0; snow.last = now;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < snow.flakes.length; i++) {
+        var f = snow.flakes[i];
+        f.y += f.v * dt; f.phase += dt * 0.9;
+        var x = f.x + Math.sin(f.phase) * f.sway;
+        if (f.y > H + 12) { snow.flakes[i] = make(false); continue; }
+        if (f.star) {                       // a small six-armed flake
+          ctx.save(); ctx.translate(x, f.y); ctx.rotate(f.spin + f.phase * 0.25);
+          ctx.strokeStyle = 'rgba(92, 150, 214, .78)'; ctx.lineWidth = 1.3; ctx.lineCap = 'round'; ctx.beginPath();
+          for (var a = 0; a < 3; a++) { var t = a * Math.PI / 3; ctx.moveTo(-Math.cos(t) * f.r, -Math.sin(t) * f.r); ctx.lineTo(Math.cos(t) * f.r, Math.sin(t) * f.r); }
+          ctx.stroke(); ctx.restore();
+        } else {                            // a soft dot with a pale halo, so it shows on white and on green
+          ctx.beginPath(); ctx.arc(x, f.y, f.r + 2.2, 0, 6.2832); ctx.fillStyle = 'rgba(120, 170, 228, .22)'; ctx.fill();
+          ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 6.2832); ctx.fillStyle = 'rgba(236, 245, 255, .95)'; ctx.fill();
+          ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(110, 160, 220, .7)'; ctx.stroke();
+        }
+      }
+    };
+    snow.resize = size; size();
+    snow.raf = requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', function () { if (snow.on && snow.resize) snow.resize(); }, { passive: true });
+  /** Called after every page draw: starts, stops and labels the snowfall as needed. */
+  function syncSnow() {
+    var season = !boot.setupRequired && snowSeason() && state.page !== 'contract';
+    var btn = document.getElementById('snow-toggle');
+    if (!season) { snowStop(); if (btn) btn.remove(); return; }
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button'; btn.id = 'snow-toggle'; btn.className = 'snow-toggle'; btn.setAttribute('data-act', 'snow');
+      document.body.appendChild(btn);
+    }
+    var paused = snowPaused();
+    btn.setAttribute('aria-pressed', String(!paused));
+    btn.setAttribute('aria-label', paused ? 'Turn the falling snow on' : 'Turn the falling snow off');
+    btn.title = paused ? 'Snow is off. Tap to turn it on.' : 'Maligayang Pasko! Tap to turn the snow off.';
+    btn.innerHTML = icon('ac_unit');
+    if (paused) snowStop(); else snowStart();
+  }
 
   /* ---------- start ---------- */
   var route = boot.route || {};
