@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=ac_unit,account_tree,add,add_photo_alternate,admin_panel_settings,arrow_back,arrow_downward,arrow_forward,arrow_upward,article,calendar_month,call,campaign,celebration,chat,check_circle,chevron_left,chevron_right,church,close,dashboard,delete,description,directions_bus,download,draw,eco,edit,edit_note,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,grid_view,groups,handshake,hiking,history,inbox,key,location_on,lock,logout,mail,map,menu,open_in_new,pause,photo_library,play_arrow,print,public,rate_review,schedule,search,search_off,self_improvement,settings,share,slideshow,spa,target,today,undo,upload,view_carousel,view_list,visibility,visibility_off,volunteer_activism,web&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=ac_unit,account_tree,add,add_photo_alternate,admin_panel_settings,arrow_back,arrow_downward,arrow_forward,arrow_upward,article,calendar_month,call,campaign,celebration,chat,check_circle,chevron_left,chevron_right,church,close,dashboard,delete,description,directions_bus,download,draw,eco,edit,edit_note,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,grid_view,groups,handshake,help,hiking,history,inbox,key,location_on,lock,logout,mail,map,menu,more_horiz,open_in_new,pause,photo_library,play_arrow,print,public,rate_review,schedule,search,search_off,self_improvement,settings,share,slideshow,spa,target,today,undo,upload,view_carousel,view_list,visibility,visibility_off,volunteer_activism,web&display=block" rel="stylesheet">
 <style>
 /* =====================================================================
    Sibol ng Buhay — design system (public site + admin dashboard)
@@ -944,9 +944,6 @@ table.data .sub { font-size: .8rem; color: var(--muted); }
 .group-title:first-child { margin-top: 0; }
 @media (max-width: 860px) {
   .shell { grid-template-columns: 1fr; }
-  .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; padding: .6rem; border-right: 0; border-bottom: 1px solid #e8eaed; }
-  .side .brandline, .side .spacer, .side .who { display: none; }
-  .side button, .side a { width: auto; padding: .5rem .8rem; font-size: .85rem; }
 }
 /* ---------- editor with live preview ---------- */
 .modal.with-preview { width: min(1320px, 100%); }
@@ -1370,6 +1367,70 @@ table.log td { font-size: .88rem; }
 .pillars-brief small { display: block; color: var(--muted); font-size: .88rem; }
 .site-header { transition: box-shadow .25s ease; }
 .site-header.scrolled { box-shadow: 0 6px 24px -14px rgba(20, 37, 28, .35); }
+/* ---------- dashboard v3: grouped menu, search, to-do, menus, undo, help, phone tab bar ---------- */
+.side-group { font-size: .7rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); padding: .9rem 1rem .25rem; }
+.side-search { position: relative; margin: 0 .2rem .3rem; }
+.side-search .ms { position: absolute; left: .75rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.side-search input { width: 100%; min-height: 42px; padding: .45rem .7rem .45rem 2.4rem; border: 1.5px solid var(--line); border-radius: 999px; font: inherit; font-size: .9rem; background: #fff; }
+.side-search input:focus { outline: 3px solid var(--mint-soft); border-color: var(--green); }
+.tabbar { display: none; }
+.todo ul, .results ul, .ret-list { list-style: none; margin: 0; padding: 0; }
+.todo li { display: flex; align-items: center; gap: .9rem; padding: .85rem 1.25rem; border-top: 1px solid #eef0f1; }
+.todo li:first-child { border-top: 0; }
+.todo .dot, .results .dot { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: #f1f3f4; }
+.todo .dot .ms, .results .dot .ms { font-size: 20px; color: var(--muted); }
+.todo li.red .dot { background: #fdecea; } .todo li.red .dot .ms { color: #b3261e; }
+.todo li.warn .dot { background: #fff4d6; } .todo li.warn .dot .ms { color: #7a5200; }
+.todo li.green .dot { background: var(--mint-soft); } .todo li.green .dot .ms { color: var(--green); }
+.todo .what { flex: 1; min-width: 0; color: var(--ink); }
+.todo .btn { flex: none; }
+.results li { border-top: 1px solid #eef0f1; } .results li:first-child { border-top: 0; }
+.results li > button { display: flex; align-items: center; gap: .9rem; width: 100%; text-align: left; background: none; border: 0; padding: .8rem 1.25rem; font: inherit; color: inherit; cursor: pointer; }
+.results li > button:hover, .results li > button:focus-visible { background: #f6f8f7; }
+.results .what { flex: 1; min-width: 0; } .results strong { display: block; color: var(--ink); font-weight: 600; } .results small { color: var(--muted); }
+.more { position: relative; display: inline-block; }
+.more > summary { list-style: none; cursor: pointer; } .more > summary::-webkit-details-marker { display: none; }
+.more-menu { position: fixed; z-index: 240; min-width: 220px; max-width: min(92vw, 340px); background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -18px rgba(20, 37, 28, .45); padding: .35rem; display: grid; gap: .1rem; }
+.more-menu button, .more-menu a { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left; background: none; border: 0; border-radius: 9px; padding: .6rem .7rem; font: inherit; font-size: .92rem; color: var(--ink); text-decoration: none; cursor: pointer; min-height: 42px; }
+.more-menu button:hover, .more-menu a:hover, .more-menu button:focus-visible, .more-menu a:focus-visible { background: #f1f3f4; }
+.more-menu .ms { font-size: 19px; color: var(--muted); }
+.more-menu .danger, .more-menu .danger .ms { color: var(--danger); }
+.more-menu p { margin: .3rem .7rem .4rem; font-size: .8rem; color: var(--muted); line-height: 1.4; }
+.toast.undo { display: flex; align-items: center; gap: .9rem; }
+.toast.undo button { margin-left: auto; flex: none; background: #fff; color: var(--ink); border: 0; border-radius: 999px; padding: .35rem .95rem; font: inherit; font-weight: 700; cursor: pointer; min-height: 36px; }
+.helpbox { margin: -.6rem 0 1.2rem; font-size: .92rem; }
+.helpbox > summary { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; color: var(--green); font-weight: 600; list-style: none; padding: .3rem 0; }
+.helpbox > summary::-webkit-details-marker { display: none; }
+.helpbox > summary .ms { font-size: 19px; }
+.helpbox ol { margin: .5rem 0 0; padding: .9rem 1.2rem .9rem 2.4rem; background: #fff; border: 1px solid var(--line); border-radius: 14px; color: var(--text); max-width: 820px; }
+.helpbox li + li { margin-top: .35rem; }
+.elsewhere { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin-top: 1.4rem; padding: .9rem 1rem; background: var(--mint-soft); border-radius: 14px; }
+.elsewhere > span:nth-child(2) { flex: 1; min-width: 200px; }
+.elsewhere .ms { color: var(--green); }
+.ret-list li { display: flex; align-items: center; gap: .9rem; padding: .7rem 0; border-top: 1px solid #eef0f1; }
+.ret-list li:first-child { border-top: 0; }
+.ret-list .what { flex: 1; min-width: 0; } .ret-list strong { display: block; } .ret-list small { color: var(--muted); }
+.log-filters { display: flex; gap: .5rem; flex-wrap: wrap; }
+.log-filters select { min-height: 38px; border: 1.5px solid var(--line); border-radius: 999px; padding: .25rem .9rem; font: inherit; font-size: .88rem; background: #fff; }
+.queue-item.flash { animation: flash 2.2s ease; }
+@keyframes flash { 0%, 60% { box-shadow: 0 0 0 3px var(--green-2); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.rv-older { text-align: center; margin: 1.2rem 0 0; }
+@media (max-width: 860px) {
+  .shell { display: block; }
+  .side { display: none; position: fixed; inset: 0 0 64px 0; z-index: 180; height: auto; flex-direction: column; flex-wrap: nowrap; padding: 1rem .8rem; overflow: auto; border: 0; }
+  .side.open { display: flex; }
+  .side .brandline, .side .who { display: block; }
+  .side button, .side a { width: 100%; padding: .8rem 1rem; font-size: 1rem; }
+  .main { padding-bottom: 88px; }
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 190; height: 64px; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0); }
+  .tabbar button { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; background: none; border: 0; font: inherit; font-size: .72rem; color: var(--muted); cursor: pointer; }
+  .tabbar button .ms { font-size: 23px; }
+  .tabbar button.active, .tabbar button[aria-expanded="true"] { color: var(--green); font-weight: 700; }
+  .tabbar .count { position: absolute; top: 6px; left: calc(50% + 6px); background: var(--green); color: #fff; border-radius: 999px; font-size: .68rem; padding: 0 .4rem; font-weight: 700; }
+  .todo li { flex-wrap: wrap; } .todo .what { flex-basis: calc(100% - 60px); } .todo .btn { margin-left: calc(38px + .9rem); }
+  #toasts { top: auto; bottom: 76px; }
+}
+@media (prefers-reduced-motion: reduce) { .queue-item.flash { animation: none; outline: 3px solid var(--green-2); } }
 .to-top { position: fixed; right: .9rem; bottom: .9rem; z-index: 240; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--green); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 22px -8px rgba(5, 104, 57, .6); cursor: pointer; animation: fade .25s ease; }
 .to-top[hidden] { display: none; }
 .to-top .ms { font-size: 24px; }
@@ -1619,8 +1680,27 @@ var SNB = (function () {
       if (previous && previous.focus) previous.focus();
       if (opts.onClose) opts.onClose();
     }
+    // In the dashboard, closing a form that has been changed asks first, so typing is not lost by a stray click.
+    function changed() {
+      if (window.__MODE__ !== 'admin') return false;
+      var form = backdrop.querySelector('form');
+      if (!form) return false;
+      var fields = form.querySelectorAll('input, textarea, select');
+      for (var i = 0; i < fields.length; i++) {
+        var f = fields[i];
+        if (f.type === 'file' || f.type === 'hidden' || f.type === 'password') continue;
+        if (f.tagName === 'SELECT') { for (var j = 0; j < f.options.length; j++) if (f.options[j].selected !== f.options[j].defaultSelected) return true; }
+        else if (f.type === 'checkbox' || f.type === 'radio') { if (f.checked !== f.defaultChecked) return true; }
+        else if (f.value !== f.defaultValue) return true;
+      }
+      return false;
+    }
+    function tryClose() {
+      if (changed() && !window.confirm('Close without saving?\n\nWhat you typed in this window has not been saved.')) return;
+      close();
+    }
     function onKey(e) {
-      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'Escape') { tryClose(); return; }
       if (e.key !== 'Tab') return;
       var items = backdrop.querySelectorAll('a[href], button:not([disabled]), input:not([type=hidden]):not([tabindex="-1"]), select, textarea, [tabindex="0"]');
       if (!items.length) return;
@@ -1629,8 +1709,8 @@ var SNB = (function () {
       else if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
       else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
     }
-    backdrop.addEventListener('mousedown', function (e) { if (e.target === backdrop) close(); });
-    backdrop.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) close(); });
+    backdrop.addEventListener('mousedown', function (e) { if (e.target === backdrop) tryClose(); });
+    backdrop.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) tryClose(); });
     document.addEventListener('keydown', onKey);
     root.appendChild(backdrop);
     var focusable = backdrop.querySelector('input:not([type=hidden]), select, textarea, .modal-foot .btn') ||
@@ -2593,6 +2673,16 @@ var SNB = (function () {
     var cats = [];
     all.forEach(function (p) { if (p.category && cats.indexOf(p.category) === -1) cats.push(p.category); });
     var list = state.storyCat ? all.filter(function (p) { return p.category === state.storyCat; }) : all;
+    // Site Settings → "stories_archive_months": stories older than that step back behind "Show older stories".
+    // At least three always stay in view, so the block never looks empty.
+    var months = Math.floor(Number(cfg.stories_archive_months)), older = 0;
+    if (months >= 1 && !state.storyAll) {
+      var cut = new Date(); cut.setMonth(cut.getMonth() - months); cut = cut.toISOString().substring(0, 10);
+      var recent = list.filter(function (p) { return !p.date || p.date >= cut; });
+      if (recent.length < 3) recent = list.slice(0, Math.max(3, recent.length));
+      older = list.length - recent.length; list = recent;
+    }
+    var olderBtn = older ? '<p class="rv-older"><button type="button" class="btn btn-outline btn-sm" data-storyall="1" data-sec="' + esc(s.id) + '">Show ' + older + ' older ' + (older === 1 ? 'story' : 'stories') + '</button></p>' : '';
     var chips = cats.length > 1 ? '<div class="chips" role="group" aria-label="Filter stories">' +
       '<button type="button" class="chip" aria-pressed="' + (!state.storyCat) + '" data-storycat="" data-sec="' + esc(s.id) + '">All stories</button>' +
       cats.map(function (c) { return '<button type="button" class="chip" aria-pressed="' + (c === state.storyCat) + '" data-storycat="' + esc(c) + '" data-sec="' + esc(s.id) + '">' + esc(c) + '</button>'; }).join('') + '</div>' : '';
@@ -2611,7 +2701,7 @@ var SNB = (function () {
           '<div class="rv-track" tabindex="0" role="region" aria-label="Stories, ' + list.length + ' in total. Use the arrow buttons or scroll sideways.">' + cards + '</div>' +
           '<button type="button" class="rv-arrow next" data-rv-step="1" aria-label="More stories">' + icon('chevron_right') + '</button></div>';
     return wrapSection(s, 'tint-stories', head({ subtitle: s.subtitle || 'In their words', title: s.title || 'Stories of Sibol', body: s.body || 'Reflections shared by participants after our activities, published with their permission.' }) +
-      toolbar + body + shareStory());
+      toolbar + body + olderBtn + shareStory());
   };
 
   R.gallery = function (s) {
@@ -3624,7 +3714,7 @@ var SNB = (function () {
      EVENTS (delegated)
      ===================================================================== */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-nav],[data-post],[data-inquire],[data-act],[data-car-step],[data-car-pause],[data-strip-pause],[data-evtab],[data-storycat],[data-storyview],[data-review-more],[data-rv-step],[data-day],[data-calnav],[data-caltoday],[data-person],[data-light],#nav-toggle');
+    var t = e.target.closest('[data-nav],[data-post],[data-inquire],[data-act],[data-car-step],[data-car-pause],[data-strip-pause],[data-evtab],[data-storycat],[data-storyview],[data-storyall],[data-review-more],[data-rv-step],[data-day],[data-calnav],[data-caltoday],[data-person],[data-light],#nav-toggle');
     if (!t) return;
     var a = function (name) { return t.getAttribute(name); };
     // Let the browser handle "open in new tab" and similar on real links.
@@ -3693,6 +3783,8 @@ var SNB = (function () {
       var rvTrack = t.closest('[data-rv]').querySelector('.rv-track'), rvCard = rvTrack.querySelector('.review');
       var rvStep = rvCard ? rvCard.getBoundingClientRect().width + parseFloat(getComputedStyle(rvTrack).columnGap || 0) : rvTrack.clientWidth;
       rvTrack.scrollBy({ left: Number(a('data-rv-step')) * rvStep * Math.max(1, Math.round(rvTrack.clientWidth / rvStep)), behavior: reduceMotion ? 'auto' : 'smooth' });
+    } else if (t.hasAttribute('data-storyall')) {
+      state.storyAll = true; rerender(a('data-sec'));
     } else if (t.hasAttribute('data-storycat')) {
       state.storyCat = a('data-storycat'); rerender(a('data-sec'));
       var chip = document.querySelector('[data-storycat="' + state.storyCat.replace(/"/g, '\\"') + '"]');
@@ -3889,7 +3981,7 @@ var SNB = (function () {
 function snbStartAdmin() {
 /* =====================================================================
    AdminJS — Sibol ng Buhay admin dashboard.
-   Views: Overview · Pending Approval · Content · Pages · Settings · Admins
+   Views: Overview · Inbox · Events · Contracts · Posts & Programs · Pages · Team · Settings · Admins · Search
    Every server call passes the PIN session token (empty when the admin is
    recognised by Google account); the server re-checks access on each call.
    ===================================================================== */
@@ -3902,7 +3994,8 @@ function snbStartAdmin() {
   var boot = window.__BOOT__ || {};
   var TOKEN_KEY = 'snb_admin_token';
 
-  var state = { token: '', me: null, data: null, view: 'overview', queueTab: 'Pending', conTab: 'all', postType: 'all', secPage: 'home', listView: 'cards' };
+  var state = { token: '', me: null, data: null, view: 'overview', queueTab: 'Pending', conTab: 'all', postType: 'all', secPage: 'home', listView: 'cards',
+    q: '', prevView: 'overview', setTab: 'identity', logWho: '', logKind: '', logShown: 20 };
   try { if (localStorage.getItem('snb_admin_view') === 'list') state.listView = 'list'; } catch (err) { /* private mode: cards */ }
   var EVENT_TRACKS = ['Team Building', 'Leadership Trainings', 'Guide and Retreats', 'Holistic Formation Activities', 'Organizational Planning and Development', 'Youth Camp', 'Recollection', 'Community Activity'];
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -4057,7 +4150,8 @@ function snbStartAdmin() {
   var lastSync = Date.now(), syncing = false, waiting = false;   // waiting: an update is held back until unsaved typing is done
   function snapshot(d) { return JSON.stringify([d.submissions, d.posts, d.sections, d.config, d.admins, d.activity, d.contracts]); }
   function unsavedWork() {
-    if (document.querySelector('.modal-backdrop')) return true;
+    if (document.querySelector('.modal-backdrop') || pendingDeletes.length) return true;
+    if (document.activeElement && document.activeElement.id === 'q') return true;
     var fields = document.querySelectorAll('#view input, #view textarea, #view select');
     for (var i = 0; i < fields.length; i++) {
       var f = fields[i];
@@ -4088,7 +4182,7 @@ function snbStartAdmin() {
         window.scrollTo(0, y);
         if (fresh.length) {
           var inq = fresh.filter(function (s) { return s.type !== 'story'; }).length, sto = fresh.length - inq;
-          SNB.toast('New: ' + [inq ? inq + (inq === 1 ? ' inquiry' : ' inquiries') : '', sto ? sto + (sto === 1 ? ' story' : ' stories') : ''].filter(Boolean).join(' and ') + '. See Pending Approval.');
+          SNB.toast('New: ' + [inq ? inq + (inq === 1 ? ' inquiry' : ' inquiries') : '', sto ? sto + (sto === 1 ? ' story' : ' stories') : ''].filter(Boolean).join(' and ') + '. See the Inbox.');
         }
       }).withFailureHandler(function (err) {
         quiet();
@@ -4134,7 +4228,7 @@ function snbStartAdmin() {
     if (s === 'Ended') s = 'Draft';
     var end = !isNew && postState(p) !== 'Ended' ? (p.unpublishAt || '') : '';
     return '<div class="field full vis"><label for="f-status">Visibility</label><select id="f-status" name="status">' +
-      [['Published', 'Publish now — live on the website as soon as you save'], ['Scheduled', 'Schedule — appears by itself at the date and time you choose'], ['Draft', 'Draft — hidden; waits under Pending Approval → Drafts']]
+      [['Published', 'Publish now — live on the website as soon as you save'], ['Scheduled', 'Schedule — appears by itself at the date and time you choose'], ['Draft', 'Draft — hidden; stays in its list marked “Draft” until you publish it']]
         .map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === s ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
       (!isNew && postState(p) === 'Ended' ? '<span class="hint">This item was taken down automatically on ' + esc(fmtWhen(p.unpublishAt)) + '. Choose “Publish now” or “Schedule” to show it again.</span>' : '') + '</div>' +
       '<div class="field vis-at" data-vis="Scheduled"><label for="f-publishAt">Appears on (Philippine time)</label>' +
@@ -4212,33 +4306,309 @@ function snbStartAdmin() {
   }
 
   /* =====================================================================
+     DASHBOARD HELPERS added in v3: roles, "more" menus, undo after delete,
+     to-do list, search, ready-made replies, help text, retention review
+     ===================================================================== */
+  /** A full admin (owner, admin, shared PIN) or an Editor. The server makes the same check on every call. */
+  function isFull() { return !state.me || state.me.role !== 'Editor'; }
+  function configValue(key) {
+    var row = ((state.data && state.data.config) || []).filter(function (c) { return c.key === key; })[0];
+    return row ? String(row.value || '') : '';
+  }
+  function daysSince(iso) { var t = new Date(iso).getTime(); return isNaN(t) ? 0 : (Date.now() - t) / 86400000; }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  /* ---------- "More" menu: rarely used and risky actions (Delete) sit one tap further away ---------- */
+  var menuOpenedAt = 0;
+  function more(inner, label) {
+    return '<details class="more"><summary class="btn btn-ghost btn-sm" aria-label="' + esc(label || 'More actions') + '">' + icon('more_horiz') + '</summary><div class="more-menu">' + inner + '</div></details>';
+  }
+  function moreItem(attrs, ico, label, danger) {
+    return '<button type="button" ' + attrs + (danger ? ' class="danger"' : '') + '>' + icon(ico) + '<span>' + label + '</span></button>';
+  }
+  // The menu is placed with fixed coordinates so a scrolling table cannot cut it off.
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (!d.classList || !d.classList.contains('more') || !d.open) return;
+    document.querySelectorAll('details.more[open]').forEach(function (o) { if (o !== d) o.open = false; });
+    menuOpenedAt = Date.now();
+    var menu = d.querySelector('.more-menu'), r = d.querySelector('summary').getBoundingClientRect();
+    menu.style.left = '0px'; menu.style.top = '0px';
+    var w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
+    menu.style.top = (r.bottom + h + 8 > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4) + 'px';
+  }, true);
+  function closeMenus(except) { document.querySelectorAll('details.more[open]').forEach(function (o) { if (o !== except) o.open = false; }); }
+  document.addEventListener('click', function (e) { closeMenus(e.target.closest ? e.target.closest('details.more') : null); if (e.target.closest && e.target.closest('.more-menu button, .more-menu a')) closeMenus(null); });
+  window.addEventListener('scroll', function () { if (Date.now() - menuOpenedAt > 400) closeMenus(null); }, true);   // a phone often scrolls a little as you tap
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenus(null); });
+
+  /* ---------- undo after delete ----------
+   * The item leaves the screen at once, but the server is told only after 8 seconds. "Undo" within
+   * that time puts it back and nothing was ever deleted. While a delete is waiting, the quiet
+   * background refresh is paused so the item does not pop back by itself.
+   */
+  var UNDO_MS = 8000, pendingDeletes = [];
+  function deleteWithUndo(list, key, id, label, send) {
+    var idx = list.findIndex(function (x) { return x[key] === id; });
+    if (idx === -1) return;
+    var rec = list[idx], entry = { done: false };
+    list.splice(idx, 1); render();
+    var box = document.getElementById('toasts'), el = document.createElement('div');
+    el.className = 'toast info undo'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span>' + esc(label) + ' deleted.</span><button type="button">Undo</button>';
+    if (box) box.appendChild(el);
+    var finish = function () { entry.done = true; clearTimeout(entry.timer); if (el.parentNode) el.parentNode.removeChild(el); pendingDeletes.splice(pendingDeletes.indexOf(entry), 1); };
+    var putBack = function () { list.splice(Math.min(idx, list.length), 0, rec); render(); };
+    entry.commit = function () {
+      if (entry.done) return;
+      finish();
+      send().catch(function (err) { putBack(); fail(err); });
+    };
+    el.querySelector('button').addEventListener('click', function () {
+      if (entry.done) return;
+      finish(); putBack(); SNB.toast('Restored. Nothing was deleted.');
+    });
+    entry.timer = setTimeout(entry.commit, UNDO_MS);
+    pendingDeletes.push(entry);
+  }
+  function flushDeletes() { pendingDeletes.slice().forEach(function (d) { d.commit(); }); }
+  window.addEventListener('pagehide', flushDeletes);
+
+  /* ---------- unsaved changes ---------- */
+  function dirtyFields(scope) {
+    var fields = scope.querySelectorAll('input, textarea, select');
+    for (var i = 0; i < fields.length; i++) {
+      var f = fields[i];
+      if (f.id === 'q' || f.hasAttribute('data-logf') || f.type === 'file' || f.type === 'hidden') continue;
+      if (f.tagName === 'SELECT') { for (var j = 0; j < f.options.length; j++) if (f.options[j].selected !== f.options[j].defaultSelected) return true; }
+      else if (f.type === 'checkbox' || f.type === 'radio') { if (f.checked !== f.defaultChecked) return true; }
+      else if (f.value !== f.defaultValue) return true;
+    }
+    return false;
+  }
+  window.addEventListener('beforeunload', function (e) {
+    var view = document.getElementById('view'), open = document.querySelector('.modal-backdrop form');
+    if (pendingDeletes.length || (view && dirtyFields(view)) || (open && dirtyFields(open))) { e.preventDefault(); e.returnValue = ''; }
+  });
+  /** Before moving to another screen: ask when something typed on this one has not been saved. */
+  function leaveOk() {
+    var view = document.getElementById('view');
+    if (!view || !dirtyFields(view)) return Promise.resolve(true);
+    return SNB.confirm('Leave without saving?', 'You typed something on this screen that has not been saved yet. If you leave now, it will be lost.', 'Leave without saving', true);
+  }
+
+  /* ---------- "To do today" ---------- */
+  function todoItems() {
+    var d = state.data, today = SNB.todayIso(), items = [], add = function (tone, ico, text, attrs, label) { items.push({ tone: tone, ico: ico, text: text, attrs: attrs, label: label }); };
+    var pend = pendingSubs(), inq = pend.filter(function (s) { return s.type !== 'story'; }), sto = pend.length - inq.length;
+    var late = inq.filter(function (s) { return daysSince(s.submittedAt) > 2; }).length;
+    if (late) add('red', 'schedule', plural(late, 'inquiry has', 'inquiries have') + ' waited more than 2 days for a reply.', 'data-view="queue"', 'Open inbox');
+    if (inq.length - late > 0) add('warn', 'inbox', plural(inq.length - late, 'new inquiry', 'new inquiries') + ' to answer.', 'data-view="queue"', 'Open inbox');
+    if (sto) add('warn', 'rate_review', plural(sto, 'story is', 'stories are') + ' waiting for your approval.', 'data-view="queue"', 'Review');
+    var week = new Date(today + 'T00:00:00Z'); week.setUTCDate(week.getUTCDate() + 7); week = week.toISOString().substring(0, 10);
+    var live = d.posts.filter(function (p) { return p.type === 'event' && postState(p) === 'Published'; });
+    live.filter(function (p) { return p.date && (p.endDate || p.date) >= today && p.date <= week; })
+      .sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); }).slice(0, 3)
+      .forEach(function (p) { add('green', 'event_available', (p.date <= today ? 'Today: ' : SNB.fmtDate(p.date) + ': ') + (p.title || 'Event') + (p.location ? ' · ' + p.location : ''), 'data-act="edit-event" data-id="' + esc(p.id) + '"', 'Open'); });
+    var sent = contracts().filter(function (c) { return c.status === 'Sent'; }), expired = sent.filter(function (c) { return c.expired; }).length;
+    var slow = sent.filter(function (c) { return !c.expired && daysSince(c.sentAt) > 3; }).length;
+    if (expired) add('red', 'description', plural(expired, 'contract offer has', 'contract offers have') + ' passed the “valid until” date without a signature.', 'data-view="contracts"', 'Open contracts');
+    if (slow) add('warn', 'description', plural(slow, 'contract was', 'contracts were') + ' sent more than 3 days ago and not signed yet.', 'data-view="contracts"', 'Open contracts');
+    if (!live.some(function (p) { return !p.date || (p.endDate || p.date) >= today; })) add('gray', 'event', 'No upcoming event is on the website. Visitors only see past activities.', 'data-act="new-event"', 'Add an event');
+    var dr = drafts();
+    if (dr.length) add('gray', 'edit_note', plural(dr.length, 'draft is', 'drafts are') + ' not published yet (marked “Draft” in its list).', 'data-view="' + (dr[0].type === 'event' ? 'events' : 'content') + '"', 'See drafts');
+    var ret = d.retention || {}, due = ((ret.inquiries || []).length + (ret.stories || []).length);
+    if (due && isFull()) add('gray', 'history', plural(due, 'old record is', 'old records are') + ' past the retention period you set. Nothing is removed until you confirm.', 'data-act="retention"', 'Review');
+    return items;
+  }
+  function todoPanel() {
+    var items = todoItems();
+    return '<div class="panel todo" id="todo"><div class="panel-head"><h2>' + icon('today') + ' To do today</h2></div>' +
+      (items.length ? '<ul>' + items.map(function (it) {
+        return '<li class="' + it.tone + '"><span class="dot" aria-hidden="true">' + icon(it.ico) + '</span><span class="what">' + esc(it.text) + '</span>' +
+          '<button type="button" class="btn btn-outline btn-sm" ' + it.attrs + '>' + esc(it.label) + '</button></li>';
+      }).join('') + '</ul>' : '<div class="panel-body"><div class="empty">You are all caught up. 🌱</div></div>') + '</div>';
+  }
+
+  /* ---------- ready-made replies (open in your own email program; nothing is sent from here) ---------- */
+  var REPLIES = [
+    ['The date is open', 'The date you asked for is open on our calendar. To move forward, may we confirm a few details with you: the final number of participants, the venue, and what you hope the group will take home?\n\nOnce we have these, we will prepare a proposal for you.'],
+    ['The date is taken', 'Thank you for thinking of us. We already have an activity on the date you asked for. Would another date work for your group? If you can share two or three alternatives, we will check them right away.'],
+    ['We need more details', 'To prepare the right program for your group, could you tell us a little more about the participants (age or grade level, and how many), the venue you have in mind, and what you hope the group will take home?'],
+    ['Received, we will reply soon', 'We have received your inquiry and our team is reviewing it. We will get back to you as soon as we can.']
+  ];
+  function replyMenu(s) {
+    if (!s.email || !/^[^\s@<>"]+@[^\s@<>"]+$/.test(s.email)) return '';
+    var d = s.data || {}, ref = String(s.id).toUpperCase(), first = String(s.name || '').trim().split(/\s+/)[0];
+    var about = 'your inquiry' + (s.category ? ' about ' + s.category : '') + (d.date ? ' for ' + SNB.fmtDate(d.date) : '');
+    var links = REPLIES.map(function (r) {
+      var body = 'Hello' + (first ? ' ' + first : '') + ',\n\nThank you for ' + about + '.\n\n' + r[1] + '\n\nReference: ' + ref + '\n\nThank you,\n' + (adminName() || 'The team') + '\nSibol ng Buhay';
+      return '<a href="mailto:' + esc(encodeURIComponent(s.email).replace(/%40/g, '@')) + '?subject=' + encodeURIComponent('Your inquiry with Sibol ng Buhay (' + ref + ')') + '&amp;body=' + encodeURIComponent(body) + '">' + icon('mail') + '<span>' + esc(r[0]) + '</span></a>';
+    }).join('');
+    return '<details class="more reply"><summary class="btn btn-outline btn-sm">' + icon('mail') + ' Reply by email</summary><div class="more-menu">' + links +
+      '<p>Opens your email with the text filled in. You can change it before sending; afterwards press “Mark as replied”.</p></div></details>';
+  }
+
+  /* ---------- help on each screen ---------- */
+  var HELP = {
+    overview: ['“To do today” lists what needs you: unanswered inquiries, stories to approve, events this week, contracts not yet signed.', 'Press the button on a line to go straight to it.', 'The list updates by itself every minute; there is nothing to refresh.'],
+    queue: ['New inquiries and stories from the website arrive under “New”.', 'For an inquiry: reply to the person (“Reply by email” has ready-made texts), then press “Mark as replied”.', 'Once a date is agreed, press “Confirm & add to calendar”. Use “Create contract” to prepare the agreement.', 'For a story: “Approve & publish” puts it under Stories of Sibol; “Reject” keeps it off the website.'],
+    events: ['“New event” adds an activity. Choose “Publish now”, “Schedule” for later, or “Draft” to finish it another day.', 'An event with a date in the future shows as upcoming on the website; after the date it moves to past events by itself.', '“Hide” takes an event off the website without deleting it. “Delete” is under the ⋯ button.'],
+    contracts: ['“+ New contract” starts a proposal; or use “Create contract” on an inquiry to fill in the client’s details.', 'Check the preview, then send it. The client receives a private link and signs online.', 'A contract can be changed only while it is a draft. To change a sent one, use “Withdraw to edit”.'],
+    content: ['Announcements appear on the Home page; Programs are your five services; Stories are the reviews you approved.', 'Use the tabs to see one kind at a time, and “Edit” to change an item.', '“Unpublish” hides an item without deleting it. “Delete” is under the ⋯ button.', 'Please do not delete a Program: the Contact page and the footer list them.'],
+    pages: ['Choose a page, then “Edit” a section to change its heading, text or picture.', '“Hide” takes a section off the page and “Show” brings it back; nothing is lost.', 'Some sections are filled from another screen (Team, Programs, Site Settings). Their row or editor tells you where.'],
+    team: ['“+ Add team member” adds a person with a photo, role and short profile.', 'The arrows change the order shown on the About page.', 'The nicknames you tick in the event form are the list at the bottom of this screen.'],
+    settings: ['The tabs group the settings: who you are, the Home page, contact details, service area, notifications, and privacy.', 'Change what you need on any tab, then press “Save changes” once. It saves every tab.', 'A setting left empty uses the standard text or is switched off, as its label says.'],
+    admins: ['Add a person with their email and name, then give them a personal PIN. They sign in with that PIN.', 'An “Editor” can post and answer inquiries, but cannot change settings, admins or PINs.', 'To stop someone’s access, press “Disable” or “Remove”. Nobody else is affected.', 'The shared PIN works for anyone who knows it. Once everyone has a personal PIN, change it and keep it to yourself.'],
+    search: ['Type at least two letters: a name, an organization, an email, a reference code or a title.', 'Press a result to open it.']
+  };
+  function helpBox(view) {
+    var steps = HELP[view];
+    if (!steps) return '';
+    return '<details class="helpbox"><summary>' + icon('help') + ' How this screen works</summary><ol>' + steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></details>';
+  }
+
+  /* ---------- search ---------- */
+  function vSearch() {
+    var q = String(state.q || '').trim().toLowerCase(), d = state.data;
+    var has = function () { return Array.prototype.some.call(arguments, function (v) { return String(v === undefined || v === null ? '' : v).toLowerCase().indexOf(q) !== -1; }); };
+    var row = function (attrs, ico, title, sub, badge) {
+      return '<li><button type="button" ' + attrs + '><span class="dot" aria-hidden="true">' + icon(ico) + '</span><span class="what"><strong>' + esc(title) + '</strong><small>' + esc(sub) + '</small></span>' + (badge || '') + '</button></li>';
+    };
+    var groups = [];
+    var subs = d.submissions.filter(function (s) { return has(s.id, s.name, s.organization, s.email, s.phone, s.title, s.category, s.message, s.reviewNote); }).slice(0, 25);
+    if (subs.length) groups.push(['Inbox', subs.map(function (s) {
+      return row('data-act="open-sub" data-id="' + esc(s.id) + '"', s.type === 'story' ? 'format_quote' : 'inbox', s.type === 'story' ? 'Story from ' + (s.name || 'Anonymous') : (s.organization || s.name || 'Inquiry'),
+        [s.type === 'story' ? '' : s.name, s.category, String(s.id).toUpperCase(), String(s.submittedAt || '').substring(0, 10)].filter(Boolean).join(' · '), subBadge(s.status));
+    }).join('')]);
+    var cons = contracts().filter(function (c) { return has(c.id, c.title, c.organization, c.clientName, c.clientEmail); }).slice(0, 25);
+    if (cons.length) groups.push(['Contracts', cons.map(function (c) { return row('data-act="view-contract" data-id="' + esc(c.id) + '"', 'description', c.organization || c.title, [c.title, c.clientName, String(c.id).toUpperCase()].filter(Boolean).join(' · '), conBadge(c)); }).join('')]);
+    var posts = d.posts.filter(function (p) { return has(p.title, p.author, p.category, p.location, p.summary, p.body); }).slice(0, 25);
+    if (posts.length) groups.push(['Events, posts and programs', posts.map(function (p) {
+      return row('data-act="' + (p.type === 'event' ? 'edit-event' : 'edit-post') + '" data-id="' + esc(p.id) + '"', TYPE_ICONS[p.type] || 'article', postName(p), [TYPE_LABELS[p.type] || p.type, p.date ? SNB.fmtDate(p.date) : '', p.category].filter(Boolean).join(' · '), postBadge(p));
+    }).join('')]);
+    var secs = d.sections.filter(function (s) { return has(s.title, s.subtitle, s.body) || (s.items || []).some(function (it) { return has(it.title, it.subtitle, it.body); }); }).slice(0, 25);
+    if (secs.length) groups.push(['Pages & Sections', secs.map(function (s) {
+      return row(s.type === 'team' ? 'data-view="team"' : 'data-act="edit-section" data-id="' + esc(s.id) + '"', 'web', s.title || s.subtitle || '(no heading)', (PAGE_LABELS[s.page] || s.page) + ' page', statusBadge(s.status));
+    }).join('')]);
+    var total = subs.length + cons.length + posts.length + secs.length;
+    return pageHead('Search', q.length < 2 ? 'Type at least two letters.' : total ? plural(total, 'result', 'results') + ' for “' + esc(state.q.trim()) + '”.' : 'Nothing found for “' + esc(state.q.trim()) + '”. Try a shorter word, a name or a reference code.') +
+      groups.map(function (g) { return '<div class="panel results"><div class="panel-head"><h2>' + g[0] + '</h2></div><ul>' + g[1] + '</ul></div>'; }).join('');
+  }
+
+  /* ---------- retention review ---------- */
+  function retentionReview() {
+    var ret = state.data.retention || { inquiries: [], stories: [] }, byId = {};
+    state.data.submissions.forEach(function (s) { byId[s.id] = s; });
+    var list = (ret.inquiries || []).concat(ret.stories || []).map(function (id) { return byId[id]; }).filter(Boolean);
+    var line = function (s) {
+      var story = s.type === 'story', d = s.data || {};
+      return '<li data-id="' + esc(s.id) + '"><span class="what"><strong>' + esc(story ? 'Declined story from ' + (s.name || 'Anonymous') : (s.organization || s.name || 'Inquiry')) + '</strong><small>' +
+        esc(story ? 'Will be deleted · received ' + String(s.submittedAt || '').substring(0, 10) : [SUB_LABELS[s.status] || s.status, s.category, d.date ? SNB.fmtDate(d.date) : '', 'name, email, phone and message will be removed'].filter(Boolean).join(' · ')) +
+        '</small></span><button type="button" class="btn btn-outline btn-sm" data-keep="' + esc(s.id) + '" data-busy="Saving…">Keep</button></li>';
+    };
+    var m = SNB.modal({
+      title: 'Old records past the retention period', wide: true,
+      body: list.length ? '<p class="note" style="margin-top:0">These are past the periods set in Site Settings → Privacy and retention' +
+        (ret.months ? ' (inquiries: ' + plural(ret.months, 'month', 'months') + ')' : '') + (ret.days ? ' (declined stories: ' + plural(ret.days, 'day', 'days') + ')' : '') +
+        '. For an inquiry, only the personal details are removed; the organization, service, date and status stay as your record. A declined story is deleted. This cannot be undone. Press “Keep” on anything you still need.</p>' +
+        '<ul class="ret-list" id="ret-list">' + list.map(line).join('') + '</ul>' : '<div class="empty">Nothing is due. 🌱</div>',
+      footer: '<button type="button" class="btn btn-outline" data-close>Not now</button>' + (list.length ? '<button type="button" class="btn btn-danger" id="ret-run" data-busy="Cleaning up…">Clean up ' + plural(list.length, 'record', 'records') + '</button>' : '')
+    });
+    var box = m.el.querySelector('#ret-list'), run = m.el.querySelector('#ret-run');
+    var left = function () { return Array.prototype.map.call(box.querySelectorAll('li'), function (li) { return li.getAttribute('data-id'); }); };
+    if (box) box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-keep]');
+      if (!b) return;
+      SNB.withButton(b, api('adminRetentionKeep', b.getAttribute('data-keep'), true)).then(function (res) {
+        replaceIn(state.data.submissions, 'id', res.submission); state.data.retention = res.retention;
+        b.closest('li').remove();
+        var n = left().length;
+        if (!n) { m.close(); render(); SNB.toast('Kept. Nothing was removed.'); } else run.textContent = 'Clean up ' + plural(n, 'record', 'records');
+      }).catch(fail);
+    });
+    if (run) run.addEventListener('click', function () {
+      SNB.withButton(run, api('adminRetentionRun', left())).then(function (res) {
+        state.data.submissions = res.submissions; state.data.retention = res.retention;
+        m.close(); render();
+        SNB.toast([res.cleaned ? plural(res.cleaned, 'inquiry', 'inquiries') + ': personal details removed' : '', res.deleted ? plural(res.deleted, 'declined story', 'declined stories') + ' deleted' : ''].filter(Boolean).join('; ') + '.');
+      }).catch(fail);
+    });
+  }
+
+  /* ---------- Site Settings: tabs ---------- */
+  var SETTING_TABS = [
+    ['identity', 'Who we are', ['site_title', 'tagline', 'logo_url', 'footer_copyright', 'mission', 'vision', 'objectives']],
+    ['home', 'Home page', ['hero_title', 'hero_subtitle', 'hero_photos', 'cta_title', 'cta_text', 'served_orgs', 'promo_video', 'snow_effect']],
+    ['contact', 'Contact and social', ['contact_address', 'contact_email', 'contact_phone_display', 'messenger_url', 'viber_url', 'facebook_url', 'instagram_url', 'x_url', 'youtube_url']],
+    ['area', 'Service area', ['service_areas', 'nearby_areas']],
+    ['notify', 'Notifications', ['notify_email', 'public_site_url']],
+    ['privacy', 'Privacy and retention', ['retention_inquiries_months', 'retention_rejected_stories_days', 'stories_archive_months']]
+  ];
+  /** "0919 405 4061" → "+639194054061" (what a phone needs for tap-to-call). */
+  function phoneForDialing(shown) {
+    var t = String(shown || '').trim(), digits = t.replace(/\D/g, '');
+    if (!digits) return '';
+    if (/^\+/.test(t)) return '+' + digits;
+    if (/^0\d{10}$/.test(digits)) return '+63' + digits.substring(1);
+    if (/^63\d{10}$/.test(digits)) return '+' + digits;
+    return digits;
+  }
+
+  /* ---------- activity log: filter and paging ---------- */
+  var LOG_KINDS = [['', 'Everything'], ['deleted', 'Deleted or removed'], ['published', 'Published, approved, confirmed'], ['sent', 'Emails and contracts sent'], ['signin', 'Sign-ins'], ['edited', 'Edits and other changes']];
+  function logKind(action) {
+    var a = String(action || '');
+    if (/^Signed in/i.test(a)) return 'signin';
+    if (/delet|remov|retention/i.test(a)) return 'deleted';
+    if (/publish|approv|confirm/i.test(a) && !/unpublish/i.test(a)) return 'published';
+    if (/sent|remind|email/i.test(a)) return 'sent';
+    return 'edited';
+  }
+
+  /* =====================================================================
      SHELL
      ===================================================================== */
   function render() {
-    var n = pendingSubs().length + drafts().length;
+    var n = pendingSubs().length, full = isFull();
+    if (!full && (state.view === 'settings' || state.view === 'admins')) state.view = 'overview';
     function nav(view, label, count, ico) {
       return '<button type="button" data-view="' + view + '" class="' + (state.view === view ? 'active' : '') + '" id="nav-' + view + '">' +
         icon(ico) + '<span>' + label + '</span>' + (count ? '<span class="count">' + count + '</span>' : '') + '</button>';
     }
     var site = safeUrl(state.data.appUrl || boot.appUrl);
-    root.innerHTML = '<div class="shell"><aside class="side">' +
+    var group = function (label) { return '<div class="side-group">' + label + '</div>'; };
+    var tab = function (attrs, ico, label, count) { return '<button type="button" ' + attrs + '>' + icon(ico) + '<span>' + label + '</span>' + (count ? '<b class="count">' + count + '</b>' : '') + '</button>'; };
+    root.innerHTML = '<div class="shell"><aside class="side" id="side">' +
       '<div class="brandline">Sibol ng Buhay<small>Admin Dashboard</small></div>' +
-      nav('overview', 'Overview', 0, 'dashboard') + nav('events', 'Events &amp; Calendar', 0, 'event') + nav('queue', 'Pending Approval', n, 'inbox') + nav('contracts', 'Contracts', contracts().filter(function (c) { return c.status === 'Sent'; }).length, 'description') +
-      nav('content', 'Other Content', 0, 'article') + nav('pages', 'Pages &amp; Sections', 0, 'web') + nav('team', 'Team', 0, 'groups') +
-      nav('settings', 'Site Settings', 0, 'settings') + nav('admins', 'Admins &amp; Security', 0, 'admin_panel_settings') +
+      '<div class="side-search">' + icon('search') + '<label class="sr-only" for="q">Search the dashboard</label><input id="q" type="search" placeholder="Search name, organization, code…" value="' + esc(state.q) + '" autocomplete="off"></div>' +
+      group('Daily work') +
+      nav('overview', 'Overview', 0, 'dashboard') + nav('queue', 'Inbox', n, 'inbox') + nav('events', 'Events &amp; Calendar', 0, 'event') + nav('contracts', 'Contracts', contracts().filter(function (c) { return c.status === 'Sent'; }).length, 'description') +
+      group('Website') +
+      nav('content', 'Posts &amp; Programs', 0, 'article') + nav('pages', 'Pages &amp; Sections', 0, 'web') + nav('team', 'Team', 0, 'groups') +
+      (full ? group('Setup') + nav('settings', 'Site Settings', 0, 'settings') + nav('admins', 'Admins &amp; Security', 0, 'admin_panel_settings') : '') +
       '<div class="spacer"></div>' +
       (site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">' + icon('open_in_new') + '<span>View website</span></a>' : '') +
       (safeUrl(state.data.spreadsheetUrl) ? '<a href="' + esc(safeUrl(state.data.spreadsheetUrl)) + '" target="_blank" rel="noopener">' + icon('open_in_new') + '<span>Open Google Sheet</span></a>' : '') +
-      '<div class="who">Signed in: ' + esc(state.me.method === 'pin' ? (adminName() || 'Admin') + ' (PIN)' : (adminName() ? adminName() + ' · ' : '') + state.me.email) + '</div>' +
+      '<div class="who">Signed in: ' + esc(state.me.method === 'pin' ? (adminName() || 'Admin') + ' (PIN)' : (adminName() ? adminName() + ' · ' : '') + state.me.email) + (full ? '' : ' · Editor') + '</div>' +
       '<button type="button" data-act="logout" id="btn-logout">' + icon('logout') + '<span>Sign out</span></button>' +
-      '</aside><main class="main" id="view"></main></div>';
+      '</aside><main class="main" id="view"></main>' +
+      '<nav class="tabbar" aria-label="Main screens">' + tab('data-view="overview"', 'dashboard', 'Overview') + tab('data-view="queue"', 'inbox', 'Inbox', n) + tab('data-view="events"', 'event', 'Events') +
+      tab('data-act="menu" aria-controls="side" aria-expanded="false" id="tab-menu"', 'menu', 'Menu') + '</nav></div>';
     renderView();
   }
 
   function renderView() {
     var view = document.getElementById('view');
-    view.innerHTML = ({ overview: vOverview, events: vEvents, queue: vQueue, contracts: vContracts, team: vTeam, content: vContent, pages: vPages, settings: vSettings, admins: vAdmins }[state.view] || vOverview)();
-    document.querySelectorAll('.side [data-view]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === state.view); });
+    if (!isFull() && (state.view === 'settings' || state.view === 'admins')) state.view = 'overview';
+    view.innerHTML = ({ overview: vOverview, events: vEvents, queue: vQueue, contracts: vContracts, team: vTeam, content: vContent, pages: vPages, settings: vSettings, admins: vAdmins, search: vSearch }[state.view] || vOverview)();
+    var head = view.querySelector('header');
+    if (head) head.insertAdjacentHTML('afterend', helpBox(state.view));
+    document.querySelectorAll('.side [data-view], .tabbar [data-view]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === state.view); });
+    var side = document.getElementById('side'), menuTab = document.getElementById('tab-menu');
+    if (side) side.classList.remove('open');
+    if (menuTab) menuTab.setAttribute('aria-expanded', 'false');
   }
 
   function pageHead(title, sub, actions) {
@@ -4255,18 +4625,16 @@ function snbStartAdmin() {
     }
     function kpi(n, label) { return '<div class="card kpi"><strong>' + n + '</strong><span>' + label + '</span></div>'; }
     var queue = pendingSubs().slice(0, 4).map(queueItem).join('');
-    return pageHead(esc(greeting()), 'Welcome to the Sibol ng Buhay dashboard. Everything on the public site is read from the Google Sheet, and changes you save here go live immediately.',
-      '<button type="button" class="btn btn-outline btn-sm" data-act="refresh" id="btn-refresh" data-busy="Refreshing…">Refresh</button>' +
-      '<button type="button" class="btn btn-sm" data-act="new-post" data-type="announcement" id="btn-new-announcement">+ New announcement</button>') +
+    return pageHead(esc(greeting()), 'Here is what needs you today. Changes you save in the dashboard go live on the website immediately.') +
+      todoPanel() +
       '<div class="quick">' +
       quick('new-event', 'event', 't-green', 'Add an event', 'Post an upcoming activity') +
       quick('new-post', 'article', 't-blue', 'Add an announcement', 'News for the home page') +
-      quick('go-queue', 'inbox', 't-yellow', 'Review submissions', pendingSubs().length + ' waiting for approval') +
-      quick('go-pages', 'web', 't-red', 'Edit page text', 'Headings, photos and sections') + '</div>' +
-      '<div class="kpis">' + kpi(pendingSubs().length, 'Submissions awaiting approval') + kpi(drafts().length, 'Drafts not yet published') +
-      kpi(published.length, 'Published items') + kpi(upcoming.length, 'Upcoming events') + kpi(d.sections.length, 'Page sections') + '</div>' +
-      '<div class="panel"><div class="panel-head"><h2>Needs your review</h2><button type="button" class="btn btn-ghost btn-sm" data-view="queue">Open full queue →</button></div>' +
-      '<div class="panel-body">' + (queue || '<div class="empty">Nothing is waiting for approval. 🌱</div>') + '</div></div>';
+      quick('new-contract', 'description', 't-yellow', 'Write a contract', 'Proposal the client signs online') + '</div>' +
+      '<div class="kpis">' + kpi(pendingSubs().length, 'New in the inbox') + kpi(drafts().length, 'Drafts not yet published') +
+      kpi(published.length, 'Published items') + kpi(upcoming.length, 'Upcoming events') + '</div>' +
+      (queue ? '<div class="panel"><div class="panel-head"><h2>Newest in the inbox</h2><button type="button" class="btn btn-ghost btn-sm" data-view="queue">Open inbox →</button></div>' +
+      '<div class="panel-body">' + queue + '</div></div>' : '');
   }
 
   /* ---------- Pending Approval ---------- */
@@ -4316,9 +4684,12 @@ function snbStartAdmin() {
     if (inquiry && s.status !== 'Rejected' && s.status !== 'Cancelled') actions += '<button type="button" class="btn btn-outline btn-sm" data-act="new-contract" data-id="' + esc(s.id) + '">Create contract</button>';
     if (inquiry && s.status === 'Approved') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="cancel" data-id="' + esc(s.id) + '">Cancel this booking</button>';
     if (s.status === 'Handled' || s.status === 'Rejected' || s.status === 'Cancelled') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="reopen" data-id="' + esc(s.id) + '" data-busy="Saving…">Move back to New</button>';
-    actions += '<button type="button" class="btn btn-ghost btn-sm" data-mod="delete" data-id="' + esc(s.id) + '" data-busy="Deleting…" style="color:var(--danger)">Delete</button>';
+    if (inquiry && !data.anonymizedAt) actions = replyMenu(s) + actions;
+    actions += more((data.keep && isFull() ? moreItem('data-act="retention-unkeep" data-id="' + esc(s.id) + '"', 'history', 'Stop keeping past the retention period') : '') +
+      moreItem('data-mod="delete" data-id="' + esc(s.id) + '"', 'delete', 'Delete', true), 'More actions for this ' + (inquiry ? 'inquiry' : 'story'));
     return '<article class="queue-item" id="sub-' + esc(s.id) + '"><div class="top">' +
       '<span class="badge gray">' + (s.type === 'story' ? 'Story' : 'Booking inquiry') + '</span>' + subBadge(s.status) +
+      (data.anonymizedAt ? '<span class="badge gray">' + icon('lock') + ' Personal details removed ' + esc(SNB.fmtDate(data.anonymizedAt)) + '</span>' : '') + (data.keep ? '<span class="badge gray">Kept past retention</span>' : '') +
       '<strong>' + esc(s.title || (s.type === 'story' ? 'Story from ' + s.name : s.organization)) + '</strong>' +
       '<span class="sub" style="margin-left:auto;font-size:.8rem;color:var(--muted)">' + when(s.submittedAt) + '</span></div>' +
       (rows ? '<dl>' + rows + '</dl>' : '') +
@@ -4334,22 +4705,14 @@ function snbStartAdmin() {
     var subs = state.data.submissions.slice().sort(function (a, b) { return String(b.submittedAt).localeCompare(String(a.submittedAt)); });
     var counts = { Pending: 0, Handled: 0, Approved: 0, Rejected: 0, Cancelled: 0 };
     subs.forEach(function (s) { if (counts[s.status] !== undefined) counts[s.status]++; });
-    var dr = drafts();
+    if (counts[state.queueTab] === undefined) state.queueTab = 'Pending';   // drafts and scheduled posts now live in their own lists
     function tab(key, n) { return '<button type="button" class="chip ' + (state.queueTab === key ? 'active' : '') + '" data-qtab="' + key + '">' + (SUB_LABELS[key] || key) + ' (' + n + ')</button>'; }
-    var body;
-    var sc = scheduled();
-    if (state.queueTab === 'Drafts') {
-      body = dr.length ? postTable(dr) : '<div class="empty">No drafts. Items saved as “Draft” wait here until you publish them.</div>';
-    } else if (state.queueTab === 'Scheduled') {
-      body = sc.length ? postTable(sc) : '<div class="empty">Nothing is scheduled. In an event or announcement form, choose “Schedule” under Visibility to have it appear by itself later.</div>';
-    } else {
-      var list = subs.filter(function (s) { return s.status === state.queueTab; });
-      body = list.map(queueItem).join('') || '<div class="empty">No ' + state.queueTab.toLowerCase() + ' submissions.</div>';
-    }
-    return pageHead('Pending Approval', 'Visitor submissions stay private. For an inquiry: reply to the person, then “Mark as replied”; use “Confirm & add to calendar” only once a date is agreed (contact details are never published). Approving a story adds it to Stories of Sibol.',
+    var list = subs.filter(function (s) { return s.status === state.queueTab; });
+    var body = list.map(queueItem).join('') || '<div class="empty">' + (state.queueTab === 'Pending' ? 'Nothing new. Inquiries and stories sent from the website will appear here. 🌱' : 'Nothing under “' + SUB_LABELS[state.queueTab] + '”.') + '</div>';
+    return pageHead('Inbox', 'Inquiries and stories sent from the website. They stay private: contact details are never published.',
       '<button type="button" class="btn btn-outline btn-sm" data-act="export-inquiries" id="btn-export">' + icon('download') + ' Export inquiries</button>') +
-      '<div class="panel"><div class="panel-head"><div class="tabs">' + tab('Pending', counts.Pending) + tab('Drafts', dr.length) + tab('Scheduled', sc.length) + tab('Handled', counts.Handled) + tab('Approved', counts.Approved) + tab('Rejected', counts.Rejected) + tab('Cancelled', counts.Cancelled) + '</div></div>' +
-      '<div class="' + ((state.queueTab === 'Drafts' && dr.length) || (state.queueTab === 'Scheduled' && sc.length) ? '' : 'panel-body') + '">' + body + '</div></div>';
+      '<div class="panel"><div class="panel-head"><div class="tabs">' + tab('Pending', counts.Pending) + tab('Handled', counts.Handled) + tab('Approved', counts.Approved) + tab('Rejected', counts.Rejected) + tab('Cancelled', counts.Cancelled) + '</div></div>' +
+      '<div class="panel-body">' + body + '</div></div>';
   }
 
   /* ---------- Contracts ----------
@@ -4395,7 +4758,7 @@ function snbStartAdmin() {
     if (c.status === 'Sent' && !c.expired && c.clientEmail) actions += btn('remind-contract', 'Email a reminder', '', 'Sending…');
     if (c.status === 'Sent') actions += btn('withdraw-contract', 'Withdraw to edit', '', 'Working…');
     actions += btn('copy-contract', 'Use as a template', 'btn-ghost', 'Copying…') +
-      '<button type="button" class="btn btn-ghost btn-sm" data-act="delete-contract" data-id="' + esc(c.id) + '" style="color:var(--danger)">Delete</button>';
+      (isFull() ? '<button type="button" class="btn btn-ghost btn-sm" data-act="delete-contract" data-id="' + esc(c.id) + '" style="color:var(--danger)">Delete</button>' : '');   // the server refuses an Editor too
     return '<article class="con-card" id="con-' + esc(c.id) + '"><div class="top">' + conBadge(c) + '<strong>' + esc(c.organization || '(no organization yet)') + '</strong>' +
       '<span style="color:var(--muted)">' + esc(c.title) + '</span><span style="margin-left:auto;font-size:.8rem;color:var(--muted)">' + esc(String(c.id).toUpperCase()) + '</span></div>' +
       '<dl>' + rows + '</dl><div class="row-actions">' + actions + '</div></article>';
@@ -4652,7 +5015,11 @@ function snbStartAdmin() {
     return pageHead('Team', 'The people shown under “Meet the Team” on the About page. Add a new member, change a photo or profile, or change the order. Changes go live as soon as you save.',
       '<button type="button" class="btn btn-sm" data-act="new-member" id="btn-new-member">+ Add team member</button>') +
       '<div class="panel"><div class="panel-body">' + (cards ? '<ul class="tm-list">' + cards + '</ul>' : '<div class="empty">No team members yet. Use “+ Add team member”.</div>') + '</div></div>' +
-      '<p class="note">The names you tick as facilitators in the event form are a separate list: Site Settings → “Facilitators to tick…”. Add a new facilitator’s nickname there too.</p>';
+      (isFull() ? '<div class="panel"><div class="panel-head"><h2>' + icon('check_circle') + ' Names to tick in the event and announcement forms</h2></div><div class="panel-body"><form id="fac-form">' +
+      '<div class="field"><label for="fac-list">One name per line, as you want it shown on the website (for example “Kuya Gani”)</label>' +
+      '<textarea id="fac-list" style="min-height:130px">' + esc(facilitatorList().join('\n')) + '</textarea></div>' +
+      '<p style="margin:.8rem 0 0"><button type="submit" class="btn btn-sm" id="fac-save" data-busy="Saving…">Save names</button></p></form>' +
+      '<p class="note" style="margin:1rem 0 0">These are the short names you tick as “Facilitators” when you post an event. When someone joins the team above, add their nickname here too.</p></div></div>' : '');
   }
   function memberEditor(index) {
     var sec = teamSection(), items = sec ? (sec.items || []).slice() : [], it = index >= 0 ? items[index] : {}, isNew = index < 0;
@@ -4721,7 +5088,7 @@ function snbStartAdmin() {
       postBadge(p) +
       '<span><button type="button" class="btn btn-ghost btn-sm" data-act="edit-event" data-id="' + esc(p.id) + '">Edit</button>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-post" data-id="' + esc(p.id) + '" data-busy="Saving…">' + (pub ? 'Hide' : 'Publish') + '</button>' +
-      '<button type="button" class="btn btn-ghost btn-sm" data-act="delete-post" data-id="' + esc(p.id) + '" style="color:var(--danger)">Delete</button></span></div>';
+      more(moreItem('data-act="delete-post" data-id="' + esc(p.id) + '"', 'delete', 'Delete', true), 'More actions for ' + (p.title || 'this event')) + '</span></div>';
   }
 
   /* ---------- Cards / List switch for events and other content ---------- */
@@ -4761,7 +5128,7 @@ function snbStartAdmin() {
       (words ? '<p class="pc-text">' + esc(words.substring(0, 180)) + '</p>' : '') + '</div>' +
       '<div class="pc-actions"><button type="button" class="btn btn-tonal btn-sm" data-act="' + (isEvent ? 'edit-event' : 'edit-post') + '" data-id="' + esc(p.id) + '">' + icon('edit') + ' Edit</button>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-post" data-id="' + esc(p.id) + '" data-busy="Saving…">' + (pub ? (isEvent ? 'Hide' : 'Unpublish') : postState(p) === 'Scheduled' ? 'Publish now' : 'Publish') + '</button>' +
-      '<button type="button" class="btn btn-ghost btn-sm pc-del" data-act="delete-post" data-id="' + esc(p.id) + '" aria-label="Delete ' + esc(postName(p)) + '">' + icon('delete') + '</button></div></article>';
+      '<span class="pc-del">' + more(moreItem('data-act="delete-post" data-id="' + esc(p.id) + '"', 'delete', 'Delete', true), 'More actions for ' + postName(p)) + '</span></div></article>';
   }
   function cardGrid(list) { return '<div class="pc-grid">' + list.map(postCard).join('') + '</div>'; }
 
@@ -5053,14 +5420,18 @@ function snbStartAdmin() {
         '<td data-label="Type">' + esc(TYPE_LABELS[p.type] || p.type) + '</td><td data-label="Date">' + esc(SNB.fmtDate(p.date) || '—') + '</td><td data-label="Status">' + postBadge(p) + '</td>' +
         '<td class="actions-cell"><button type="button" class="btn btn-ghost btn-sm" data-act="' + (p.type === 'event' ? 'edit-event' : 'edit-post') + '" data-id="' + esc(p.id) + '">Edit</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-post" data-id="' + esc(p.id) + '" data-busy="Saving…">' + (pub ? 'Unpublish' : postState(p) === 'Scheduled' ? 'Publish now' : 'Publish') + '</button>' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-act="delete-post" data-id="' + esc(p.id) + '" style="color:var(--danger)">Delete</button></td></tr>';
+        more(moreItem('data-act="delete-post" data-id="' + esc(p.id) + '"', 'delete', 'Delete', true), 'More actions for ' + name) + '</td></tr>';
     }).join('');
     return '<div class="table-wrap"><table class="data stack"><thead><tr><th>Title</th><th>Type</th><th>Date</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
   function vContent() {
     var others = state.data.posts.filter(function (p) { return p.type !== 'event'; });
-    var types = ['all'].concat(state.data.postTypes.filter(function (t) { return t !== 'event'; }));
+    // "Articles" show on the website exactly like announcements, and gallery albums are not in use:
+    // each gets a tab of its own only while such items exist.
+    var some = function (t) { return others.some(function (p) { return p.type === t; }); };
+    var types = ['all'].concat(state.data.postTypes.filter(function (t) { return t !== 'event' && ((t !== 'article' && t !== 'gallery') || some(t)); }));
+    if (types.indexOf(state.postType) === -1) state.postType = 'all';
     var list = others.filter(function (p) { return state.postType === 'all' || p.type === state.postType; })
       .sort(function (a, b) { return String(b.date || b.createdAt).localeCompare(String(a.date || a.createdAt)); });
     var chips = types.map(function (t) {
@@ -5068,7 +5439,7 @@ function snbStartAdmin() {
       return '<button type="button" class="chip ' + (state.postType === t ? 'active' : '') + '" data-ptype="' + t + '">' + (t === 'all' ? 'All' : TYPE_PLURALS[t]) + ' (' + n + ')</button>';
     }).join('');
     var addType = state.postType === 'all' ? 'announcement' : state.postType;
-    return pageHead('Other Content', 'Announcements, articles, programs, gallery albums and stories. Events have their own screen.',
+    return pageHead('Posts &amp; Programs', 'Announcements, your five programs, and the stories you approved. Events have their own screen.',
       viewSwitch() + '<button type="button" class="btn btn-sm" data-act="new-post" data-type="' + addType + '" id="btn-new-post">+ Add ' + TYPE_LABELS[addType].toLowerCase() + '</button>') +
       '<div class="panel"><div class="panel-head"><div class="tabs">' + chips + '</div></div>' +
       (list.length ? (state.listView === 'cards' ? cardGrid(list) : postTable(list)) : '<div class="panel-body"><div class="empty">Nothing here yet. Use the Add button to create one.</div></div>') + '</div>';
@@ -5080,7 +5451,7 @@ function snbStartAdmin() {
     var m = SNB.modal({
       title: (isNew ? 'Add ' : 'Edit ') + (TYPE_LABELS[p.type] || 'item').toLowerCase(), wide: true,
       body: '<form id="post-form" novalidate><div class="form-grid">' +
-        fld('type', 'Content type', p.type, { type: 'select', options: state.data.postTypes.map(function (t) { return [t, TYPE_LABELS[t]]; }) }) +
+        fld('type', 'Content type', p.type, { type: 'select', options: state.data.postTypes.filter(function (t) { return t === p.type || (t !== 'article' && t !== 'gallery'); }).map(function (t) { return [t, TYPE_LABELS[t]]; }) }) +
         fld('title', 'Title *', p.title, { required: true, max: 300, full: true }) +
         fld('category', 'Category / program track', p.category, { max: 120, full: true, hint: 'e.g. Team Building, Guide and Retreats, Youth Camp' }) +
         (p.type === 'story' ? fld('author', 'Name shown with the story', p.author, { max: 200 }) : '') +
@@ -5137,16 +5508,17 @@ function snbStartAdmin() {
         (s.items.length ? ' · ' + s.items.length + ' item(s)' : '') + '</div>' +
         (moved ? '<div class="sub" style="color:var(--warn)">Not repeated on Home: these steps are shown on the Contact page.</div>' : '') +
         '</td><td data-label="Status">' + statusBadge(s.status) + '</td>' +
-        '<td class="actions-cell"><button type="button" class="btn btn-ghost btn-sm" data-act="edit-section" data-id="' + esc(s.id) + '">Edit</button>' +
+        '<td class="actions-cell">' + (s.type === 'team' ? '<button type="button" class="btn btn-ghost btn-sm" data-view="team">Manage in Team →</button>'
+          : '<button type="button" class="btn btn-ghost btn-sm" data-act="edit-section" data-id="' + esc(s.id) + '">Edit</button>') +
         '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-section" data-id="' + esc(s.id) + '" data-busy="Saving…">' + (s.status === 'Published' ? 'Hide' : 'Show') + '</button>' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-act="delete-section" data-id="' + esc(s.id) + '" style="color:var(--danger)">Delete</button></td></tr>';
+        more((s.type === 'team' ? moreItem('data-act="edit-section" data-id="' + esc(s.id) + '"', 'edit', 'Edit the heading') : '') + moreItem('data-act="delete-section" data-id="' + esc(s.id) + '"', 'delete', 'Delete', true), 'More actions for ' + (s.title || 'this section')) + '</td></tr>';
     }).join('');
     return pageHead('Pages &amp; Sections', 'Each page is a stack of sections shown in “Order”. Edit text and images, hide a section, or add a new one.',
       '<button type="button" class="btn btn-sm" data-act="new-section" id="btn-new-section">+ Add section</button>') +
       '<div class="panel"><div class="panel-head"><div class="tabs">' + chips + '</div></div>' +
       (rows ? '<div class="table-wrap"><table class="data stack"><thead><tr><th>Order</th><th>Section</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
         : '<div class="panel-body"><div class="empty">This page has no sections yet.</div></div>') + '</div>' +
-      (state.secPage === 'home' ? '<p class="note">The home page banner image is set in Site Settings → Hero banner.</p>' : '');
+      (state.secPage === 'home' ? '<p class="note">The Home page headline and its photos are set in Site Settings → Home page.</p>' : '');
   }
 
   function itemEditorHtml(it, i, total) {
@@ -5166,6 +5538,12 @@ function snbStartAdmin() {
   function sectionEditor(section) {
     var s = section;
     var items = (s.items || []).map(function (it) { return Object.assign({}, it); });
+    // Sections whose list is filled from another screen: the items typed here would not be shown.
+    var elsewhere = s.type === 'team' ? ['The people are managed in the Team screen (photo upload, order, profile).', 'team', 'Open Team']
+      : s.id === 'contact-tracks' ? ['The five tracks are taken from your Programs, so both pages always name the same services.', 'content', 'Open Posts & Programs']
+      : s.type === 'stats' ? ['This block shows the service-area map. The places come from Site Settings → Service area.', 'settings', 'Open Site Settings']
+      : null;
+    var slidesNote = s.type === 'slides' ? '<p class="note">The presentation link is set in Site Settings → Home page. The items below are the short notes shown beside the slides.</p>' : '';
     var m = SNB.modal({
       title: s.id ? 'Edit section' : 'Add section', wide: true,
       body: '<form id="sec-form" novalidate><div class="form-grid">' +
@@ -5179,8 +5557,9 @@ function snbStartAdmin() {
         fld('imageUrl', 'Image link', s.imageUrl, { type: 'url', full: true, placeholder: 'https://…' }) +
         fld('linkLabel', 'Button label', s.linkLabel, { max: 120 }) +
         fld('linkUrl', 'Button link', s.linkUrl, { hint: 'https://… or an internal link such as page:about, page:contact' }) +
-        '</div><h3 class="group-title" style="margin-top:1.6rem">Items (cards, steps, team members, FAQs…)</h3>' +
-        '<div id="items"></div><p style="margin-top:.8rem"><button type="button" class="btn btn-outline btn-sm" id="item-add">+ Add item</button></p></form>',
+        '</div>' + (elsewhere ? '<div class="elsewhere">' + icon('open_in_new') + '<span>' + esc(elsewhere[0]) + '</span><button type="button" class="btn btn-outline btn-sm" data-close data-view="' + elsewhere[1] + '">' + esc(elsewhere[2]) + ' →</button></div><div id="items" hidden></div>'
+          : '<h3 class="group-title" style="margin-top:1.6rem">Items (cards, steps, FAQs…)</h3>' + slidesNote +
+        '<div id="items"></div><p style="margin-top:.8rem"><button type="button" class="btn btn-outline btn-sm" id="item-add">+ Add item</button></p>') + '</form>',
       footer: '<button type="button" class="btn btn-outline" data-close>Cancel</button>' +
         '<button type="submit" form="sec-form" class="btn" id="sec-save" data-busy="Saving…">Save section</button>'
     });
@@ -5196,8 +5575,8 @@ function snbStartAdmin() {
       box.innerHTML = items.map(function (it, i) { return itemEditorHtml(it, i, items.length); }).join('') ||
         '<p class="note">No items. Most “Auto” layouts and plain text sections do not need any.</p>';
     }
-    draw();
-    m.el.querySelector('#item-add').addEventListener('click', function () {
+    if (!elsewhere) draw();
+    if (!elsewhere) m.el.querySelector('#item-add').addEventListener('click', function () {
       items = readItems(); items.push({ title: '', subtitle: '', tag: '', image: '', body: '', linkLabel: '', linkUrl: '' }); draw();
       box.lastElementChild.querySelector('input').focus();
     });
@@ -5218,7 +5597,7 @@ function snbStartAdmin() {
       e.preventDefault();
       var v = values(form);
       v.id = s.id || '';
-      v.items = readItems();
+      v.items = elsewhere ? (s.items || []) : readItems();
       SNB.withButton(m.el.querySelector('#sec-save'), api('adminSaveSection', v)).then(function (saved) {
         replaceIn(state.data.sections, 'id', saved);
         state.secPage = saved.page;
@@ -5230,82 +5609,95 @@ function snbStartAdmin() {
 
   /* ---------- Site Settings ---------- */
   function slidesSection() { return state.data.sections.filter(function (x) { return x.type === 'slides'; })[0] || null; }
-  function slidesPanel() {
-    var sec = slidesSection();
-    if (!sec) return '';
-    return '<div class="panel"><div class="panel-head"><h2>' + icon('slideshow') + ' Google Slides presentation</h2></div><div class="panel-body">' +
-      '<form id="slides-form" class="form-grid">' + fld('slidesUrl', 'Link to your Google Slides', sec.linkUrl, { type: 'url', full: true, placeholder: 'https://docs.google.com/presentation/d/…' }) +
-      '<div class="full"><button type="submit" class="btn btn-sm" id="slides-save" data-busy="Saving…">Save presentation link</button></div></form>' +
-      '<p class="note" style="margin:1rem 0 0">The website shows this presentation live on the ' + esc(PAGE_LABELS[sec.page] || sec.page) + ' page. When you add or change slides in Google Slides, the website updates by itself; you only come back here to switch to a different presentation. The presentation must be shared as “Anyone with the link – Viewer”.</p></div></div>';
-  }
-
   function vSettings() {
-    var groups = {};
-    var order = [];
-    state.data.config.forEach(function (c) {
-      if (RETIRED_SETTINGS.indexOf(c.key) !== -1) return;   // kept in the Sheet, no longer used by the design
-      if (SETTING_LABELS[c.key]) { var copy = {}; for (var k in c) copy[k] = c[k]; copy.label = SETTING_LABELS[c.key]; c = copy; }
-      var g = c.group || 'General';
-      if (!groups[g]) { groups[g] = []; order.push(g); }
-      groups[g].push(c);
-    });
-    var html = order.map(function (g) {
-      return '<h3 class="group-title">' + esc(g === 'Private' ? 'Private (never shown on the site)' : g) + '</h3><div class="form-grid">' + groups[g].map(function (c) {
-        var long = c.type === 'textarea';
-        var preview = c.type === 'image' && safeUrl(c.value) ? '<img class="img-preview" src="' + esc(safeUrl(c.value)) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
-        return '<div class="field ' + (long || c.type === 'image' || c.type === 'url' ? 'full' : '') + '"><label for="cfg-' + esc(c.key) + '">' + esc(c.label || c.key) + '</label>' +
-          (long ? '<textarea id="cfg-' + esc(c.key) + '" data-cfg="' + esc(c.key) + '" style="min-height:120px">' + esc(c.value) + '</textarea>'
-            : '<input id="cfg-' + esc(c.key) + '" data-cfg="' + esc(c.key) + '" type="' + (c.type === 'email' ? 'email' : c.type === 'url' || c.type === 'image' ? 'url' : 'text') + '" value="' + esc(c.value) + '">') +
-          preview + '</div>';
-      }).join('') + '</div>';
-    }).join('');
-    return pageHead('Site Settings', 'Title, home page headline, mission and vision, contact details, logo and social links.',
+    var rows = {}, shown = {};
+    state.data.config.forEach(function (c) { rows[c.key] = c; });
+    var field = function (c) {
+      var label = SETTING_LABELS[c.key] || c.label || c.key, long = c.type === 'textarea';
+      var preview = c.type === 'image' && safeUrl(c.value) ? '<img class="img-preview" src="' + esc(safeUrl(c.value)) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
+      return '<div class="field ' + (long || c.type === 'image' || c.type === 'url' ? 'full' : '') + '"><label for="cfg-' + esc(c.key) + '">' + esc(label) + '</label>' +
+        (long ? '<textarea id="cfg-' + esc(c.key) + '" data-cfg="' + esc(c.key) + '" style="min-height:120px">' + esc(c.value) + '</textarea>'
+          : '<input id="cfg-' + esc(c.key) + '" data-cfg="' + esc(c.key) + '" type="' + (c.type === 'email' ? 'email' : c.type === 'url' || c.type === 'image' ? 'url' : 'text') + '" value="' + esc(c.value) + '">') +
+        preview + '</div>';
+    };
+    var tabs = SETTING_TABS.map(function (t) { return { id: t[0], label: t[1], fields: t[2].filter(function (k) { return rows[k]; }).map(function (k) { shown[k] = true; return field(rows[k]); }).join('') }; });
+    // Anything in the Sheet that is not placed on a tab above still gets a box, so no setting is ever out of reach.
+    var rest = state.data.config.filter(function (c) { return !shown[c.key] && RETIRED_SETTINGS.indexOf(c.key) === -1; }).map(field).join('');
+    if (rest) tabs.push({ id: 'other', label: 'Other', fields: rest });
+    var sec = slidesSection();
+    var extra = {
+      home: sec ? '<div class="field full"><label for="f-slidesUrl">Link to your Google Slides (shown on the ' + esc(PAGE_LABELS[sec.page] || sec.page) + ' page)</label>' +
+        '<input id="f-slidesUrl" type="url" value="' + esc(sec.linkUrl) + '" placeholder="https://docs.google.com/presentation/d/…">' +
+        '<span class="hint">New or changed slides appear on the website by themselves. The presentation must be shared as “Anyone with the link – Viewer”.</span></div>' : '',
+      privacy: '<div class="field full"><p class="note" style="margin:0">Nothing is ever removed by itself. When a number is set, the Overview tells you what is past its period; you can press “Keep” on anything, and the clean-up runs only when you confirm it. For an old inquiry only the personal details are removed; the organization, service, date and status stay as your record. Signed contracts are never touched.</p>' +
+        '<p style="margin:.8rem 0 0"><button type="button" class="btn btn-outline btn-sm" data-act="retention">' + icon('history') + ' Review what is due now</button></p></div>'
+    };
+    if (!tabs.some(function (t) { return t.id === state.setTab; })) state.setTab = tabs[0].id;
+    return pageHead('Site Settings', 'Change what you need on any tab, then save once.',
       '<button type="button" class="btn btn-sm" data-act="save-config" id="btn-save-config" data-busy="Saving…">Save changes</button>') +
-      slidesPanel() + '<div class="panel"><div class="panel-body" id="config-form">' + html + '</div></div>';
+      '<div class="panel"><div class="panel-head"><div class="tabs" role="tablist" aria-label="Settings groups">' + tabs.map(function (t) {
+        return '<button type="button" class="chip ' + (t.id === state.setTab ? 'active' : '') + '" role="tab" aria-selected="' + (t.id === state.setTab) + '" data-settab="' + t.id + '">' + esc(t.label) + '</button>';
+      }).join('') + '</div></div><div class="panel-body" id="config-form">' + tabs.map(function (t) {
+        return '<div class="form-grid" data-setpane="' + t.id + '"' + (t.id === state.setTab ? '' : ' hidden') + '>' + t.fields + (extra[t.id] || '') + '</div>';
+      }).join('') + '</div></div>';
   }
 
-  // The home page no longer uses a banner image; its row stays in the Sheet untouched but is not offered for editing.
-  var RETIRED_SETTINGS = ['hero_image_url'];
+  // Kept in the Sheet untouched, but not offered here: the old banner image and Google Form link are no longer
+  // used by the website; the phone number for dialing is worked out from the number as displayed; the
+  // facilitator nicknames are edited in the Team screen.
+  var RETIRED_SETTINGS = ['hero_image_url', 'google_form_url', 'contact_phone', 'facilitators'];
   // Clearer wording for settings whose label in older Sheets describes the previous design.
   var SETTING_LABELS = {
     hero_title: 'Home page headline (leave empty to use “Growing Together. Leading with Purpose.”)',
-    hero_subtitle: 'Home page text under the headline (leave empty to use the standard text)'
+    hero_subtitle: 'Home page text under the headline (leave empty to use the standard text)',
+    contact_phone_display: 'Phone number, written the way you want it shown (for example 0919 405 4061)'
   };
+  function slidesSection() { return state.data.sections.filter(function (x) { return x.type === 'slides'; })[0] || null; }
 
   /* ---------- Admins & Security ---------- */
   function vAdmins() {
     var rows = state.data.admins.map(function (a) {
-      return '<tr><td><div class="title">' + esc(a.email) + '</div><div class="sub">' + esc(a.name) + '</div></td><td>' + esc(a.role) + '</td>' +
+      var owner = String(a.role) === 'Owner', editor = String(a.role).toLowerCase() === 'editor';
+      return '<tr><td><div class="title">' + esc(a.email) + '</div><div class="sub">' + esc(a.name) + '</div></td><td data-label="Role">' + esc(owner ? 'Owner' : editor ? 'Editor' : 'Admin') +
+        (owner ? '' : ' <button type="button" class="btn btn-ghost btn-sm" data-act="role-admin" data-id="' + esc(a.email) + '" data-busy="Saving…">' + (editor ? 'Make admin' : 'Make editor') + '</button>') + '</td>' +
         '<td>' + (String(a.active).toLowerCase() === 'no' ? '<span class="badge gray">Disabled</span>' : '<span class="badge">Active</span>') + '</td>' +
-        '<td data-label="Own PIN">' + (a.hasPin ? '<span class="badge">' + icon('key') + ' Has a PIN</span>' : '<span class="badge gray">None</span>') +
-        ' <button type="button" class="btn btn-ghost btn-sm" data-act="set-pin" data-id="' + esc(a.email) + '">' + (a.hasPin ? 'Change' : 'Set PIN') + '</button></td>' +
+        '<td data-label="Personal PIN">' + (a.hasPin ? '<span class="badge">' + icon('key') + ' Has one</span>' : '<span class="badge gray">None</span>') +
+        ' <button type="button" class="btn btn-ghost btn-sm" data-act="set-pin" data-id="' + esc(a.email) + '">' + (a.hasPin ? 'Change personal PIN' : 'Set personal PIN') + '</button></td>' +
         '<td class="actions-cell"><button type="button" class="btn btn-ghost btn-sm" data-act="toggle-admin" data-id="' + esc(a.email) + '" data-busy="Saving…">' + (String(a.active).toLowerCase() === 'no' ? 'Enable' : 'Disable') + '</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-act="remove-admin" data-id="' + esc(a.email) + '" style="color:var(--danger)">Remove</button></td></tr>';
     }).join('');
-    return pageHead('Admins &amp; Security', 'Who can open this dashboard, and the fallback PIN.') +
-      '<div class="panel"><div class="panel-head"><h2>Google accounts with access</h2></div>' +
-      '<div class="table-wrap"><table class="data"><thead><tr><th>Account</th><th>Role</th><th>Status</th><th>Own PIN</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>' +
+    return pageHead('Admins &amp; Security', 'Who can open this dashboard, what each person may do, and the shared PIN.') +
+      '<div class="panel"><div class="panel-head"><h2>People with access</h2></div>' +
+      '<div class="table-wrap"><table class="data"><thead><tr><th>Account</th><th>Role</th><th>Status</th><th>Personal PIN</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="5">No admins listed. The script owner always has access.</td></tr>') + '</tbody></table></div>' +
       '<div class="panel-body" style="border-top:1px solid var(--line)"><form id="admin-form" class="form-grid">' +
-      fld('email', 'Google account email', '', { type: 'email', required: true }) + fld('name', 'Name', '', { max: 120 }) +
+      fld('email', 'Email', '', { type: 'email', required: true }) + fld('name', 'Name', '', { max: 120 }) +
+      fld('role', 'Role', 'Admin', { type: 'select', options: [['Admin', 'Admin — can do everything'], ['Editor', 'Editor — posts and answers inquiries; no settings, admins or PINs']] }) +
       '<div class="full"><button type="submit" class="btn btn-sm" id="admin-add" data-busy="Adding…">+ Add admin</button></div></form>' +
-      '<p class="note" style="margin:1rem 0 0">Google sign-in is recognised automatically for the script owner and for accounts in the same Google Workspace. Other admins (for example personal Gmail accounts) sign in with a PIN. Give each person a PIN of their own with “Set PIN”: the dashboard then knows who is signed in, greets them by name and records their changes under their name. To stop one person’s access, click Disable or Remove; nobody else’s PIN changes.</p></div></div>' +
+      '<p class="note" style="margin:1rem 0 0">Google sign-in is recognised automatically for the script owner and for accounts in the same Google Workspace. Other admins (for example personal Gmail accounts) sign in with a PIN. Give each person a PIN of their own with “Set personal PIN”: the dashboard then knows who is signed in, greets them by name and records their changes under their name. To stop one person’s access, click Disable or Remove; nobody else’s PIN changes. An Editor can post events and content, answer inquiries and write contracts, but cannot open Site Settings or this screen, change PINs, or delete a contract.</p></div></div>' +
       '<div class="panel"><div class="panel-head"><h2>Shared PIN</h2></div><div class="panel-body"><form id="pin-form" class="form-grid" autocomplete="off">' +
-      fld('newPin', 'New PIN (6–32 letters or digits)', '', { type: 'password', required: true, max: 32 }) +
-      fld('confirmPin', 'Repeat new PIN', '', { type: 'password', required: true, max: 32 }) +
-      '<div class="full"><button type="submit" class="btn btn-sm" id="pin-save" data-busy="Updating…">Update PIN</button></div></form>' +
-      '<p class="note" style="margin:1rem 0 0">The PIN is stored in the script’s properties, not in the spreadsheet. Five wrong attempts lock PIN sign-in for 15 minutes. Anyone who knows this shared PIN can sign in, so once everyone has a PIN of their own, change this one and keep it to yourself.</p></div></div>' +
+      fld('newPin', 'New shared PIN (6–32 letters or digits)', '', { type: 'password', required: true, max: 32 }) +
+      fld('confirmPin', 'Repeat new shared PIN', '', { type: 'password', required: true, max: 32 }) +
+      '<div class="full"><button type="submit" class="btn btn-sm" id="pin-save" data-busy="Updating…">Update shared PIN</button></div></form>' +
+      '<p class="note" style="margin:1rem 0 0">The shared PIN opens the dashboard as a full admin without saying who you are. It is stored in the script’s properties, not in the spreadsheet. Five wrong attempts lock PIN sign-in for 15 minutes. Anyone who knows this shared PIN can sign in, so once everyone has a PIN of their own, change this one and keep it to yourself.</p></div></div>' +
       activityPanel();
   }
   function activityPanel() {
-    var log = (state.data.activity || []).slice(0, 80);
-    var rows = log.map(function (l) {
+    var all = state.data.activity || [], names = [];
+    all.forEach(function (l) { if (l.who && names.indexOf(l.who) === -1) names.push(l.who); });
+    var log = all.filter(function (l) { return (!state.logWho || l.who === state.logWho) && (!state.logKind || logKind(l.action) === state.logKind); });
+    var rows = log.slice(0, state.logShown).map(function (l) {
       return '<tr><td data-label="When">' + esc(when(l.time)) + '</td><td data-label="Who">' + esc(l.who) + '</td><td data-label="What">' + esc(l.action) + '</td><td data-label="Item">' + esc(l.item) + '</td></tr>';
     }).join('');
-    return '<div class="panel" id="activity"><div class="panel-head"><h2>' + icon('history') + ' Recent activity</h2>' +
-      '<button type="button" class="btn btn-outline btn-sm" data-act="refresh" data-busy="Refreshing…">Refresh</button></div>' +
-      (rows ? '<div class="table-wrap" tabindex="0" role="region" aria-label="Recent activity, newest first"><table class="data log"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Item</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-        : '<div class="panel-body"><div class="empty">Nothing recorded yet. Changes made in the dashboard will be listed here with the name of who made them.</div></div>') +
+    var pick = function (id, label, value, options) {
+      return '<label class="sr-only" for="' + id + '">' + label + '</label><select id="' + id + '" data-logf="' + id + '">' + options.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === value ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+    };
+    return '<div class="panel" id="activity"><div class="panel-head"><h2>' + icon('history') + ' Recent activity</h2><div class="log-filters">' +
+      pick('log-who', 'Show activity by', state.logWho, [['', 'Everyone']].concat(names.map(function (n) { return [n, n]; }))) +
+      pick('log-kind', 'Show this kind of activity', state.logKind, LOG_KINDS) + '</div></div>' +
+      (rows ? '<div class="table-wrap" tabindex="0" role="region" aria-label="Recent activity, newest first"><table class="data log"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Item</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        (log.length > state.logShown ? '<div class="panel-body" style="text-align:center"><button type="button" class="btn btn-outline btn-sm" data-act="log-more">Show 20 more (' + (log.length - state.logShown) + ' left)</button></div>' : '')
+        : '<div class="panel-body"><div class="empty">' + (all.length ? 'Nothing matches this filter.' : 'Nothing recorded yet. Changes made in the dashboard will be listed here with the name of who made them.') + '</div></div>') +
       '<div class="panel-body" style="border-top:1px solid var(--line)"><p class="note" style="margin:0">Changes made with the shared PIN appear as “' + esc((state.me && state.me.method === 'pin' && !state.me.personal ? state.me.email : 'PIN admin')) + '”. The full record is in the “Activity_Log” tab of your Google Sheet.</p></div></div>';
   }
   /** Small window for giving one admin a PIN of their own (or taking it away). */
@@ -5496,8 +5888,8 @@ function snbStartAdmin() {
     if (!sub) return;
     // Booking decisions go through a window that shows the email first.
     if (sub.type !== 'story' && (action === 'approve' || action === 'reject' || action === 'cancel')) { statusEditor(sub, action); return; }
-    var ask = action === 'delete' ? SNB.confirm('Delete submission?', 'This permanently removes the submission from the sheet.', 'Delete', true)
-      : action === 'approve' && sub.type !== 'story' ? SNB.confirm('Approve and publish?', 'This adds “' + (sub.title || sub.organization) + '” to the public calendar as a confirmed activity. Contact details are not published.', 'Approve & publish')
+    if (action === 'delete') { deleteWithUndo(state.data.submissions, 'id', id, sub.type === 'story' ? 'Story' : 'Inquiry', function () { return api('adminModerate', id, 'delete', ''); }); return; }
+    var ask = action === 'approve' && sub.type !== 'story' ? SNB.confirm('Approve and publish?', 'This adds “' + (sub.title || sub.organization) + '” to the public calendar as a confirmed activity. Contact details are not published.', 'Approve & publish')
       : Promise.resolve(true);
     ask.then(function (ok) {
       if (!ok) return;
@@ -5513,11 +5905,26 @@ function snbStartAdmin() {
   }
 
   root.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-view],[data-act],[data-mod],[data-qtab],[data-contab],[data-ptype],[data-spage],[data-listview]');
+    var t = e.target.closest('[data-view],[data-act],[data-mod],[data-qtab],[data-contab],[data-ptype],[data-spage],[data-listview],[data-settab]');
     if (!t) return;
     var a = function (n) { return t.getAttribute(n); };
     var id = a('data-id');
-    if (t.hasAttribute('data-view')) { state.view = a('data-view'); renderView(); window.scrollTo(0, 0); return; }
+    if (t.hasAttribute('data-view')) {
+      var goTo = a('data-view');
+      leaveOk().then(function (ok) {
+        if (!ok) return;
+        if (state.view === 'search' || state.q) { state.q = ''; var qb = document.getElementById('q'); if (qb) qb.value = ''; }
+        state.view = goTo; renderView(); window.scrollTo(0, 0);
+      });
+      return;
+    }
+    if (t.hasAttribute('data-settab')) {
+      // Only shows another group: every tab stays in the page, so one Save keeps what was typed on all of them.
+      state.setTab = a('data-settab');
+      document.querySelectorAll('[data-setpane]').forEach(function (p) { p.hidden = p.getAttribute('data-setpane') !== state.setTab; });
+      document.querySelectorAll('[data-settab]').forEach(function (b) { var on = b.getAttribute('data-settab') === state.setTab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
+      return;
+    }
     if (t.hasAttribute('data-qtab')) { state.queueTab = a('data-qtab'); renderView(); return; }
     if (t.hasAttribute('data-contab')) { state.conTab = a('data-contab'); renderView(); return; }
     if (/-contract$/.test(a('data-act') || '')) { contractAction(t, a('data-act'), id); return; }
@@ -5535,27 +5942,48 @@ function snbStartAdmin() {
     if (t.hasAttribute('data-mod')) { moderate(t, a('data-mod'), id); return; }
 
     switch (a('data-act')) {
+      case 'menu': {
+        var sideEl = document.getElementById('side'), isOpen = sideEl.classList.toggle('open');
+        t.setAttribute('aria-expanded', isOpen);
+        if (isOpen) { var firstNav = sideEl.querySelector('[data-view]'); if (firstNav) firstNav.focus(); }
+        break;
+      }
+      case 'retention': retentionReview(); break;
+      case 'retention-unkeep':
+        api('adminRetentionKeep', id, false).then(function (res) { replaceIn(state.data.submissions, 'id', res.submission); state.data.retention = res.retention; render(); SNB.toast('This record follows the retention rules again.'); }).catch(fail);
+        break;
+      case 'log-more': { state.logShown += 20; var yLog = window.scrollY; renderView(); window.scrollTo(0, yLog); break; }
+      case 'open-sub': {
+        var found = state.data.submissions.filter(function (x) { return x.id === id; })[0];
+        if (!found) break;
+        state.q = ''; var qBox = document.getElementById('q'); if (qBox) qBox.value = '';
+        state.view = 'queue'; state.queueTab = found.status; renderView();
+        var card = document.getElementById('sub-' + id);
+        if (card) { card.scrollIntoView({ block: 'center' }); card.classList.add('flash'); }
+        break;
+      }
+      case 'role-admin': {
+        var person = state.data.admins.filter(function (x) { return x.email === id; })[0];
+        var toRole = String(person.role).toLowerCase() === 'editor' ? 'Admin' : 'Editor';
+        SNB.withButton(t, api('adminSaveAdmin', { email: person.email, name: person.name, role: toRole, active: person.active })).then(function (saved) {
+          replaceIn(state.data.admins, 'email', saved); renderView();
+          SNB.toast((saved.name || saved.email) + ' is now ' + (saved.role === 'Editor' ? 'an Editor: can post and answer inquiries, but not change settings, admins or PINs.' : 'an Admin: can do everything.'));
+        }).catch(fail);
+        break;
+      }
       case 'logout':
+        flushDeletes();
         SNB.call('adminLogout', state.token).catch(function () {});
         clearToken();
         showLogin('You have signed out.');
         break;
       case 'set-pin': personalPinEditor(id); break;
       case 'export-inquiries': exportInquiries(); break;
-      case 'refresh':
-        SNB.withButton(t, load()).then(function () { SNB.toast('Data refreshed.'); }).catch(fail);
-        break;
       case 'new-event':
         eventEditor({ type: 'event', status: 'Published', gallery: [] });
         break;
       case 'edit-event':
         eventEditor(state.data.posts.filter(function (p) { return p.id === id; })[0]);
-        break;
-      case 'go-queue':
-        state.view = 'queue'; renderView(); window.scrollTo(0, 0);
-        break;
-      case 'go-pages':
-        state.view = 'pages'; renderView(); window.scrollTo(0, 0);
         break;
       case 'new-post':
         postEditor({ type: a('data-type') || 'announcement', status: 'Draft', date: '', gallery: [] });
@@ -5575,11 +6003,13 @@ function snbStartAdmin() {
         break;
       }
       case 'delete-post':
-        SNB.confirm('Delete this item?', 'It will be removed from the website and the sheet.', 'Delete', true).then(function (ok) {
-          if (!ok) return;
-          return api('adminDeletePost', id).then(function () { removeFrom(state.data.posts, 'id', id); render(); SNB.toast('Item deleted.'); });
-        }).catch(fail);
+      {
+        var gone = state.data.posts.filter(function (p) { return p.id === id; })[0];
+        if (!gone) break;
+        var really = gone.type === 'program' ? SNB.confirm('Delete this program?', 'The Contact page, the footer and the service pages list your programs. To take it off the website for a while, use “Unpublish” instead.', 'Delete the program', true) : Promise.resolve(true);
+        really.then(function (ok) { if (ok) deleteWithUndo(state.data.posts, 'id', id, TYPE_LABELS[gone.type] || 'Item', function () { return api('adminDeletePost', id); }); });
         break;
+      }
       case 'new-section': {
         var max = 0;
         state.data.sections.forEach(function (s) { if (s.page === state.secPage) max = Math.max(max, s.order); });
@@ -5599,17 +6029,27 @@ function snbStartAdmin() {
         break;
       }
       case 'delete-section':
-        SNB.confirm('Delete this section?', 'Its text and items will be removed. To take it off the site temporarily, use Hide instead.', 'Delete', true).then(function (ok) {
-          if (!ok) return;
-          return api('adminDeleteSection', id).then(function () { removeFrom(state.data.sections, 'id', id); render(); SNB.toast('Section deleted.'); });
-        }).catch(fail);
+        deleteWithUndo(state.data.sections, 'id', id, 'Section', function () { return api('adminDeleteSection', id); });
         break;
       case 'save-config': {
         var vals = {};
         document.querySelectorAll('#config-form [data-cfg]').forEach(function (el) { vals[el.getAttribute('data-cfg')] = el.value.trim(); });
-        SNB.withButton(t, api('adminSaveConfig', vals)).then(function (res) {
-          state.data.config = res.config; renderView();
-          SNB.toast(res.updated ? res.updated + ' setting(s) updated.' : 'No changes to save.', res.updated ? 'success' : 'info');
+        // The number a phone dials is worked out from the number as displayed, so it is typed only once.
+        if (vals.contact_phone_display !== undefined && state.data.config.some(function (c) { return c.key === 'contact_phone'; })) vals.contact_phone = phoneForDialing(vals.contact_phone_display);
+        var bad = ['retention_inquiries_months', 'retention_rejected_stories_days', 'stories_archive_months'].filter(function (k) { return vals[k] && !/^[1-9]\d{0,3}$/.test(vals[k]); })[0];
+        if (bad) { SNB.toast('“' + bad.replace(/_/g, ' ') + '” must be a whole number, or empty to switch it off.', 'error'); break; }
+        var slidesBox = document.getElementById('f-slidesUrl'), deck = slidesSection(), newLink = slidesBox ? slidesBox.value.trim() : '';
+        if (slidesBox && newLink && !/^https:\/\/docs\.google\.com\/presentation\/d\//.test(newLink)) { SNB.toast('Paste the full Google Slides link (it starts with https://docs.google.com/presentation/d/).', 'error'); break; }
+        var slidesChanged = slidesBox && deck && newLink !== String(deck.linkUrl || '');
+        SNB.withButton(t, api('adminSaveConfig', vals).then(function (res) {
+          state.data.config = res.config;
+          if (!slidesChanged) return res.updated;
+          return api('adminSaveSection', Object.assign({}, deck, { linkUrl: newLink })).then(function (saved) { replaceIn(state.data.sections, 'id', saved); return res.updated + 1; });
+        })).then(function (n) {
+          return api('adminGetData').then(function (data) { state.data = data; state.me = data.me; return n; }, function () { return n; });
+        }).then(function (n) {
+          render();
+          SNB.toast(n ? plural(n, 'setting', 'settings') + ' updated.' : 'No changes to save.', n ? 'success' : 'info');
         }).catch(fail);
         break;
       }
@@ -5630,27 +6070,43 @@ function snbStartAdmin() {
     }
   });
 
+  /* search box and activity filters */
+  root.addEventListener('input', function (e) {
+    if (e.target.id !== 'q') return;
+    state.q = e.target.value;
+    if (state.q.trim().length >= 2) { if (state.view !== 'search') state.prevView = state.view; state.view = 'search'; }
+    else if (state.view === 'search') state.view = state.prevView || 'overview';
+    else return;
+    renderView();
+  });
+  root.addEventListener('change', function (e) {
+    var f = e.target.getAttribute && e.target.getAttribute('data-logf');
+    if (!f) return;
+    if (f === 'log-who') state.logWho = e.target.value; else state.logKind = e.target.value;
+    state.logShown = 20;
+    var y = window.scrollY; renderView(); window.scrollTo(0, y);
+    var again = document.getElementById(f); if (again) again.focus();
+  });
+
   root.addEventListener('submit', function (e) {
     if (e.target.id === 'admin-form') {
       e.preventDefault();
       var v = values(e.target);
-      SNB.withButton(document.getElementById('admin-add'), api('adminSaveAdmin', { email: v.email, name: v.name, role: 'Admin', active: 'yes' })).then(function (saved) {
+      SNB.withButton(document.getElementById('admin-add'), api('adminSaveAdmin', { email: v.email, name: v.name, role: v.role === 'Editor' ? 'Editor' : 'Admin', active: 'yes' })).then(function (saved) {
         replaceIn(state.data.admins, 'email', saved); renderView(); SNB.toast('Admin added.');
       }).catch(fail);
-    } else if (e.target.id === 'slides-form') {
+    } else if (e.target.id === 'fac-form') {
       e.preventDefault();
-      var link = values(e.target).slidesUrl;
-      if (link && !/^https:\/\/docs\.google\.com\/presentation\/d\//.test(link)) { SNB.toast('Paste the full Google Slides link (it starts with https://docs.google.com/presentation/d/).', 'error'); return; }
-      var copy = Object.assign({}, slidesSection(), { linkUrl: link });
-      SNB.withButton(document.getElementById('slides-save'), api('adminSaveSection', copy)).then(function (saved) {
-        replaceIn(state.data.sections, 'id', saved); renderView(); SNB.toast('Presentation link saved.');
+      var names = document.getElementById('fac-list').value.split(/\n/).map(function (n) { return n.trim(); }).filter(Boolean).join('\n');
+      SNB.withButton(document.getElementById('fac-save'), api('adminSaveConfig', { facilitators: names })).then(function (res) {
+        state.data.config = res.config; renderView(); SNB.toast('Names saved. They are ready to tick in the event form.');
       }).catch(fail);
     } else if (e.target.id === 'pin-form') {
       e.preventDefault();
       var p = values(e.target);
       if (p.newPin !== p.confirmPin) { SNB.toast('The two PINs do not match.', 'error'); return; }
       SNB.withButton(document.getElementById('pin-save'), api('adminChangePin', p.newPin)).then(function () {
-        e.target.reset(); SNB.toast('PIN updated.');
+        e.target.reset(); SNB.toast('Shared PIN updated.');
       }).catch(fail);
     }
   });
