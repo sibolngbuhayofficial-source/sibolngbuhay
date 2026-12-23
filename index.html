@@ -1598,6 +1598,56 @@ table.log td { font-size: .88rem; }
   #print-root .pd-table thead { display: table-header-group; }
   #print-root .pd-table tfoot { display: table-row-group; }
 }
+/* ===================== service contract, version 2: on the letterhead =====================
+   Built from the same blocks as the program proposal (.pd-…), without a cover page. Contracts sent
+   before this layout existed keep the .contract-doc rules further up, unchanged. */
+.cdoc2 { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; max-width: 860px; overflow-wrap: anywhere; }
+.cdoc2 .pd-foot { padding-bottom: 1.4rem; }
+.cd2-title { margin: 0 0 1.6rem; padding: 1.1rem 1.3rem; border-left: 5px solid #056839; background: #f1f7f3; border-radius: 0 12px 12px 0; }
+.cd2-kind { margin: 0 0 .2rem; text-transform: uppercase; letter-spacing: .16em; font-size: .78rem; font-weight: 700; color: #056839; }
+.cd2-title h1 { margin: 0; font-size: clamp(1.35rem, 3.2vw, 1.8rem); line-height: 1.2; color: #14251c; }
+.cd2-meta { margin: .9rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem 2rem; }
+.cd2-meta dt { text-transform: uppercase; letter-spacing: .08em; font-size: .68rem; font-weight: 700; color: #4d5c54; }
+.cd2-meta dd { margin: .1rem 0 0; font-weight: 600; color: #14251c; }
+.cdoc2 .cd-parties, .cdoc2 .cd-sign { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.cdoc2 .cd-parties > div, .cdoc2 .cd-sign > div { border: 1px solid #dfe7e1; border-radius: 12px; padding: .9rem 1rem; display: grid; gap: .15rem; align-content: start; background: #f8faf9; }
+.cdoc2 .cd-parties span, .cdoc2 .cd-sign span { font-size: .88rem; color: #4d5c54; }
+.cdoc2 .cd-label { text-transform: uppercase; letter-spacing: .07em; font-size: .72rem !important; font-weight: 700; color: #056839 !important; }
+.cdoc2 .cd-blank { color: #8a5a00; background: #fff4d6; border-radius: 4px; padding: 0 .3rem; font-weight: 500; font-style: italic; }
+.cdoc2 .cd-list, .cdoc2 .cd-terms { margin: 0; padding-left: 1.3rem; display: grid; gap: .55rem; }
+.cdoc2 .cd-list li, .cdoc2 .cd-terms li { margin: 0; }
+.cdoc2 .cd-scroll { overflow-x: auto; }
+.cdoc2 .cd-signed, .cdoc2 .cd-unsigned { margin: .7rem 0 0; padding-top: .6rem; border-top: 1px dashed #c9d3cd; font-size: .86rem; }
+.cdoc2 .cd-signed { color: #056839; }
+.cdoc2 .cd-unsigned { color: #4d5c54; font-style: italic; }
+.cdoc2 .cd-finger { margin: 1.2rem 0 0; font-size: .72rem; color: #4d5c54; font-family: Consolas, Menlo, monospace; }
+.cdoc2 .pd-sub { margin-top: 1rem; }
+.con-pv-doc .pd-sheet > tbody > tr > td { padding: 0 1.2rem 1rem; }
+.con-pv-doc .pd-head, .con-pv-doc .pd-foot { margin-left: 1.2rem; margin-right: 1.2rem; }
+.con-pv-doc .cdoc2 { border: 0; border-radius: 0; box-shadow: none; }
+.con-pv-doc .cdoc2 .cd-parties, .con-pv-doc .cdoc2 .cd-sign { grid-template-columns: 1fr; }
+@media screen and (max-width: 640px) { .cdoc2 .cd-parties, .cdoc2 .cd-sign { grid-template-columns: 1fr; } .cd2-title { padding: .9rem 1rem; } }
+@media print {
+  /* On the client's page the contract sits inside the website's page frame. For printing, the frame becomes
+     plain full-width blocks and nothing is animated, so the sheets match the dashboard's print of the same contract. */
+  .site:has(.contract-page) { display: block !important; min-height: 0 !important; }
+  main:has(.contract-page) { display: block !important; flex: none !important; animation: none !important; transform: none !important; opacity: 1 !important; }
+  .contract-page, .contract-page .wrap { display: block !important; margin: 0 !important; }
+  .cdoc2 .cd-terms, .cdoc2 .cd-list { display: block; }
+  .cdoc2 .cd-terms li, .cdoc2 .cd-list li { margin: 0 0 .55rem; }
+  .contract-page .wrap { max-width: none !important; width: auto !important; padding: 0 !important; }
+  .cdoc2 { border: 0; border-radius: 0; max-width: none; margin: 0; box-shadow: none; overflow: visible; font-size: 10.5pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cdoc2 .pd-sheet > tbody > tr > td { padding: 0; }
+  .cdoc2 .pd-head { margin: 0 0 6mm; padding: 0 0 3mm; }
+  .cdoc2 .pd-foot { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 2.5mm 0 0; background: #fff; font-size: 7.5pt; }
+  .cdoc2 .pd-foot-space { display: block; height: 13mm; }
+  .cdoc2 .cd-scroll { overflow: visible; }
+  .cdoc2 .pd-sec h2, .cdoc2 .pd-sub h3 { break-after: avoid; page-break-after: avoid; }
+  .cdoc2 .cd-terms li, .cdoc2 .pd-table tr, .cdoc2 .pd-facts tr, .cdoc2 .cd-sign > div, .cdoc2 .cd-parties > div, .cdoc2 .cd2-title { break-inside: avoid; page-break-inside: avoid; }
+  .cdoc2 .pd-table thead { display: table-header-group; }
+  .cdoc2 .pd-table tfoot { display: table-row-group; }
+}
+/* The page setup (A4, margins, page numbers) for a contract opened by a client is added by the page itself while that contract is on screen; a named page on the document forced an extra sheet. */
 </style>
 
 <style>
@@ -1904,7 +1954,13 @@ var SNB = (function () {
   function mapUrl(place) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(place || '').trim()); }
   function mapEmbedUrl(place) { return 'https://www.google.com/maps?q=' + encodeURIComponent(String(place || '').trim()) + '&output=embed'; }
 
-  /* ---------- service proposal & contract: one drawing used by the client's page and the dashboard preview ---------- */
+  /* ---------- service contract: one drawing used by the client's page and the dashboard preview ----------
+   * Two versions. Contracts sent before program proposals existed carry no version number: they are drawn by
+   * contractDocV1 below, untouched, with the title, layout and headings the client read and signed. Everything
+   * saved or sent since is version 2 (contractDocV2): a "Service Contract" on the organization's letterhead,
+   * in the same family as the program proposal but without a cover page. The letterhead details come from the
+   * contract itself (stored when it was sent), so a signed copy does not change when Site Settings do.
+   */
   function peso(n) {
     var v = Math.round(Number(n || 0) * 100) / 100, s = Math.abs(v).toFixed(2).split('.');
     return (v < 0 ? '−' : '') + '₱' + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + s[1];
@@ -1916,7 +1972,17 @@ var SNB = (function () {
     catch (err) { return d.toISOString(); }
   }
   /** `c` is a contract as the server returns it (see contractOut_ in Code.gs). Every value is escaped. */
-  function contractDoc(c) {
+  // A letterhead logo that cannot be loaded is replaced by the site icon when the page has one, and
+  // otherwise left out, so an official document never shows a broken-image mark.
+  document.addEventListener('error', function (e) {
+    var im = e.target;
+    if (!im || im.tagName !== 'IMG' || !im.closest || !im.closest('.pdoc')) return;
+    var link = document.querySelector('link[rel="icon"][href^="data:image"]'), spare = link ? link.getAttribute('href') : '';
+    if (spare && im.getAttribute('src') !== spare) im.src = spare; else im.remove();
+  }, true);
+  function contractIsV2(c) { return Number(((c || {}).data || {}).docVersion) >= 2; }
+  function contractDoc(c) { return contractIsV2(c) ? contractDocV2(c) : contractDocV1(c); }
+  function contractDocV1(c) {
     var d = c.data || {}, blank = '<span class="cd-blank">to be filled in</span>';
     var v = function (x) { return x ? esc(x) : blank; };
     var when = d.date ? fmtDate(d.date) + (d.endDate ? ' to ' + fmtDate(d.endDate) : '') : '';
@@ -1952,9 +2018,52 @@ var SNB = (function () {
       (signed && c.fingerprint ? '<p class="cd-finger">Document fingerprint: ' + esc(c.fingerprint) + '</p>' : '') +
       '</article>';
   }
+  function contractDocV2(c) {
+    var d = c.data || {}, b = d.brand || {}, blank = '<span class="cd-blank">to be filled in</span>';
+    var v = function (x) { return x ? esc(x) : blank; };
+    var short = function (url) { return String(url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''); };
+    var when = d.date ? fmtDate(d.date) + (d.endDate ? ' to ' + fmtDate(d.endDate) : '') : '';
+    var name = b.name || 'Sibol ng Buhay', logo = photoUrl(b.logo) || (/^data:image\//.test(b.logo || '') ? b.logo : ''), ref = String(c.id || '').toUpperCase();
+    var n = 0, sec = function (title, body, cls) { return '<section class="pd-sec' + (cls ? ' ' + cls : '') + '"><h2><span>' + (++n) + '</span>' + title + '</h2>' + body + '</section>'; };
+    var meta = function (label, value) { return value ? '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>' : ''; };
+    var fact = function (label, value) { return value ? '<tr><th scope="row">' + label + '</th><td>' + value + '</td></tr>' : ''; };
+    var contact = function (email, phone) { return [email ? 'Email: ' + esc(email) : '', phone ? 'Phone: ' + esc(phone) : ''].filter(String).join(' &nbsp;|&nbsp; '); };
+    var para = function (text) { return String(text || '').split(/\n{2,}/).map(function (x) { return x.trim() ? '<p>' + esc(x.trim()).replace(/\n/g, '<br>') + '</p>' : ''; }).join(''); };
+    var signed = c.status === 'Signed';
+    var head = '<div class="pd-head">' + (logo ? '<img src="' + esc(logo) + '" alt="' + esc(name) + ' logo" referrerpolicy="no-referrer">' : '') +
+      '<div class="pd-org"><strong>' + esc(name) + '</strong>' + (b.tagline ? '<span>' + esc(b.tagline) + '</span>' : '') + '</div><div class="pd-ref">' + esc(ref) + '</div></div>';
+    var foot = '<div class="pd-foot">' + [b.email, short(b.site), short(b.facebook), b.phone, b.address].filter(String).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
+    var title = '<header class="cd2-title"><p class="cd2-kind">Service Contract</p><h1>' + v(c.title) + '</h1>' +
+      '<dl class="cd2-meta">' + meta('Contract no.', esc(ref)) + meta('Date sent', d.sentOn ? fmtDate(d.sentOn) : '') + meta('Open for signing until', c.validUntil ? fmtDate(c.validUntil) : '') +
+      meta('Based on proposal', esc(d.proposalRef)) + '</dl></header>';
+    var parties = '<div class="cd-parties"><div><span class="cd-label">Service provider</span><strong>' + esc(name) + '</strong><span>Represented by ' + v(d.repName) + (d.repTitle ? ', ' + esc(d.repTitle) : '') + '</span></div>' +
+      '<div><span class="cd-label">Client</span><strong>' + v(c.organization) + '</strong><span>Represented by ' + v(c.clientName) + (c.clientPosition ? ', ' + esc(c.clientPosition) : '') + '</span></div></div>';
+    var objectives = (d.objectives || []).map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('');
+    var modules = (d.modules || []).map(function (m) { return '<tr><td>' + esc(m[0]) + '</td><td>' + esc(m[1]) + '</td><td>' + esc(m[2]) + '</td></tr>'; }).join('');
+    var scope = '<table class="pd-facts"><tbody>' + fact('Project title', v(c.title)) + fact('Theme', esc(d.theme)) + fact('Target audience', esc(d.audience)) + fact('Date', when || blank) +
+      fact('Time', esc(d.time)) + fact('Venue', esc(d.venue)) + fact('Estimated participants', esc(d.participants)) + '</tbody></table>' + para(d.overview) +
+      (objectives ? '<div class="pd-sub"><h3>Program objectives</h3><ol class="cd-list">' + objectives + '</ol></div>' : '') +
+      (modules ? '<div class="pd-sub"><h3>Modules and activities</h3><div class="cd-scroll"><table class="pd-table"><thead><tr><th scope="col">Module</th><th scope="col">Activity</th><th scope="col">Focus</th></tr></thead><tbody>' + modules + '</tbody></table></div></div>' : '');
+    var quote = (d.quote || []).map(function (q) { return '<tr><td>' + esc(q.desc) + '</td><td>' + esc(q.unit) + '</td><td class="num">' + peso(q.amount) + '</td></tr>'; }).join('');
+    var money = '<div class="cd-scroll"><table class="pd-table pd-money"><thead><tr><th scope="col">Description</th><th scope="col">Quantity / unit</th><th scope="col" class="num">Amount</th></tr></thead><tbody>' +
+      (quote || '<tr><td colspan="3">' + blank + '</td></tr>') + '</tbody><tfoot><tr class="pd-grand"><th scope="row" colspan="2">Grand total</th><td class="num">' + peso(c.total) + '</td></tr></tfoot></table></div>';
+    var terms = '<ol class="cd-terms">' + (d.termsList || []).map(function (t) { return '<li><strong>' + esc(t.title) + '.</strong> ' + esc(t.text).replace(/\n/g, '<br>') + '</li>'; }).join('') + '</ol>';
+    var signs = '<div class="cd-sign"><div><span class="cd-label">For the Client</span><strong>' + v(signed ? c.signedName : c.clientName) + '</strong>' +
+      '<span>' + [esc(signed ? c.signedPosition : c.clientPosition), esc(c.organization)].filter(String).join(', ') + '</span>' +
+      (contact(c.clientEmail, c.clientPhone) ? '<span>' + contact(c.clientEmail, c.clientPhone) + '</span>' : '') +
+      (signed ? '<p class="cd-signed">Signed electronically by <b>' + esc(c.signedName) + '</b><br>' + esc(stamp(c.signedAt)) + '</p>' : '<p class="cd-unsigned">Not yet signed</p>') + '</div>' +
+      '<div><span class="cd-label">For ' + esc(name) + '</span><strong>' + v(d.repName) + '</strong><span>' + [esc(d.repTitle), esc(name)].filter(String).join(', ') + '</span>' +
+      (contact(d.repEmail, d.repPhone) ? '<span>' + contact(d.repEmail, d.repPhone) + '</span>' : '') +
+      (c.sentAt ? '<p class="cd-signed">Issued electronically by <b>' + esc(name) + '</b><br>' + esc(stamp(c.sentAt)) + '</p>' : '<p class="cd-unsigned">Not yet sent</p>') + '</div></div>' +
+      (signed && c.fingerprint ? '<p class="cd-finger">Document fingerprint: ' + esc(c.fingerprint) + '</p>' : '');
+    return '<article class="pdoc cdoc2 hl-' + (b.header === 'center' ? 'center' : 'left') + ' fl-' + (b.footer === 'line' ? 'line' : 'columns') + '" aria-label="Service contract">' +
+      '<table class="pd-sheet" role="presentation"><thead><tr><td>' + head + '</td></tr></thead><tfoot><tr><td><div class="pd-foot-space" aria-hidden="true"></div></td></tr></tfoot>' +
+      '<tbody><tr><td>' + title + sec('Parties', parties) + sec('Scope of services', scope) + sec('Financial Quotation', money) + sec('Terms of Agreement', terms) + sec('Signatures', signs, 'cd2-signs') +
+      '</td></tr></tbody></table>' + foot + '</article>';
+  }
 
   return {
-    contractDoc: contractDoc, peso: peso,
+    contractDoc: contractDoc, contractIsV2: contractIsV2, peso: peso,
     mapUrl: mapUrl, mapEmbedUrl: mapEmbedUrl, photoUrl: photoUrl, notAPhoto: notAPhoto,
     MONTHS: MONTHS, esc: esc, safeUrl: safeUrl, md: md, inline: inline, fmtDate: fmtDate, todayIso: todayIso,
     initials: initials, toast: toast, call: call, withButton: withButton, modal: modal, confirm: confirmBox, shownOnContactInstead: shownOnContactInstead
@@ -3485,27 +3594,45 @@ var SNB = (function () {
   function renderContractPage() {
     var help = cfg.contact_email ? ' You can reach us at <a href="mailto:' + esc(cfg.contact_email) + '">' + esc(cfg.contact_email) + '</a>.' : '';
     var shell = function (inner) { return '<section class="section tight contract-page"><div class="wrap">' + inner + '</div></section>'; };
-    if (contract.state === 'loading' || contract.state === 'idle') return shell('<p class="contract-wait" role="status"><span class="spinner" aria-hidden="true"></span> Opening your proposal…</p>');
+    if (contract.state === 'loading' || contract.state === 'idle') return shell('<p class="contract-wait" role="status"><span class="spinner" aria-hidden="true"></span> Opening your document…</p>');
     if (contract.state === 'error') return shell('<div class="contract-note warn" role="alert"><h1>We could not open this page</h1><p>' + esc(contract.error) + help + '</p></div>');
-    if (contract.state === 'gone') return shell('<div class="contract-note warn"><h1>This link is not available</h1><p>The proposal may have been updated or withdrawn, or the link may be incomplete. Please ask Sibol ng Buhay for a new link.' + help + '</p></div>');
+    if (contract.state === 'gone') return shell('<div class="contract-note warn"><h1>This link is not available</h1><p>The document may have been updated or withdrawn, or the link may be incomplete. Please ask Sibol ng Buhay for a new link.' + help + '</p></div>');
     var c = contract.doc, signed = c.status === 'Signed';
+    // An older contract keeps the words its client was shown; a current one is simply "the contract".
+    var W = SNB.contractIsV2(c)
+      ? { gone: 'This contract is no longer open for signing', ask: 'an updated contract', until: 'It was open for signing until ', heading: 'Service contract for ', read: 'Please read the contract below.', valid: ' Open for signing until ', accept: 'this contract', agree: 'this contract' }
+      : { gone: 'This proposal is no longer valid', ask: 'an updated proposal', until: 'It was valid until ', heading: 'Proposal for ', read: 'Please read the proposal and contract below.', valid: ' Valid until ', accept: 'this proposal and contract', agree: 'this proposal and contract' };
     var banner = signed
       ? '<div class="contract-note ok" role="status"><h1>This contract is signed</h1><p>Signed by ' + esc(c.signedName) + '. You can print this page or save it as a PDF for your records.</p></div>'
       : c.expired
-        ? '<div class="contract-note warn"><h1>This proposal is no longer valid</h1><p>It was valid until ' + esc(SNB.fmtDate(c.validUntil)) + '. Please ask Sibol ng Buhay for an updated proposal.' + help + '</p></div>'
-        : '<div class="contract-note"><h1>Proposal for ' + esc(c.organization) + '</h1><p>Please read the proposal and contract below. If you agree, sign at the bottom of the page. Nothing is signed until you type your name and confirm.' +
-          (c.validUntil ? ' Valid until ' + esc(SNB.fmtDate(c.validUntil)) + '.' : '') + '</p></div>';
+        ? '<div class="contract-note warn"><h1>' + W.gone + '</h1><p>' + W.until + esc(SNB.fmtDate(c.validUntil)) + '. Please ask Sibol ng Buhay for ' + W.ask + '.' + help + '</p></div>'
+        : '<div class="contract-note"><h1>' + W.heading + esc(c.organization) + '</h1><p>' + W.read + ' If you agree, sign at the bottom of the page. Nothing is signed until you type your name and confirm.' +
+          (c.validUntil ? W.valid + esc(SNB.fmtDate(c.validUntil)) + '.' : '') + '</p></div>';
     var form = signed || c.expired ? '' :
       '<form id="contract-sign" class="contract-signbox" novalidate><h2>Sign this contract</h2>' +
-      '<p>By signing, you accept this proposal and contract on behalf of <strong>' + esc(c.organization) + '</strong>.</p>' +
+      '<p>By signing, you accept ' + W.accept + ' on behalf of <strong>' + esc(c.organization) + '</strong>.</p>' +
       '<div class="form-grid"><div class="field"><label for="cs-name">Your full name <span class="req" aria-hidden="true">*</span></label>' +
       '<input id="cs-name" name="name" type="text" maxlength="120" autocomplete="name" required value="' + esc(c.clientName) + '"><span class="hint">Typing your name here is your signature.</span></div>' +
       '<div class="field"><label for="cs-position">Your position</label><input id="cs-position" name="position" type="text" maxlength="120" autocomplete="organization-title" value="' + esc(c.clientPosition) + '"></div>' +
-      '<div class="field full"><label class="contract-agree" for="cs-agree"><input id="cs-agree" name="agree" type="checkbox" required> <span>I have read this proposal and contract, I am allowed to sign for ' + esc(c.organization) + ', and I agree to it.</span></label></div></div>' +
+      '<div class="field full"><label class="contract-agree" for="cs-agree"><input id="cs-agree" name="agree" type="checkbox" required> <span>I have read ' + W.agree + ', I am allowed to sign for ' + esc(c.organization) + ', and I agree to it.</span></label></div></div>' +
       '<p class="field"><span class="error" id="cs-error" role="alert"></span></p>' +
       '<button type="submit" class="btn" id="cs-submit" data-busy="Signing…">' + icon('draw') + ' Sign contract</button></form>';
     return shell(banner + '<div class="contract-tools"><button type="button" class="btn btn-outline btn-sm" data-act="print-contract">' + icon('print') + ' Print or save as PDF</button></div>' + SNB.contractDoc(c) + form);
   }
+  // A browser prints the footer on every sheet only when the page is at its very top; printed from further
+  // down, the footer is lost on all but the last sheet. So the page goes to the top first and returns after.
+  var contractPrintY = null;
+  function contractPrintTop() {
+    if (state.page !== 'contract' || contractPrintY !== null) return;
+    contractPrintY = window.pageYOffset || 0;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }
+  window.addEventListener('beforeprint', contractPrintTop);
+  window.addEventListener('afterprint', function () {
+    if (contractPrintY === null) return;
+    var y = contractPrintY; contractPrintY = null;
+    if (state.page === 'contract') window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+  });
   function signContract(form) {
     var name = form.elements.name.value.replace(/\s+/g, ' ').trim(), err = form.querySelector('#cs-error');
     var bad = function (msg, el) { err.textContent = msg; el.focus(); };
@@ -3529,11 +3656,18 @@ var SNB = (function () {
       title = p ? p.title : 'Page not found';
       desc = p ? String(p.summary || p.body || '').replace(/[#*\[\]]/g, '').replace(/\s+/g, ' ').substring(0, 180) : '';
     }
-    if (state.page === 'contract') { title = 'Service proposal and contract'; desc = ''; }
+    if (state.page === 'contract') { title = contract.doc && !SNB.contractIsV2(contract.doc) ? 'Service proposal and contract' : 'Service contract'; desc = ''; }
     // A private page (a contract) must not be listed by search engines.
     var robots = document.querySelector('meta[name="robots"][data-private]');
     if (state.page === 'contract' && !robots) { robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex, nofollow'; robots.setAttribute('data-private', ''); document.head.appendChild(robots); }
     else if (state.page !== 'contract' && robots) robots.remove();
+    // Paper set-up for a current contract: A4, the letterhead margins, the contract number and page numbers. Older contracts print as they always did.
+    var sheet = document.getElementById('contract-paper'), wantSheet = state.page === 'contract' && contract.doc && SNB.contractIsV2(contract.doc);
+    if (wantSheet && !sheet) {
+      sheet = document.createElement('style'); sheet.id = 'contract-paper';
+      sheet.textContent = '@page { size: A4; margin: 14mm 15mm 17mm; @bottom-left { content: "' + String(contract.doc.id || '').toUpperCase().replace(/[^\w\- ]/g, '') + '"; font: 8pt Arial, sans-serif; color: #5f6b64; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt Arial, sans-serif; color: #5f6b64; } }';
+      document.head.appendChild(sheet);
+    } else if (!wantSheet && sheet) sheet.remove();
     var site = cfg.site_title || 'Sibol ng Buhay';
     document.title = state.page === 'home' ? (meta.title || site) : title + ' — ' + site;
     var tag = document.querySelector('meta[name="description"]');
@@ -3897,7 +4031,7 @@ var SNB = (function () {
       try { localStorage.setItem('snb_snow', snowPaused() ? 'on' : 'off'); } catch (err) { /* not remembered in private mode */ }
       syncSnow();
     } else if (a('data-act') === 'print-contract') {
-      window.print();
+      contractPrintTop(); window.print();
     } else if (a('data-act') === 'ics') {
       var ip = findPost(a('data-id')); if (ip) downloadIcs(ip);
     } else if (a('data-act') === 'bar-step') {
@@ -4690,9 +4824,9 @@ function snbStartAdmin() {
     overview: ['“To do today” lists what needs you: unanswered inquiries, stories to approve, events this week, contracts not yet signed.', 'Press the button on a line to go straight to it.', 'The list updates by itself every minute; there is nothing to refresh.'],
     queue: ['New inquiries and stories from the website arrive under “New”.', 'For an inquiry: reply to the person (“Reply by email” has ready-made texts), then press “Mark as replied”.', 'Once a date is agreed, press “Confirm & add to calendar”. Use “Create contract” to prepare the agreement.', 'For a story: “Approve & publish” puts it under Stories of Sibol; “Reject” keeps it off the website.'],
     events: ['“New event” adds an activity. Choose “Publish now”, “Schedule” for later, or “Draft” to finish it another day.', 'An event with a date in the future shows as upcoming on the website; after the date it moves to past events by itself.', '“Hide” takes an event off the website without deleting it. “Delete” is under the ⋯ button.'],
-    contracts: ['“+ New contract” starts a proposal; or use “Create contract” on an inquiry to fill in the client’s details.', 'Check the preview, then send it. The client receives a private link and signs online.', 'A contract can be changed only while it is a draft. To change a sent one, use “Withdraw to edit”.'],
+    contracts: ['A contract is what both sides sign. It usually comes from an approved proposal: “Create contract” on the proposal fills it in for you.', '“+ New contract” starts one from scratch, and “Create contract” on an inquiry fills in the client’s details. That is fine for a repeat client or a simple booking.', 'Check the preview, then send it. The client receives a private link and signs online.', 'A contract can be changed only while it is a draft. To change a sent one, use “Withdraw to edit”.'],
     proposals: ['“+ Create new proposal” opens seven short steps. You can save a draft at any step and finish later.', 'Step 7 shows the finished proposal. “Print / Save as PDF” opens your browser’s print window: choose “Save as PDF” as the printer.', 'Send the PDF to the client yourself, then press “Mark as sent…”. A sent proposal is locked; “Revise” makes a new version and keeps the old one.', 'When the client answers, record it with “Client approved…” or “Client declined…”. An approved proposal shows “Create contract”.'],
-    branding: ['These details make the letterhead on every proposal: the logo, the name and the contact details in the footer.', 'They are the same details the website uses, so there is only one place to keep them correct.', 'Upload the official logo file here. It is used exactly as it is.'],
+    branding: ['These details make the letterhead on every proposal and contract: the logo, the name and the contact details in the footer.', 'They are the same details the website uses, so there is only one place to keep them correct.', 'Upload the official logo file here. It is used exactly as it is.'],
     content: ['Announcements appear on the Home page; Programs are your five services; Stories are the reviews you approved.', 'Use the tabs to see one kind at a time, and “Edit” to change an item.', '“Unpublish” hides an item without deleting it. “Delete” is under the ⋯ button.', 'Please do not delete a Program: the Contact page and the footer list them.'],
     pages: ['Choose a page, then “Edit” a section to change its heading, text or picture.', '“Hide” takes a section off the page and “Show” brings it back; nothing is lost.', 'Some sections are filled from another screen (Team, Programs, Site Settings). Their row or editor tells you where.'],
     team: ['“+ Add team member” adds a person with a photo, role and short profile.', 'The arrows change the order shown on the About page.', 'The nicknames you tick in the event form are the list at the bottom of this screen.'],
@@ -4874,7 +5008,7 @@ function snbStartAdmin() {
       '<div class="quick">' +
       quick('new-event', 'event', 't-green', 'Add an event', 'Post an upcoming activity') +
       quick('new-post', 'article', 't-blue', 'Add an announcement', 'News for the home page') +
-      quick('new-contract', 'description', 't-yellow', 'Write a contract', 'Proposal the client signs online') + '</div>' +
+      quick('new-contract', 'description', 't-yellow', 'Write a contract', 'The client signs it online') + '</div>' +
       '<div class="kpis">' + kpi(pendingSubs().length, 'New in the inbox') + kpi(drafts().length, 'Drafts not yet published') +
       kpi(published.length, 'Published items') + kpi(upcoming.length, 'Upcoming events') + '</div>' +
       (queue ? '<div class="panel"><div class="panel-head"><h2>Newest in the inbox</h2><button type="button" class="btn btn-ghost btn-sm" data-view="queue">Open inbox →</button></div>' +
@@ -5014,7 +5148,7 @@ function snbStartAdmin() {
     var count = function (k) { return k === 'all' ? all.length : all.filter(function (c) { return c.status === k; }).length; };
     var list = all.filter(function (c) { return state.conTab === 'all' || c.status === state.conTab; });
     var old = state.data && !state.data.contracts;
-    return pageHead('Contracts', 'Write a service proposal and contract, send the client a private link, and they sign it online. A contract can be changed only while it is a draft.',
+    return pageHead('Contracts', 'Write a service contract, send the client a private link, and they sign it online. A contract can be changed only while it is a draft. For a new client, or while the program and price are still being discussed, start in Proposal Management.',
       '<button type="button" class="btn btn-sm" data-act="new-contract" id="btn-new-contract">+ New contract</button>') +
       (old ? '<div class="panel"><div class="panel-body"><div class="empty">Contracts need the latest Code.gs. Paste page 02 in the Apps Script editor and deploy a new version.</div></div></div>' :
       '<div class="panel"><div class="panel-head"><div class="tabs">' + tabs.map(function (t) {
@@ -5054,7 +5188,8 @@ function snbStartAdmin() {
     var check = function (name, label, checked) { return '<label><input type="checkbox" name="' + name + '"' + (checked ? ' checked' : '') + '> ' + label + '</label>'; };
     var m = SNB.modal({
       title: (isNew ? 'New contract' : 'Edit contract') + (c.organization ? ': ' + c.organization : ''), wide: true, className: 'con-modal',
-      body: (c.proposalId ? '<p class="note con-from" role="note">Filled in from the approved proposal <strong>' + esc(c.proposalRef) + '</strong>. Check every part, complete what is specific to the contract, then press “Save draft”. Nothing is saved until you do.</p>' : '') +
+      body: (c.proposalId ? '<p class="note con-from" role="note">Filled in from the approved proposal <strong>' + esc(c.proposalRef) + '</strong>. Check every part, complete what is specific to the contract, then press “Save draft”. Nothing is saved until you do.</p>'
+          : isNew && state.data.proposals ? '<p class="note con-from" role="note">This starts a contract from scratch, which suits a repeat client or a simple booking. For a new client, or while the program and price are still being discussed, write a proposal first: once it is approved, it fills this form in for you.</p>' : '') +
         '<div class="con-edit"><form id="con-form" novalidate>' +
         '<fieldset><legend>Client</legend><div class="form-grid">' +
         fld('organization', 'Organization *', c.organization || '', { max: 200, full: true, required: true }) +
@@ -5076,7 +5211,7 @@ function snbStartAdmin() {
         '<div class="con-total"><span>Grand total</span><span id="con-total">₱0.00</span></div></fieldset>' +
         '<fieldset><legend>Terms</legend><div class="form-grid">' +
         fld('downPercent', 'Downpayment (%)', t.downPercent === undefined ? 50 : t.downPercent, { type: 'number', hint: 'Paid when the schedule is confirmed. The rest is due on the last day of the event.' }) +
-        fld('validDays', 'Proposal is valid for (days)', t.validDays || 30, { type: 'number' }) +
+        fld('validDays', 'Open for signing for (days)', t.validDays || 30, { type: 'number', hint: 'Counted from the day you send it.' }) +
         fld('noticeDays', 'Notice to cancel or reschedule (days)', t.noticeDays === undefined ? 7 : t.noticeDays, { type: 'number' }) +
         fld('deposit', 'If the client cancels, the downpayment is', t.deposit || 'recommended', { type: 'select', options: CON_DEPOSITS }) +
         '<div class="field full"><span class="label" id="con-m-label">Ways to pay</span><div class="con-checks" role="group" aria-labelledby="con-m-label">' +
@@ -5180,7 +5315,7 @@ function snbStartAdmin() {
   function conSend(c) {
     var hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.clientEmail || ''), days = ((c.data || {}).terms || {}).validDays || 30;
     var m = SNB.modal({ title: 'Send to ' + (c.organization || 'the client'),
-      body: '<form id="con-send-form"><p style="margin-top:0">The client gets a private link to read the proposal and sign it online. It stays valid for <strong>' + esc(days) + ' days</strong> from today.</p>' +
+      body: '<form id="con-send-form"><p style="margin-top:0">The client gets a private link to read the contract and sign it online. It stays open for signing for <strong>' + esc(days) + ' days</strong> from today.</p>' +
         '<p class="note">Once sent, the wording is locked. To change something later, use “Withdraw to edit”, which also switches the old link off.</p>' +
         '<div class="field"><label class="switch"><input type="checkbox" name="notify"' + (hasEmail ? ' checked' : ' disabled') + '> Email the link to the client</label>' +
         '<span class="hint">' + (hasEmail ? 'Goes to ' + esc(c.clientEmail) + '. If you untick this, you get the link to send yourself.' : 'This contract has no client email, so you will get the link to send yourself.') + '</span></div></form>',
@@ -5204,8 +5339,13 @@ function snbStartAdmin() {
     else if (act === 'send-contract') conSend(c);
     else if (act === 'link-contract') conShowLink(c, c.status === 'Signed' ? 'This link opens the signed copy.' : 'This link opens the contract for the client to read and sign.');
     else if (act === 'view-contract') {
-      SNB.modal({ title: (c.status === 'Signed' ? 'Signed contract: ' : 'Contract: ') + c.organization, wide: true, body: SNB.contractDoc(c),
-        footer: '<button type="button" class="btn" data-close>Close</button>' });
+      var cm = SNB.modal({ title: (c.status === 'Signed' ? 'Signed contract: ' : 'Contract: ') + c.organization, wide: true, className: 'pro-view', body: '<div class="pd-screen">' + SNB.contractDoc(c) + '</div>',
+        footer: '<button type="button" class="btn btn-outline" data-close>Close</button><button type="button" class="btn" id="con-print">' + icon('print') + ' Print / Save as PDF</button>' });
+      proFixLogos(cm.el);
+      cm.el.querySelector('#con-print').addEventListener('click', function () {
+        var no = String(c.id).toUpperCase();
+        docPrint(SNB.contractDoc(c), no + (c.status === 'Signed' ? ' Signed Contract - ' : ' Service Contract - ') + (c.organization || 'Sibol ng Buhay'), no, false);
+      });
     } else if (act === 'remind-contract') {
       SNB.confirm('Email a reminder?', 'A short reminder with the same link goes to ' + c.clientEmail + '.', 'Send reminder').then(function (ok) {
         if (!ok) return;
@@ -5368,7 +5508,7 @@ function snbStartAdmin() {
     var link = document.querySelector('link[rel="icon"][href^="data:image"]'), spare = link ? link.getAttribute('href') : '';
     Array.prototype.forEach.call(scope.querySelectorAll('.pdoc img'), function (im) {
       var swap = function () { if (spare && im.getAttribute('src') !== spare) im.src = spare; else im.remove(); };
-      im.addEventListener('error', swap);
+      // a logo that fails later is handled once, by the page-wide listener in ClientJS
       if (im.complete && !im.naturalWidth && im.getAttribute('src')) swap();
     });
   }
@@ -5447,18 +5587,22 @@ function snbStartAdmin() {
       '<table class="pd-sheet" role="presentation"><thead><tr><td>' + proHeadHtml(b, ref) + '</td></tr></thead>' +
       '<tfoot><tr><td><div class="pd-foot-space" aria-hidden="true"></div></td></tr></tfoot><tbody><tr><td>' + body + '</td></tr></tbody></table>' + proFootHtml(b) + '</div>';
   }
-  /** Opens the browser's print window with only the proposal on the page. "Save as PDF" there makes the file. */
-  function proPrint(p) {
+  /**
+   * Opens the browser's print window with only one document (a proposal or a contract) on the page.
+   * "Save as PDF" there makes the file. `ref` is printed bottom-left on every page after the first.
+   */
+  function proPrint(p) { return docPrint(proDoc(p), proRef(p) + ' Proposal - ' + (p.organization || 'Sibol ng Buhay'), proRef(p), true); }
+  function docPrint(html, fileTitle, refText, hasCover) {
     var old = document.getElementById('print-root'); if (old) old.remove();
-    var holder = document.createElement('div'); holder.id = 'print-root'; holder.innerHTML = proDoc(p);
-    var ref = proRef(p).replace(/["\\\n]/g, ' ');
+    var holder = document.createElement('div'); holder.id = 'print-root'; holder.innerHTML = html;
+    var ref = String(refText || '').replace(/["\\\n]/g, ' ');
     var style = document.createElement('style'); style.id = 'print-page-style';
     style.textContent = '@page proposal { size: A4; margin: 14mm 15mm 17mm; @bottom-left { content: "' + ref + '"; font: 8pt Arial, sans-serif; color: #5f6b64; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt Arial, sans-serif; color: #5f6b64; } }' +
-      '@page proposal:first { @bottom-left { content: none; } @bottom-right { content: none; } }';
+      (hasCover ? '@page proposal:first { @bottom-left { content: none; } @bottom-right { content: none; } }' : '');
     document.head.appendChild(style); document.body.appendChild(holder); proFixLogos(holder);
-    var title = document.title, done = false;
-    var clean = function () { if (done) return; done = true; document.documentElement.classList.remove('printing-doc'); holder.remove(); style.remove(); document.title = title; window.removeEventListener('afterprint', clean); };
-    document.title = (proRef(p) + ' Proposal - ' + (p.organization || 'Sibol ng Buhay')).replace(/[\\/:*?"<>|]+/g, ' ');
+    var title = document.title, done = false, scrollY0 = window.pageYOffset || 0;
+    var clean = function () { if (done) return; done = true; window.scrollTo({ top: scrollY0, left: 0, behavior: 'instant' }); document.documentElement.classList.remove('printing-doc'); holder.remove(); style.remove(); document.title = title; window.removeEventListener('afterprint', clean); };
+    document.title = String(fileTitle || 'Document').replace(/[\\/:*?"<>|]+/g, ' ');
     document.documentElement.classList.add('printing-doc');
     window.addEventListener('afterprint', clean);
     var wait = function () {
@@ -5467,7 +5611,7 @@ function snbStartAdmin() {
       }));
     };
     // twice: a logo that failed is replaced by the site icon, which then needs a moment to load
-    return wait().then(function () { return new Promise(function (res) { setTimeout(res, 120); }); }).then(wait).then(function () { window.print(); setTimeout(clean, 60000); });
+    return wait().then(function () { return new Promise(function (res) { setTimeout(res, 120); }); }).then(wait).then(function () { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); window.print(); setTimeout(clean, 60000); });
   }
   function proView(p) {
     var m = SNB.modal({ title: 'Proposal ' + proRef(p) + ': ' + (p.organization || ''), wide: true, className: 'pro-view', body: '<div class="pd-screen">' + proDoc(p) + '</div>',
@@ -5844,7 +5988,7 @@ function snbStartAdmin() {
     var has = function (k) { return state.data.config.some(function (c) { return c.key === k; }); };
     var layouts = has('doc_header_layout') && has('doc_footer_layout');
     var input = function (k, label, type, hint) { return fld(k, label, configValue(k), { type: type || 'text', max: 300, full: k === 'contact_address' || k === 'logo_url', hint: hint }); };
-    return pageHead('Document Branding', 'The letterhead printed on every proposal. These are the same organization details the website uses, so a change here also shows on the website.') +
+    return pageHead('Document Branding', 'The letterhead on every proposal and contract. These are the same organization details the website uses, so a change here also shows on the website. A contract keeps the letterhead it had on the day it was sent.') +
       '<div class="brand-grid"><div class="panel"><div class="panel-head"><h2>' + icon('badge') + ' Organization details</h2></div><div class="panel-body"><form id="brand-form"><div class="form-grid">' +
       input('site_title', 'Organization name') + input('tagline', 'Tagline') +
       '<div class="field full"><label for="f-logo_url">Official logo (link)</label><input id="f-logo_url" name="logo_url" type="url" maxlength="300" value="' + esc(configValue('logo_url')) + '">' +
@@ -5898,7 +6042,7 @@ function snbStartAdmin() {
     if (out.contact_phone_display !== undefined) out.contact_phone = phoneForDialing(out.contact_phone_display);
     SNB.withButton(document.getElementById('brand-save'), api('adminSaveConfig', out)).then(function (res) {
       state.data.config = res.config; renderView(); brandPreview();
-      SNB.toast('Branding saved. New proposals and PDFs use it from now on.');
+      SNB.toast('Branding saved. Proposals, and contracts sent from now on, use it.');
     }).catch(fail);
   });
 
