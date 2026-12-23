@@ -876,6 +876,9 @@ body.admin { background: var(--surface); font-size: 15px; }
 .login { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; background: var(--mint-soft); }
 .login .card { width: min(420px, 100%); padding: 2.4rem; text-align: center; border-color: transparent; box-shadow: var(--shadow); border-radius: var(--radius-lg); }
 .login .logo { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 1rem; background: var(--mint); display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; color: var(--deep); font-size: 1.3rem; }
+.linklike { background: none; border: 0; padding: .4rem .2rem; min-height: 32px; font: inherit; color: var(--green); text-decoration: underline; cursor: pointer; }
+.login .pin-change .field label { text-align: left; }
+.login .pin-change .hint { text-align: left; letter-spacing: normal; }
 .login input { text-align: center; letter-spacing: .35em; font-size: 1.2rem; font-weight: 500; }
 .shell { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
 .side { background: #fff; color: var(--text); padding: 1.2rem .8rem; display: flex; flex-direction: column; gap: .2rem; position: sticky; top: 0; height: 100vh; overflow: auto; border-right: 1px solid #e8eaed; }
@@ -4196,6 +4199,11 @@ function snbStartAdmin() {
         showLogin('Your session has ended. Please sign in again.');
         throw new Error('Please sign in again.');
       }
+      if (/^PIN_CHANGE_REQUIRED/.test(err.message)) {   // signed in with a PIN somebody else chose
+        showPinChange();
+        var stop = new Error('Please choose your own PIN first.'); stop.pinChange = true;
+        throw stop;
+      }
       throw err;
     });
   }
@@ -4203,7 +4211,7 @@ function snbStartAdmin() {
     state.token = '';
     try { sessionStorage.removeItem(TOKEN_KEY); } catch (err) { /* ignore */ }
   }
-  function fail(err) { SNB.toast(err.message, 'error'); }
+  function fail(err) { if (err && err.pinChange) return; SNB.toast(err.message, 'error'); }
 
   /* ---------- show / hide for PIN fields ---------- */
   function eyeButton(inputId) {
@@ -4262,7 +4270,7 @@ function snbStartAdmin() {
   /* ---------- login ---------- */
   function showLogin(message) {
     document.querySelectorAll('.modal-backdrop').forEach(function (m) { m.remove(); });
-    root.innerHTML = '<div class="login"><form class="card" id="login-form" autocomplete="off">' +
+    root.innerHTML = '<main class="login"><form class="card" id="login-form" autocomplete="off">' +
       '<div class="logo" id="login-logo">SnB</div><h1 style="font-size:1.4rem">Admin Dashboard</h1>' +
       '<p class="note">' + esc(message || 'Sign in with a Google account listed in the Admins sheet, or enter the admin PIN.') + '</p>' +
       '<div class="field" style="text-align:left;margin:1.2rem 0 .9rem"><label for="who">Your name <span class="opt">(optional)</span></label>' +
@@ -4271,7 +4279,7 @@ function snbStartAdmin() {
       '<div class="field" style="text-align:left;margin:0 0 1.2rem"><label for="pin">Admin PIN</label>' +
       '<div class="pw"><input id="pin" name="pin" type="password" maxlength="32" required autocomplete="off" autocapitalize="none" spellcheck="false">' + eyeButton('pin') + '</div></div>' +
       '<button type="submit" class="btn" id="login-btn" data-busy="Checking…" style="width:100%">Unlock dashboard</button>' +
-      '<p class="note" style="margin:1rem 0 0"><a href="' + esc(safeUrl(boot.appUrl) || '#') + '">← Back to website</a></p></form></div>';
+      '<p class="note" style="margin:1rem 0 0"><a href="' + esc(safeUrl(boot.appUrl) || '#') + '">← Back to website</a></p></form></main>';
     var form = document.getElementById('login-form');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -4282,11 +4290,73 @@ function snbStartAdmin() {
         try { sessionStorage.setItem(TOKEN_KEY, res.token); } catch (err) { /* ignore */ }
         try { if (who) localStorage.setItem(NAME_KEY, who); else localStorage.removeItem(NAME_KEY); } catch (err2) { /* ignore */ }
         document.getElementById('toasts').innerHTML = '';
+        if (res.mustChangePin) { showPinChange(); return; }
         return load().then(function () { SNB.toast('Welcome' + (shortName() ? ', ' + shortName() : '') + '! You are signed in.'); });
-      }).catch(function (err) { fail(err); document.getElementById('pin').select(); });
+      }).catch(function (err) { fail(err); var box = document.getElementById('pin'); if (box) box.select(); });
     });
     document.getElementById(savedName() ? 'pin' : 'who').focus();
     loginLogo();
+  }
+
+  /* ---------- choosing your own PIN ----------
+   * A PIN that an admin typed in for somebody is temporary. At the first sign-in with it this screen
+   * comes up instead of the dashboard, and the server lets that PIN do nothing else. The same form,
+   * as a small window, is behind "Change my PIN" in the menu for anyone with a PIN of their own.
+   */
+  function myPinFields() {
+    return fld('mypinNow', 'Current PIN', '', { type: 'password', required: true, max: 32, full: true }) +
+      fld('mypinNew', 'New PIN', '', { type: 'password', required: true, max: 32, full: true, hint: '6 to 32 letters, digits or symbols (such as ! @ # $), with no spaces. Choose one only you know.' }) +
+      fld('mypinAgain', 'New PIN again', '', { type: 'password', required: true, max: 32, full: true });
+  }
+  function sendMyPin(form, button) {
+    var now = form.elements.mypinNow.value.trim(), next = form.elements.mypinNew.value.trim(), again = form.elements.mypinAgain.value.trim();
+    var bad = !now ? ['mypinNow', 'Enter your current PIN.'] : !/^[!-~]{6,32}$/.test(next) ? ['mypinNew', 'The new PIN must be 6 to 32 characters: letters, digits or symbols, with no spaces.']
+      : next === now ? ['mypinNew', 'Choose a PIN that is different from the current one.'] : next !== again ? ['mypinAgain', 'The two new PINs are not the same. Please type them again.'] : null;
+    if (bad) { SNB.toast(bad[1], 'error'); form.elements[bad[0]].focus(); return Promise.resolve(false); }
+    return SNB.withButton(button, SNB.call('adminChangeMyPin', state.token, now, next)).then(function () { return true; }, function (err) {
+      if (/^UNAUTHORIZED/.test(err.message)) { clearToken(); showLogin('Your session has ended. Please sign in again.'); return false; }
+      SNB.toast(err.message, 'error');
+      form.elements[/current PIN/.test(err.message) ? 'mypinNow' : 'mypinNew'].select();
+      return false;
+    });
+  }
+  function showPinChange() {
+    document.querySelectorAll('.modal-backdrop').forEach(function (m) { m.remove(); });
+    root.innerHTML = '<main class="login"><form class="card pin-change" id="mypin-form" autocomplete="off" novalidate>' +
+      '<div class="logo" id="login-logo">SnB</div><h1 style="font-size:1.4rem">Choose your own PIN</h1>' +
+      '<p class="note">The PIN you signed in with was set for you by an admin. Before the dashboard opens, please replace it with one that only you know.</p>' +
+      '<div class="form-grid" style="text-align:left;margin:1.2rem 0">' + myPinFields() + '</div>' +
+      '<button type="submit" class="btn" id="mypin-save" data-busy="Saving…" style="width:100%">Save my PIN and open the dashboard</button>' +
+      '<p class="note" style="margin:1rem 0 0"><button type="button" class="linklike" id="mypin-out">Sign out instead</button></p></form></main>';
+    var form = document.getElementById('mypin-form');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      sendMyPin(form, document.getElementById('mypin-save')).then(function (ok) {
+        if (!ok) return;
+        document.getElementById('toasts').innerHTML = '';
+        return load().then(function () { SNB.toast('Your new PIN is saved. Use it the next time you sign in.'); });
+      }).catch(fail);
+    });
+    document.getElementById('mypin-out').addEventListener('click', function () {
+      SNB.call('adminLogout', state.token).catch(function () {});
+      clearToken(); showLogin('You have signed out.');
+    });
+    form.elements.mypinNow.focus();
+    loginLogo();
+  }
+  function myPinEditor() {
+    var m = SNB.modal({ title: 'Change my PIN',
+      body: '<form id="mypin-form" autocomplete="off" novalidate><p style="margin-top:0">This changes the PIN you sign in with. Nobody else is told the new one.</p><div class="form-grid">' + myPinFields() + '</div></form>',
+      footer: '<button type="button" class="btn btn-outline" data-close>Cancel</button><button type="submit" form="mypin-form" class="btn" id="mypin-save" data-busy="Saving…">Save my PIN</button>' });
+    var form = m.el.querySelector('#mypin-form');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      sendMyPin(form, m.el.querySelector('#mypin-save')).then(function (ok) {
+        if (!ok) return;
+        m.close(); SNB.toast('Your new PIN is saved. Use it the next time you sign in.');
+        if (state.data && state.data.admins) state.data.admins.forEach(function (a) { if (state.me && a.email === state.me.email) a.pinTemp = false; });
+      });
+    });
   }
 
   function load() {
@@ -4343,6 +4413,7 @@ function snbStartAdmin() {
       }).withFailureHandler(function (err) {
         quiet();
         if (err && /^(Error: )?UNAUTHORIZED/.test(String(err.message || err))) { clearToken(); showLogin('Your session has ended. Please sign in again.'); }
+        else if (err && /^(Error: )?PIN_CHANGE_REQUIRED/.test(String(err.message || err)) && !unsavedWork()) showPinChange();   // an admin reset this person's PIN
       }).adminGetData(state.token);
     } catch (err) { quiet(); }
   }
@@ -4494,6 +4565,11 @@ function snbStartAdmin() {
     menu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
     menu.style.top = (r.bottom + h + 8 > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4) + 'px';
   }, true);
+  // The moment of the press is noted here, not when the menu reports it has opened: that report arrives a
+  // little later, and a scroll event landing in between used to shut the menu the instant it opened.
+  ['pointerdown', 'click'].forEach(function (type) {
+    document.addEventListener(type, function (e) { if (e.target.closest && e.target.closest('details.more > summary')) menuOpenedAt = Date.now(); }, true);
+  });
   function closeMenus(except) { document.querySelectorAll('details.more[open]').forEach(function (o) { if (o !== except) o.open = false; }); }
   document.addEventListener('click', function (e) { closeMenus(e.target.closest ? e.target.closest('details.more') : null); if (e.target.closest && e.target.closest('.more-menu button, .more-menu a')) closeMenus(null); });
   window.addEventListener('scroll', function () { if (Date.now() - menuOpenedAt > 400) closeMenus(null); }, true);   // a phone often scrolls a little as you tap
@@ -4756,6 +4832,7 @@ function snbStartAdmin() {
       (site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">' + icon('open_in_new') + '<span>View website</span></a>' : '') +
       (safeUrl(state.data.spreadsheetUrl) ? '<a href="' + esc(safeUrl(state.data.spreadsheetUrl)) + '" target="_blank" rel="noopener">' + icon('open_in_new') + '<span>Open Google Sheet</span></a>' : '') +
       '<div class="who">Signed in: ' + esc(state.me.method === 'pin' ? (adminName() || 'Admin') + ' (PIN)' : (adminName() ? adminName() + ' · ' : '') + state.me.email) + (full ? '' : ' · Editor') + '</div>' +
+      (state.me.personal ? '<button type="button" data-act="my-pin" id="btn-my-pin">' + icon('key') + '<span>Change my PIN</span></button>' : '') +
       '<button type="button" data-act="logout" id="btn-logout">' + icon('logout') + '<span>Sign out</span></button>' +
       '</aside><main class="main" id="view"></main>' +
       '<nav class="tabbar" aria-label="Main screens">' + tab('data-view="overview"', 'dashboard', 'Overview') + tab('data-view="queue"', 'inbox', 'Inbox', n) + tab('data-view="events"', 'event', 'Events') +
@@ -6504,7 +6581,7 @@ function snbStartAdmin() {
       return '<tr><td><div class="title">' + esc(a.email) + '</div><div class="sub">' + esc(a.name) + '</div></td><td data-label="Role">' + esc(owner ? 'Owner' : editor ? 'Editor' : 'Admin') +
         (owner ? '' : ' <button type="button" class="btn btn-ghost btn-sm" data-act="role-admin" data-id="' + esc(a.email) + '" data-busy="Saving…">' + (editor ? 'Make admin' : 'Make editor') + '</button>') + '</td>' +
         '<td>' + (String(a.active).toLowerCase() === 'no' ? '<span class="badge gray">Disabled</span>' : '<span class="badge">Active</span>') + '</td>' +
-        '<td data-label="Personal PIN">' + (a.hasPin ? '<span class="badge">' + icon('key') + ' Has one</span>' : '<span class="badge gray">None</span>') +
+        '<td data-label="Personal PIN">' + (a.hasPin ? (a.pinTemp ? '<span class="badge warn">' + icon('key') + ' Temporary</span>' : '<span class="badge">' + icon('key') + ' Has one</span>') : '<span class="badge gray">None</span>') +
         ' <button type="button" class="btn btn-ghost btn-sm" data-act="set-pin" data-id="' + esc(a.email) + '">' + (a.hasPin ? 'Change personal PIN' : 'Set personal PIN') + '</button></td>' +
         '<td class="actions-cell"><button type="button" class="btn btn-ghost btn-sm" data-act="toggle-admin" data-id="' + esc(a.email) + '" data-busy="Saving…">' + (String(a.active).toLowerCase() === 'no' ? 'Enable' : 'Disable') + '</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-act="remove-admin" data-id="' + esc(a.email) + '" style="color:var(--danger)">Remove</button></td></tr>';
@@ -6551,7 +6628,8 @@ function snbStartAdmin() {
       title: (who.hasPin ? 'Change the PIN of ' : 'Set a PIN for ') + (who.name || who.email),
       body: '<form id="ppin-form" autocomplete="off"><div class="form-grid">' +
         fld('ppin', 'New PIN (6–32 letters, digits or symbols)', '', { type: 'password', required: true, max: 32, full: true }) +
-        '<div class="field full"><span class="hint">Tell this PIN only to ' + esc(who.name || who.email) + '. It is stored in a scrambled form, so it cannot be looked up later; if it is forgotten, set a new one here.</span></div>' +
+        '<div class="field full"><span class="hint">' + (state.me && state.me.personal && state.me.email === email ? 'This is your own PIN. It is stored in a scrambled form, so it cannot be looked up later.'
+          : 'This is a temporary PIN. Tell it only to ' + esc(who.name || who.email) + ': at their first sign-in they are asked to replace it with one of their own, so nobody else knows it. If it is forgotten, set a new one here.') + '</span></div>' +
         '</div></form>',
       footer: (who.hasPin ? '<button type="button" class="btn btn-ghost" id="ppin-remove" data-busy="Removing…" style="color:var(--danger);margin-right:auto">Remove PIN</button>' : '') +
         '<button type="button" class="btn btn-outline" data-close>Cancel</button><button type="submit" form="ppin-form" class="btn" id="ppin-save" data-busy="Saving…">Save PIN</button>'
@@ -6561,7 +6639,7 @@ function snbStartAdmin() {
       SNB.withButton(btn, api('adminSetPersonalPin', email, pin)).then(function (saved) {
         replaceIn(state.data.admins, 'email', saved);
         m.close(); render();
-        SNB.toast(pin ? 'PIN saved. ' + (who.name || who.email) + ' can now sign in with it.' : 'PIN removed.');
+        SNB.toast(!pin ? 'PIN removed.' : saved.pinTemp ? 'Temporary PIN saved. ' + (who.name || who.email) + ' will be asked to choose their own at the first sign-in.' : 'PIN saved.');
       }).catch(fail);
     };
     form.addEventListener('submit', function (e) {
@@ -6823,6 +6901,13 @@ function snbStartAdmin() {
         showLogin('You have signed out.');
         break;
       case 'set-pin': personalPinEditor(id); break;
+      case 'my-pin': {
+        var sideMenu = document.getElementById('side'), menuBtn = document.getElementById('tab-menu');   // on a phone the menu is closed first, so it is not left open behind the window
+        if (sideMenu) sideMenu.classList.remove('open');
+        if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+        myPinEditor();
+        break;
+      }
       case 'export-inquiries': exportInquiries(); break;
       case 'new-event':
         eventEditor({ type: 'event', status: 'Published', gallery: [] });
@@ -6958,6 +7043,7 @@ function snbStartAdmin() {
 
   /* ---------- start ---------- */
   SNB.call('adminWhoAmI', state.token).then(function (who) {
+    if (who.authorized && who.mustChangePin) { showPinChange(); return; }
     if (who.authorized) return load();
     clearToken();
     showLogin(who.email ? 'The account ' + who.email + ' is not listed as an admin. Enter the admin PIN to continue.' : '');
