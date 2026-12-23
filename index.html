@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=ac_unit,account_tree,add,add_photo_alternate,admin_panel_settings,arrow_back,arrow_downward,arrow_forward,arrow_upward,article,calendar_month,call,campaign,celebration,chat,check_circle,chevron_left,chevron_right,church,close,dashboard,delete,description,directions_bus,download,draw,eco,edit,edit_note,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,grid_view,groups,handshake,help,hiking,history,inbox,key,location_on,lock,logout,mail,map,menu,more_horiz,open_in_new,pause,photo_library,play_arrow,print,public,rate_review,schedule,search,search_off,self_improvement,settings,share,slideshow,spa,target,today,undo,upload,view_carousel,view_list,visibility,visibility_off,volunteer_activism,web&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=ac_unit,account_tree,add,add_photo_alternate,admin_panel_settings,arrow_back,arrow_downward,arrow_forward,arrow_upward,article,auto_awesome,badge,calendar_month,call,campaign,celebration,chat,check_circle,chevron_left,chevron_right,church,close,content_copy,dashboard,delete,description,directions_bus,download,draw,eco,edit,edit_note,event,event_available,expand_more,favorite,flag,format_quote,fullscreen,grid_view,groups,handshake,help,hiking,history,inbox,key,location_on,lock,logout,mail,map,menu,more_horiz,open_in_new,pause,photo_library,play_arrow,print,public,rate_review,request_quote,schedule,search,search_off,self_improvement,settings,share,slideshow,spa,target,today,undo,upload,view_carousel,view_list,visibility,visibility_off,volunteer_activism,web&display=block" rel="stylesheet">
 <style>
 /* =====================================================================
    Sibol ng Buhay — design system (public site + admin dashboard)
@@ -1441,6 +1441,160 @@ table.log td { font-size: .88rem; }
 .snow-toggle[aria-pressed="false"]::after { content: ''; position: absolute; width: 26px; height: 2px; background: var(--muted); transform: rotate(-45deg); border-radius: 2px; }
 .snow-toggle:hover { border-color: var(--green); }
 @media print { #snow, .snow-toggle { display: none !important; } }
+/* ===================== proposals: list, seven-step form, printable document ===================== */
+.pro-head { display: grid; gap: .8rem; }
+.pro-tools { display: flex; gap: .6rem; flex-wrap: wrap; }
+.pro-tools input, .pro-tools select { min-height: 42px; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; color: var(--ink); }
+.pro-tools input { flex: 1 1 240px; min-width: 0; }
+.pro-history { border-top: 1px dashed var(--line); padding-top: .6rem; font-size: .88rem; }
+.pro-history summary { cursor: pointer; font-weight: 600; color: var(--green); min-height: 32px; display: flex; align-items: center; }
+.pro-history ul { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .3rem; }
+.pro-history li { display: flex; gap: .6rem; align-items: center; justify-content: space-between; }
+.con-from { background: var(--mint-soft); border-radius: 12px; padding: .7rem 1rem; margin: 0 0 1rem; color: var(--ink); }
+
+.modal.pro-modal, .modal.pro-view { width: min(1060px, 100%); }
+.pro-steps { list-style: none; margin: 0 0 1.2rem; padding: 0; display: flex; gap: .35rem; flex-wrap: wrap; counter-reset: none; }
+.pro-steps button { display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: .3rem .8rem .3rem .35rem; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-size: .86rem; font-weight: 600; color: var(--text); cursor: pointer; }
+.pro-steps button span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--mint-soft); color: var(--green); font-size: .8rem; }
+.pro-steps button[aria-current="step"] { border-color: var(--green); background: var(--green); color: #fff; }
+.pro-steps button[aria-current="step"] span { background: #fff; color: var(--green); }
+.pro-pane h4 { margin: 0 0 .8rem; font-size: 1.08rem; color: var(--ink); outline: none; }
+.pro-pane fieldset { border: 1px solid var(--line-soft); border-radius: 14px; padding: 1rem; margin: 0 0 1rem; min-width: 0; }
+.pro-pane legend { font-weight: 700; font-size: .95rem; padding: 0 .4rem; color: var(--ink); }
+.pro-suggest { margin-top: 1.1rem; padding: .9rem 1rem; border-radius: 14px; background: var(--mint-soft); display: grid; gap: .4rem; justify-items: start; }
+.con-row.rb { grid-template-columns: 2fr .6fr .8fr 1fr 1fr 44px; }
+.con-row.rd { grid-template-columns: 1.5fr 1.1fr .8fr 44px; }
+.con-row.rc { grid-template-columns: 1.6fr 1fr 44px; }
+.con-row select { width: 100%; min-width: 0; padding: .6rem .5rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; color: var(--ink); }
+.pro-sub { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; font-size: .92rem; color: var(--ink); }
+.pro-totals { margin-top: .4rem; margin-left: auto; max-width: 360px; display: grid; gap: .3rem; font-variant-numeric: tabular-nums; }
+.pro-totals div { display: flex; justify-content: space-between; gap: 1rem; }
+.pro-totals .grand { border-top: 2px solid var(--green); padding-top: .4rem; font-size: 1.08rem; font-weight: 700; color: var(--ink); }
+.pro-act { border: 1px solid var(--line); border-radius: 14px; padding: .8rem; display: grid; gap: .6rem; background: #fff; }
+.pro-act-top { display: grid; grid-template-columns: 30px minmax(0, 1fr) 44px 44px 44px; gap: .3rem; align-items: center; }
+.pro-act-no { width: 28px; height: 28px; border-radius: 50%; background: var(--mint-soft); color: var(--green); display: grid; place-items: center; font-weight: 700; font-size: .85rem; }
+.pro-act-top input, .pro-act-grid input, .pro-act-more input, .pro-act-more textarea { width: 100%; min-width: 0; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; color: var(--ink); }
+.pro-act-top input { font-weight: 600; }
+.pro-act-top .icon-btn .ms { font-size: 20px; }
+.pro-act-top [data-prodel] { color: var(--danger); }
+.pro-act-grid { display: grid; grid-template-columns: .5fr 1fr 1fr 1.6fr; gap: .6rem; }
+.pro-act-grid label, .pro-act-more label { display: grid; gap: .25rem; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.pro-act details summary { cursor: pointer; font-size: .86rem; font-weight: 600; color: var(--green); min-height: 32px; display: flex; align-items: center; }
+.pro-act-more { display: grid; gap: .6rem; margin-top: .4rem; }
+.pro-act-more textarea { min-height: 70px; resize: vertical; }
+.brand-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.brand-page { margin-top: 1rem; border-top: 1px dashed #c9d3cd; padding: 1.4rem 1.6rem 1rem; }
+.brand-lines { display: grid; gap: .6rem; margin: 1.2rem 0 1.6rem; }
+.brand-lines i { height: 8px; border-radius: 4px; background: #eef1ef; }
+.brand-lines i:nth-child(2) { width: 86%; } .brand-lines i:nth-child(4) { width: 62%; }
+
+/* the document itself */
+.pd-screen { background: #eef1ef; border-radius: 14px; padding: 1rem; overflow: auto; }
+.pd-screen:focus-visible { outline: 3px solid var(--green-2); outline-offset: 2px; }
+.pdoc { background: #fff; color: #1d2a23; max-width: 820px; margin: 0 auto; box-shadow: 0 1px 6px rgba(20, 37, 28, .12); font-size: .93rem; line-height: 1.55; }
+.pdoc p { margin: 0 0 .6em; }
+.pdoc ul { margin: 0 0 .6em; padding-left: 1.2em; }
+.pdoc li { margin-bottom: .2em; }
+.pd-cover { padding: 3.2rem 3rem 2.4rem; min-height: 620px; display: flex; flex-direction: column; border-bottom: 1px dashed #c9d3cd; }
+.pd-cover-logo { width: 104px; height: 104px; object-fit: contain; margin-bottom: 1rem; }
+.pd-cover-org { font-size: 1.5rem; font-weight: 800; color: #056839; letter-spacing: .01em; }
+.pd-cover-tag { color: #4d5c54; font-size: .98rem; margin-top: .15rem; }
+.pd-cover-rule { width: 72px; height: 4px; border-radius: 2px; background: #00a859; margin: 2.4rem 0 1.4rem; }
+.pd-cover-kind { text-transform: uppercase; letter-spacing: .16em; font-size: .8rem; font-weight: 700; color: #056839; }
+.pd-cover h1 { font-size: 2.1rem; line-height: 1.15; margin: .5rem 0 .4rem; color: #14251c; overflow-wrap: anywhere; }
+.pd-cover-service { color: #4d5c54; font-size: 1rem; }
+.pd-cover-for { margin-top: 2.4rem; display: grid; gap: .15rem; }
+.pd-cover-for span { text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; font-weight: 700; color: #5f6b64; }
+.pd-cover-for strong { font-size: 1.3rem; color: #14251c; }
+.pd-cover-for em { font-style: normal; color: #4d5c54; }
+.pd-cover-meta { margin: auto 0 0; padding-top: 1.2rem; border-top: 1.5px solid #056839; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.pd-cover-meta dt { text-transform: uppercase; letter-spacing: .1em; font-size: .68rem; font-weight: 700; color: #5f6b64; }
+.pd-cover-meta dd { margin: .15rem 0 0; font-weight: 600; color: #14251c; }
+.hl-center .pd-cover { align-items: center; text-align: center; }
+.hl-center .pd-cover-meta { width: 100%; }
+.pd-sheet { width: 100%; border-collapse: collapse; }
+.pd-sheet > thead > tr > td, .pd-sheet > tbody > tr > td, .pd-sheet > tfoot > tr > td { padding: 0; }
+.pd-sheet > tbody > tr > td { padding: 0 3rem 1rem; }
+.pd-head { display: flex; align-items: center; gap: .8rem; margin: 0 3rem 1.2rem; padding: 1.4rem 0 .7rem; border-bottom: 1.5px solid #056839; box-shadow: 0 3px 0 -1.5px #cfe6d8; }
+.pd-head img { width: 42px; height: 42px; object-fit: contain; flex: none; }
+.pd-org { display: grid; line-height: 1.25; }
+.pd-org strong { color: #056839; font-size: 1.02rem; }
+.pd-org span { color: #5f6b64; font-size: .76rem; }
+.pd-ref { margin-left: auto; font-size: .76rem; color: #5f6b64; font-weight: 600; white-space: nowrap; }
+.hl-center .pd-head { flex-direction: column; text-align: center; gap: .3rem; }
+.hl-center .pd-ref { margin-left: 0; }
+.brand-page .pd-head { margin: 0 0 .4rem; padding-top: 0; }
+.pd-foot { margin: 0 3rem; padding: .6rem 0 1.2rem; border-top: 1px solid #cfe6d8; display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; justify-content: space-between; font-size: .72rem; color: #4d5c54; }
+.fl-line .pd-foot { justify-content: center; }
+.fl-line .pd-foot span + span::before { content: '·'; margin-right: 1.1rem; color: #9aa8a0; }
+.fl-line .pd-foot { gap: .2rem 0; } .fl-line .pd-foot span + span { margin-left: 1.1rem; }
+.brand-page .pd-foot { margin: 0; padding-bottom: 0; }
+.pd-foot-space { display: none; }
+.pd-sec { margin: 0 0 1.5rem; }
+.pd-sec h2 { display: flex; align-items: center; gap: .6rem; font-size: 1.08rem; color: #056839; margin: 0 0 .7rem; padding-bottom: .35rem; border-bottom: 1px solid #dfe7e1; }
+.pd-sec h2 span { width: 24px; height: 24px; border-radius: 50%; background: #056839; color: #fff; font-size: .78rem; display: grid; place-items: center; flex: none; }
+.pd-sub { margin: 0 0 .8rem; }
+.pd-sub h3, .pd-act h3 { font-size: .9rem; margin: 0 0 .3rem; color: #14251c; }
+.pd-sub h3 { text-transform: uppercase; letter-spacing: .06em; font-size: .74rem; color: #4d5c54; }
+.pd-facts { width: 100%; border-collapse: collapse; margin: 0 0 .8rem; }
+.pd-facts th { text-align: left; font-weight: 600; color: #4d5c54; width: 34%; padding: .35rem .6rem .35rem 0; vertical-align: top; border-bottom: 1px solid #eef1ef; }
+.pd-facts td { padding: .35rem 0; border-bottom: 1px solid #eef1ef; overflow-wrap: anywhere; }
+.pd-act { margin: 0 0 .9rem; padding-left: .8rem; border-left: 3px solid #cfe6d8; }
+.pd-act-meta, .pd-note { color: #4d5c54; font-size: .84rem; }
+.pd-table { width: 100%; border-collapse: collapse; margin: 0 0 .7rem; font-size: .9rem; }
+.pd-table th, .pd-table td { padding: .45rem .6rem; border: 1px solid #dfe7e1; text-align: left; vertical-align: top; }
+.pd-table thead th { background: #e9f3ed; color: #14251c; font-weight: 700; }
+.pd-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pd-table tfoot th { text-align: right; font-weight: 600; }
+.pd-table .pd-grand th, .pd-table .pd-grand td { border-top: 2px solid #056839; font-weight: 800; font-size: 1rem; color: #14251c; }
+.pd-day th { background: #f4f7f5; color: #056839; }
+.pd-sched td:first-child { white-space: nowrap; width: 28%; }
+.pd-sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4rem; margin-top: 3.8rem; }
+.pd-sign-grid > div { display: grid; gap: .1rem; }
+.pd-line { border-top: 1px solid #14251c; margin-bottom: .35rem; }
+.pd-sign-grid em { font-style: normal; color: #4d5c54; font-size: .86rem; min-height: 1.2em; }
+.pd-sign-grid strong { min-height: 1.4em; }
+.pd-sign-grid small { color: #5f6b64; font-size: .74rem; margin-top: .2rem; }
+#print-root { display: none; }
+@media screen and (max-width: 860px) {
+  .brand-grid { grid-template-columns: 1fr; }
+  .con-row.rb { grid-template-columns: 1fr 1fr 44px; }
+  .con-row.rb input[data-f="desc"] { grid-column: 1 / 3; }
+  .con-row.rb .pro-sub { text-align: left; }
+  .con-row.rd, .con-row.rc { grid-template-columns: 1fr 44px; }
+  .con-row.rd > *:not(.icon-btn), .con-row.rc > *:not(.icon-btn) { grid-column: 1; }
+  .con-row.rd .icon-btn, .con-row.rc .icon-btn { grid-column: 2; grid-row: 1; }
+  .pro-pane .con-row-head { display: none; }
+  .pro-act-grid { grid-template-columns: 1fr 1fr; }
+  .pro-act-top { grid-template-columns: 28px minmax(0, 1fr) 44px; }
+  .pro-act-top [data-proup] { grid-column: 2; justify-self: end; grid-row: 2; margin-right: 48px; }
+  .pro-act-top [data-prodown] { grid-column: 2; justify-self: end; grid-row: 2; }
+  .pd-cover { padding: 2rem 1.3rem 1.6rem; min-height: 480px; }
+  .pd-cover h1 { font-size: 1.6rem; }
+  .pd-cover-meta { grid-template-columns: 1fr; gap: .5rem; }
+  .pd-sheet > tbody > tr > td { padding: 0 1.3rem 1rem; }
+  .pd-head, .pd-foot { margin-left: 1.3rem; margin-right: 1.3rem; }
+  .pd-money, .pd-sched { font-size: .8rem; }
+  .pd-table th, .pd-table td { padding: .35rem .4rem; }
+  .pd-sign-grid { grid-template-columns: 1fr; }
+  .pd-screen { padding: .4rem; }
+}
+@media print {
+  html.printing-doc, html.printing-doc body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  html.printing-doc body > *:not(#print-root) { display: none !important; }
+  html.printing-doc #print-root { display: block; page: proposal; }
+  #print-root .pdoc { max-width: none; margin: 0; box-shadow: none; font-size: 10.5pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #print-root .pd-cover { border: 0; padding: 18mm 4mm 0; min-height: 0; height: 236mm; break-after: page; page-break-after: always; box-sizing: border-box; }
+  #print-root .pd-cover-logo { width: 34mm; height: 34mm; }
+  #print-root .pd-sheet > tbody > tr > td { padding: 0; }
+  #print-root .pd-head { margin: 0 0 6mm; padding: 0 0 3mm; }
+  #print-root .pd-foot { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 2.5mm 0 0; background: #fff; font-size: 7.5pt; }
+  #print-root .pd-foot-space { display: block; height: 13mm; }
+  #print-root .pd-sec h2, #print-root .pd-sub h3, #print-root .pd-act h3 { break-after: avoid; page-break-after: avoid; }
+  #print-root .pd-act, #print-root .pd-table tr, #print-root .pd-facts tr, #print-root .pd-signs, #print-root .pdoc li { break-inside: avoid; page-break-inside: avoid; }
+  #print-root .pd-table thead { display: table-header-group; }
+  #print-root .pd-table tfoot { display: table-row-group; }
+}
 </style>
 
 <style>
@@ -1749,8 +1903,8 @@ var SNB = (function () {
 
   /* ---------- service proposal & contract: one drawing used by the client's page and the dashboard preview ---------- */
   function peso(n) {
-    var s = (Math.round(Number(n || 0) * 100) / 100).toFixed(2).split('.');
-    return '₱' + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + s[1];
+    var v = Math.round(Number(n || 0) * 100) / 100, s = Math.abs(v).toFixed(2).split('.');
+    return (v < 0 ? '−' : '') + '₱' + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + s[1];
   }
   function stamp(iso) {
     var d = new Date(iso);
@@ -3991,10 +4145,12 @@ function snbStartAdmin() {
 
   var esc = SNB.esc, safeUrl = SNB.safeUrl;
   var root = document.getElementById('admin-root');
+  var skipLink = document.querySelector('.skip-link');   // on the hosted page the link is written for the public site
+  if (skipLink && root) skipLink.setAttribute('href', '#admin-root');
   var boot = window.__BOOT__ || {};
   var TOKEN_KEY = 'snb_admin_token';
 
-  var state = { token: '', me: null, data: null, view: 'overview', queueTab: 'Pending', conTab: 'all', postType: 'all', secPage: 'home', listView: 'cards',
+  var state = { token: '', me: null, data: null, view: 'overview', queueTab: 'Pending', conTab: 'all', proTab: 'all', proQ: '', proSort: 'new', postType: 'all', secPage: 'home', listView: 'cards',
     q: '', prevView: 'overview', setTab: 'identity', logWho: '', logKind: '', logShown: 20 };
   try { if (localStorage.getItem('snb_admin_view') === 'list') state.listView = 'list'; } catch (err) { /* private mode: cards */ }
   var EVENT_TRACKS = ['Team Building', 'Leadership Trainings', 'Guide and Retreats', 'Holistic Formation Activities', 'Organizational Planning and Development', 'Youth Camp', 'Recollection', 'Community Activity'];
@@ -4148,7 +4304,7 @@ function snbStartAdmin() {
    * open or something has been typed but not saved, the update waits for the next check.
    */
   var lastSync = Date.now(), syncing = false, waiting = false;   // waiting: an update is held back until unsaved typing is done
-  function snapshot(d) { return JSON.stringify([d.submissions, d.posts, d.sections, d.config, d.admins, d.activity, d.contracts]); }
+  function snapshot(d) { return JSON.stringify([d.submissions, d.posts, d.sections, d.config, d.admins, d.activity, d.contracts, d.proposals]); }
   function unsavedWork() {
     if (document.querySelector('.modal-backdrop') || pendingDeletes.length) return true;
     if (document.activeElement && document.activeElement.id === 'q') return true;
@@ -4415,6 +4571,9 @@ function snbStartAdmin() {
     var slow = sent.filter(function (c) { return !c.expired && daysSince(c.sentAt) > 3; }).length;
     if (expired) add('red', 'description', plural(expired, 'contract offer has', 'contract offers have') + ' passed the “valid until” date without a signature.', 'data-view="contracts"', 'Open contracts');
     if (slow) add('warn', 'description', plural(slow, 'contract was', 'contracts were') + ' sent more than 3 days ago and not signed yet.', 'data-view="contracts"', 'Open contracts');
+    var pros = proLatest(), proOk = pros.filter(function (p) { return p.status === 'Approved'; }).length, proOld = pros.filter(function (p) { return p.status === 'Sent' && p.expired; }).length;
+    if (proOk) add('green', 'request_quote', plural(proOk, 'approved proposal is', 'approved proposals are') + ' ready to become a contract.', 'data-view="proposals"', 'Open proposals');
+    if (proOld) add('warn', 'request_quote', plural(proOld, 'proposal has', 'proposals have') + ' passed the “valid until” date with no answer from the client.', 'data-view="proposals"', 'Open proposals');
     if (!live.some(function (p) { return !p.date || (p.endDate || p.date) >= today; })) add('gray', 'event', 'No upcoming event is on the website. Visitors only see past activities.', 'data-act="new-event"', 'Add an event');
     var dr = drafts();
     if (dr.length) add('gray', 'edit_note', plural(dr.length, 'draft is', 'drafts are') + ' not published yet (marked “Draft” in its list).', 'data-view="' + (dr[0].type === 'event' ? 'events' : 'content') + '"', 'See drafts');
@@ -4456,6 +4615,8 @@ function snbStartAdmin() {
     queue: ['New inquiries and stories from the website arrive under “New”.', 'For an inquiry: reply to the person (“Reply by email” has ready-made texts), then press “Mark as replied”.', 'Once a date is agreed, press “Confirm & add to calendar”. Use “Create contract” to prepare the agreement.', 'For a story: “Approve & publish” puts it under Stories of Sibol; “Reject” keeps it off the website.'],
     events: ['“New event” adds an activity. Choose “Publish now”, “Schedule” for later, or “Draft” to finish it another day.', 'An event with a date in the future shows as upcoming on the website; after the date it moves to past events by itself.', '“Hide” takes an event off the website without deleting it. “Delete” is under the ⋯ button.'],
     contracts: ['“+ New contract” starts a proposal; or use “Create contract” on an inquiry to fill in the client’s details.', 'Check the preview, then send it. The client receives a private link and signs online.', 'A contract can be changed only while it is a draft. To change a sent one, use “Withdraw to edit”.'],
+    proposals: ['“+ Create new proposal” opens seven short steps. You can save a draft at any step and finish later.', 'Step 7 shows the finished proposal. “Print / Save as PDF” opens your browser’s print window: choose “Save as PDF” as the printer.', 'Send the PDF to the client yourself, then press “Mark as sent…”. A sent proposal is locked; “Revise” makes a new version and keeps the old one.', 'When the client answers, record it with “Client approved…” or “Client declined…”. An approved proposal shows “Create contract”.'],
+    branding: ['These details make the letterhead on every proposal: the logo, the name and the contact details in the footer.', 'They are the same details the website uses, so there is only one place to keep them correct.', 'Upload the official logo file here. It is used exactly as it is.'],
     content: ['Announcements appear on the Home page; Programs are your five services; Stories are the reviews you approved.', 'Use the tabs to see one kind at a time, and “Edit” to change an item.', '“Unpublish” hides an item without deleting it. “Delete” is under the ⋯ button.', 'Please do not delete a Program: the Contact page and the footer list them.'],
     pages: ['Choose a page, then “Edit” a section to change its heading, text or picture.', '“Hide” takes a section off the page and “Show” brings it back; nothing is lost.', 'Some sections are filled from another screen (Team, Programs, Site Settings). Their row or editor tells you where.'],
     team: ['“+ Add team member” adds a person with a photo, role and short profile.', 'The arrows change the order shown on the About page.', 'The nicknames you tick in the event form are the list at the bottom of this screen.'],
@@ -4484,6 +4645,8 @@ function snbStartAdmin() {
     }).join('')]);
     var cons = contracts().filter(function (c) { return has(c.id, c.title, c.organization, c.clientName, c.clientEmail); }).slice(0, 25);
     if (cons.length) groups.push(['Contracts', cons.map(function (c) { return row('data-act="view-contract" data-id="' + esc(c.id) + '"', 'description', c.organization || c.title, [c.title, c.clientName, String(c.id).toUpperCase()].filter(Boolean).join(' · '), conBadge(c)); }).join('')]);
+    var pros = proLatest().filter(function (p) { return has(p.id, p.ref, p.title, p.organization, p.clientName, p.clientEmail, p.service); }).slice(0, 25);
+    if (pros.length) groups.push(['Proposals', pros.map(function (p) { return row('data-act="view-proposal" data-id="' + esc(p.id) + '"', 'request_quote', p.organization || p.title, [p.title, p.clientName, proRef(p)].filter(Boolean).join(' · '), proBadge(p)); }).join('')]);
     var posts = d.posts.filter(function (p) { return has(p.title, p.author, p.category, p.location, p.summary, p.body); }).slice(0, 25);
     if (posts.length) groups.push(['Events, posts and programs', posts.map(function (p) {
       return row('data-act="' + (p.type === 'event' ? 'edit-event' : 'edit-post') + '" data-id="' + esc(p.id) + '"', TYPE_ICONS[p.type] || 'article', postName(p), [TYPE_LABELS[p.type] || p.type, p.date ? SNB.fmtDate(p.date) : '', p.category].filter(Boolean).join(' · '), postBadge(p));
@@ -4492,7 +4655,7 @@ function snbStartAdmin() {
     if (secs.length) groups.push(['Pages & Sections', secs.map(function (s) {
       return row(s.type === 'team' ? 'data-view="team"' : 'data-act="edit-section" data-id="' + esc(s.id) + '"', 'web', s.title || s.subtitle || '(no heading)', (PAGE_LABELS[s.page] || s.page) + ' page', statusBadge(s.status));
     }).join('')]);
-    var total = subs.length + cons.length + posts.length + secs.length;
+    var total = subs.length + cons.length + pros.length + posts.length + secs.length;
     return pageHead('Search', q.length < 2 ? 'Type at least two letters.' : total ? plural(total, 'result', 'results') + ' for “' + esc(state.q.trim()) + '”.' : 'Nothing found for “' + esc(state.q.trim()) + '”. Try a shorter word, a name or a reference code.') +
       groups.map(function (g) { return '<div class="panel results"><div class="panel-head"><h2>' + g[0] + '</h2></div><ul>' + g[1] + '</ul></div>'; }).join('');
   }
@@ -4572,7 +4735,7 @@ function snbStartAdmin() {
      ===================================================================== */
   function render() {
     var n = pendingSubs().length, full = isFull();
-    if (!full && (state.view === 'settings' || state.view === 'admins')) state.view = 'overview';
+    if (!full && (state.view === 'settings' || state.view === 'admins' || state.view === 'branding')) state.view = 'overview';
     function nav(view, label, count, ico) {
       return '<button type="button" data-view="' + view + '" class="' + (state.view === view ? 'active' : '') + '" id="nav-' + view + '">' +
         icon(ico) + '<span>' + label + '</span>' + (count ? '<span class="count">' + count + '</span>' : '') + '</button>';
@@ -4584,10 +4747,11 @@ function snbStartAdmin() {
       '<div class="brandline">Sibol ng Buhay<small>Admin Dashboard</small></div>' +
       '<div class="side-search">' + icon('search') + '<label class="sr-only" for="q">Search the dashboard</label><input id="q" type="search" placeholder="Search name, organization, code…" value="' + esc(state.q) + '" autocomplete="off"></div>' +
       group('Daily work') +
-      nav('overview', 'Overview', 0, 'dashboard') + nav('queue', 'Inbox', n, 'inbox') + nav('events', 'Events &amp; Calendar', 0, 'event') + nav('contracts', 'Contracts', contracts().filter(function (c) { return c.status === 'Sent'; }).length, 'description') +
+      nav('overview', 'Overview', 0, 'dashboard') + nav('queue', 'Inbox', n, 'inbox') + nav('events', 'Events &amp; Calendar', 0, 'event') + nav('proposals', 'Proposal Management', proLatest().filter(function (p) { return p.status === 'Approved'; }).length, 'request_quote') +
+      nav('contracts', 'Contracts', contracts().filter(function (c) { return c.status === 'Sent'; }).length, 'description') +
       group('Website') +
       nav('content', 'Posts &amp; Programs', 0, 'article') + nav('pages', 'Pages &amp; Sections', 0, 'web') + nav('team', 'Team', 0, 'groups') +
-      (full ? group('Setup') + nav('settings', 'Site Settings', 0, 'settings') + nav('admins', 'Admins &amp; Security', 0, 'admin_panel_settings') : '') +
+      (full ? group('Setup') + nav('settings', 'Site Settings', 0, 'settings') + nav('branding', 'Document Branding', 0, 'badge') + nav('admins', 'Admins &amp; Security', 0, 'admin_panel_settings') : '') +
       '<div class="spacer"></div>' +
       (site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">' + icon('open_in_new') + '<span>View website</span></a>' : '') +
       (safeUrl(state.data.spreadsheetUrl) ? '<a href="' + esc(safeUrl(state.data.spreadsheetUrl)) + '" target="_blank" rel="noopener">' + icon('open_in_new') + '<span>Open Google Sheet</span></a>' : '') +
@@ -4601,10 +4765,13 @@ function snbStartAdmin() {
 
   function renderView() {
     var view = document.getElementById('view');
-    if (!isFull() && (state.view === 'settings' || state.view === 'admins')) state.view = 'overview';
-    view.innerHTML = ({ overview: vOverview, events: vEvents, queue: vQueue, contracts: vContracts, team: vTeam, content: vContent, pages: vPages, settings: vSettings, admins: vAdmins, search: vSearch }[state.view] || vOverview)();
+    if (!isFull() && (state.view === 'settings' || state.view === 'admins' || state.view === 'branding')) state.view = 'overview';
+    view.innerHTML = ({ overview: vOverview, events: vEvents, queue: vQueue, contracts: vContracts, proposals: vProposals, branding: vBranding, team: vTeam, content: vContent, pages: vPages, settings: vSettings, admins: vAdmins, search: vSearch }[state.view] || vOverview)();
     var head = view.querySelector('header');
     if (head) head.insertAdjacentHTML('afterend', helpBox(state.view));
+    if (state.view === 'branding') brandPreview();
+    // Windows opened from a screen are titled with a level-3 heading, so every screen carries a level-2 one (read by screen readers only when it has none on show).
+    if (head && !view.querySelector('h2')) { var h1 = head.querySelector('h1'); head.insertAdjacentHTML('afterend', '<h2 class="sr-only">' + esc(h1 ? h1.textContent : 'Dashboard') + ' list</h2>'); }
     document.querySelectorAll('.side [data-view], .tabbar [data-view]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === state.view); });
     var side = document.getElementById('side'), menuTab = document.getElementById('tab-menu');
     if (side) side.classList.remove('open');
@@ -4681,7 +4848,8 @@ function snbStartAdmin() {
     if (inquiry && (s.status === 'Pending' || s.status === 'Rejected')) actions += '<button type="button" class="btn btn-sm" data-mod="handle" data-id="' + esc(s.id) + '" data-busy="Saving…">✓ Mark as replied</button>';
     if (s.status !== 'Approved') actions += '<button type="button" class="btn ' + (inquiry ? 'btn-outline ' : '') + 'btn-sm" data-mod="approve" data-id="' + esc(s.id) + '" data-busy="Publishing…">' + (inquiry ? 'Confirm &amp; add to calendar' : '✓ Approve &amp; publish') + '</button>';
     if (s.status === 'Pending') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="reject" data-id="' + esc(s.id) + '" data-busy="Saving…">' + (inquiry ? 'Decline' : 'Reject') + '</button>';
-    if (inquiry && s.status !== 'Rejected' && s.status !== 'Cancelled') actions += '<button type="button" class="btn btn-outline btn-sm" data-act="new-contract" data-id="' + esc(s.id) + '">Create contract</button>';
+    if (inquiry && s.status !== 'Rejected' && s.status !== 'Cancelled') actions += (state.data.proposals ? '<button type="button" class="btn btn-outline btn-sm" data-act="new-proposal" data-id="' + esc(s.id) + '">Write proposal</button>' : '') +
+      '<button type="button" class="btn btn-outline btn-sm" data-act="new-contract" data-id="' + esc(s.id) + '">Create contract</button>';
     if (inquiry && s.status === 'Approved') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="cancel" data-id="' + esc(s.id) + '">Cancel this booking</button>';
     if (s.status === 'Handled' || s.status === 'Rejected' || s.status === 'Cancelled') actions += '<button type="button" class="btn btn-outline btn-sm" data-mod="reopen" data-id="' + esc(s.id) + '" data-busy="Saving…">Move back to New</button>';
     if (inquiry && !data.anonymizedAt) actions = replyMenu(s) + actions;
@@ -4750,7 +4918,7 @@ function snbStartAdmin() {
     };
     var rows = [['Client', [c.clientName, c.clientPosition].filter(String).join(', ')], ['Email', c.clientEmail], ['Program date', d.date ? SNB.fmtDate(d.date) + (d.endDate ? ' – ' + SNB.fmtDate(d.endDate) : '') : ''],
       ['Grand total', SNB.peso(c.total)], ['Sent', c.sentAt ? when(c.sentAt).replace(/&nbsp;/g, ' ') : ''], ['Valid until', c.validUntil ? SNB.fmtDate(c.validUntil) : ''],
-      ['Signed by', c.status === 'Signed' ? [c.signedName, c.signedPosition].filter(String).join(', ') : ''], ['Signed on', c.signedAt ? when(c.signedAt) : ''], ['Latest email', c.mailNote]]
+      ['Signed by', c.status === 'Signed' ? [c.signedName, c.signedPosition].filter(String).join(', ') : ''], ['Signed on', c.signedAt ? when(c.signedAt) : ''], ['Latest email', c.mailNote], ['From proposal', d.proposalRef]]
       .filter(function (r) { return r[1]; }).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[0] === 'Sent' || r[0] === 'Signed on' ? r[1] : esc(r[1])) + '</dd></div>'; }).join('');
     var actions = '';
     if (c.status === 'Draft') actions += btn('edit-contract', 'Edit', 'btn') + btn('send-contract', 'Send to client…');
@@ -4809,7 +4977,8 @@ function snbStartAdmin() {
     var check = function (name, label, checked) { return '<label><input type="checkbox" name="' + name + '"' + (checked ? ' checked' : '') + '> ' + label + '</label>'; };
     var m = SNB.modal({
       title: (isNew ? 'New contract' : 'Edit contract') + (c.organization ? ': ' + c.organization : ''), wide: true, className: 'con-modal',
-      body: '<div class="con-edit"><form id="con-form" novalidate>' +
+      body: (c.proposalId ? '<p class="note con-from" role="note">Filled in from the approved proposal <strong>' + esc(c.proposalRef) + '</strong>. Check every part, complete what is specific to the contract, then press “Save draft”. Nothing is saved until you do.</p>' : '') +
+        '<div class="con-edit"><form id="con-form" novalidate>' +
         '<fieldset><legend>Client</legend><div class="form-grid">' +
         fld('organization', 'Organization *', c.organization || '', { max: 200, full: true, required: true }) +
         fld('clientName', 'Representative’s name', c.clientName || '', { max: 120, hint: 'The person who will sign.' }) + fld('clientPosition', 'Position', c.clientPosition || '', { max: 120 }) +
@@ -4856,7 +5025,7 @@ function snbStartAdmin() {
     };
     var read = function () {
       var v = values(form);
-      return { id: c.id || '', submissionId: c.submissionId || '', organization: v.organization, clientName: v.clientName, clientPosition: v.clientPosition, clientEmail: v.clientEmail, clientPhone: v.clientPhone,
+      return { id: c.id || '', submissionId: c.submissionId || '', proposalId: c.proposalId || d.proposalId || '', proposalRef: c.proposalRef || d.proposalRef || '', organization: v.organization, clientName: v.clientName, clientPosition: v.clientPosition, clientEmail: v.clientEmail, clientPhone: v.clientPhone,
         title: v.title, theme: v.theme, audience: v.audience, overview: v.overview, date: v.date, endDate: v.endDate, time: v.time, venue: v.venue, participants: v.participants,
         objectives: rowsOf('objectives'), modules: rowsOf('modules'), quote: rowsOf('quote'),
         terms: { downPercent: v.downPercent, validDays: v.validDays, noticeDays: v.noticeDays, deposit: v.deposit, additional: v.additional,
@@ -4888,7 +5057,7 @@ function snbStartAdmin() {
       var add = e.target.closest('[data-addrow]'), del = e.target.closest('[data-delrow]');
       if (add) {
         var kind = add.getAttribute('data-addrow'), holder = form.querySelector('[data-rows="' + kind + '"]');
-        if (holder.children.length >= (kind === 'quote' ? 15 : kind === 'modules' ? 12 : 10)) { SNB.toast('That is the most rows this part can hold.'); return; }
+        if (holder.children.length >= (kind === 'objectives' ? 20 : 40)) { SNB.toast('That is the most rows this part can hold.'); return; }
         holder.insertAdjacentHTML('beforeend', conRow(kind, kind === 'objectives' ? '' : kind === 'modules' ? ['', '', ''] : { desc: '', unit: '', amount: '' }));
         holder.lastElementChild.querySelector('input').focus();
       } else if (del) {
@@ -4908,6 +5077,7 @@ function snbStartAdmin() {
       SNB.withButton(m.el.querySelector('#con-save'), api('adminSaveContract', input)).then(function (saved) {
         if (!state.data.contracts) state.data.contracts = [];
         replaceIn(state.data.contracts, 'id', saved);
+        if (input.proposalId) { var from = proFind(input.proposalId); if (from) { from.status = 'Converted'; from.contractId = saved.id; } }
         m.close(); state.view = 'contracts'; render();
         SNB.toast('Draft saved. Press “Send to client…” when it is ready.');
       }).catch(fail);
@@ -4978,10 +5148,682 @@ function snbStartAdmin() {
       SNB.confirm(c.status === 'Signed' ? 'Delete this SIGNED contract?' : 'Delete this contract?',
         c.status === 'Signed' ? 'This removes your only stored record of the signed contract, and the client’s link will stop working. Print or save it first if you need a copy.' : 'It is removed from the sheet' + (c.status === 'Sent' ? ' and the client’s link stops working.' : '.'), 'Delete', true).then(function (ok) {
         if (!ok) return;
-        return api('adminContractAction', id, 'delete').then(function () { removeFrom(state.data.contracts, 'id', id); render(); SNB.toast('Contract deleted.'); });
+        return api('adminContractAction', id, 'delete').then(function () { removeFrom(state.data.contracts, 'id', id);
+          proposals().forEach(function (x) { if (x.contractId === id) { x.contractId = ''; if (x.status === 'Converted') x.status = 'Approved'; } }); render(); SNB.toast('Contract deleted.'); });
       }).catch(fail);
     }
   }
+
+  /* =====================================================================
+     PROPOSALS — prepare a program proposal, print it or save it as a PDF with the official
+     letterhead, record the client's answer, and turn an approved one into a contract.
+     Proposals are only ever shown to a signed-in admin; there is no public link.
+     ===================================================================== */
+  var PRO_SERVICES = ['Camping and Outdoor Adventures', 'Team Building and Leadership Trainings', 'Guide and Retreats', 'Holistic Formation Activities', 'Organizational Planning and Development'];
+  var PRO_STEPS = ['Client', 'Program', 'Objectives', 'Activities', 'Budget', 'Terms', 'Review'];
+  var PRO_TABS = [['all', 'All'], ['draft', 'Drafts'], ['sent', 'Sent'], ['pending', 'Pending approval'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['expired', 'Expired'], ['converted', 'Converted to contracts']];
+  var PRO_SORTS = [['new', 'Newest first'], ['event', 'Event date'], ['client', 'Client A–Z'], ['amount', 'Largest amount']];
+  /*
+   * Suggested starting text for each service. It is put into the form only when the admin asks for
+   * it, every word can be changed, and it never contains a price. The budget lines are names only.
+   */
+  var PRO_COMMON = {
+    deliverables: ['Program design and schedule prepared for your group', 'Facilitation of the sessions and activities in this proposal', 'Activity materials listed in this proposal'],
+    inclusions: ['Program design', 'Facilitators', 'Activity materials'],
+    exclusions: ['Venue', 'Sound system and projector', 'Meals of the participants and facilitators'],
+    budget: ['Professional Facilitation Fee (Lead & Support Team)', 'Workshop Materials & Kits', 'Logistics & Coordination']
+  };
+  var PRO_TEMPLATES = {
+    camp: { general: ['Give the participants an outdoor experience that builds self-awareness, trust and teamwork.'],
+      specific: ['Practice cooperation through group challenges and shared camp tasks', 'Reflect on personal strengths and areas for growth', 'Build friendships across the group'],
+      outcomes: ['Participants can name what they learned about themselves and their group', 'Stronger trust and cooperation within the group'],
+      activities: [['Arrival, orientation and safety reminders', 45], ['Getting to know one another and forming groups', 60], ['Outdoor group challenges', 120], ['Reflection and sharing circle', 60], ['Evening program', 90], ['Processing and closing', 60]] },
+    team: { general: ['Strengthen teamwork and develop leadership among the participants.'],
+      specific: ['Experience working toward a shared goal through structured group activities', 'Practice communication, listening and giving feedback', 'Identify each participant’s leadership strengths'],
+      outcomes: ['A clearer sense of each member’s role in the group', 'Concrete commitments the group can act on after the program'],
+      activities: [['Opening and setting of expectations', 30], ['Ice-breakers and group forming', 45], ['Team challenges', 120], ['Leadership input and discussion', 60], ['Processing: what we learned as a team', 60], ['Commitments and closing', 30]] },
+    retreat: { general: ['Provide a guided time of reflection and prayer for the participants.'],
+      specific: ['Give space for silence and personal reflection', 'Encourage honest sharing in small groups', 'Help each participant name one step forward'],
+      outcomes: ['Participants leave with a personal reflection or commitment', 'A deeper sense of community within the group'],
+      activities: [['Opening prayer and orientation', 30], ['Input session', 60], ['Personal reflection time', 45], ['Small-group sharing', 60], ['Closing prayer and commitment', 45]] },
+    holistic: { general: ['Support the personal growth of the participants, beginning with self-awareness.'],
+      specific: ['Help participants understand their emotions, strengths and values', 'Practice healthy ways of relating and communicating', 'Prepare a simple personal action plan'],
+      outcomes: ['Participants can describe their strengths and one area to grow in', 'A personal action plan written by each participant'],
+      activities: [['Opening and setting of expectations', 30], ['Self-awareness session', 90], ['Relationships and communication', 90], ['Personal action plan', 60], ['Closing', 30]] },
+    planning: { general: ['Help the organization clarify its direction and plan the period ahead.'],
+      specific: ['Review where the organization is now', 'Clarify its mission and set goals', 'Agree on roles and on how members will be developed and recruited', 'Write an action plan: what, who and when'],
+      outcomes: ['Goals agreed by the group', 'A written action plan with persons responsible and target dates'],
+      activities: [['Where are we now? A review of the organization', 60], ['Mission and goals', 90], ['Roles and developing our members', 60], ['Action planning: what, who and when', 90], ['Commitment and closing', 30]] }
+  };
+  function proTemplateFor(service) {
+    var s = String(service || '').toLowerCase();
+    return /camp|outdoor/.test(s) ? PRO_TEMPLATES.camp : /team|leader/.test(s) ? PRO_TEMPLATES.team : /retreat|recollect|guide/.test(s) ? PRO_TEMPLATES.retreat
+      : /holistic|formation/.test(s) ? PRO_TEMPLATES.holistic : /plan|organi/.test(s) ? PRO_TEMPLATES.planning : null;
+  }
+  function proposals() { return (state.data && state.data.proposals) || []; }
+  function proFind(id) { return proposals().filter(function (p) { return p.id === id; })[0]; }
+  function proRef(p) { return (p.ref || 'Not saved yet') + (p.version > 1 ? ' Rev. ' + p.version : ''); }
+  function proState(p) { return p.status === 'Sent' ? (p.expired ? 'Expired' : 'Pending approval') : p.status === 'Converted' ? 'Converted to contract' : p.status; }
+  function proBadge(p) {
+    var s = proState(p), cls = s === 'Approved' || s === 'Converted to contract' ? '' : s === 'Draft' ? 'gray' : s === 'Expired' || s === 'Rejected' ? 'red' : 'warn';
+    return '<span class="badge ' + cls + '">' + esc(s) + '</span>';
+  }
+  /** Only the newest version of each proposal is listed; the earlier ones are under "Earlier versions". */
+  function proLatest() {
+    var best = {};
+    proposals().forEach(function (p) { if (!best[p.rootId] || p.version > best[p.rootId].version) best[p.rootId] = p; });
+    return Object.keys(best).map(function (k) { return best[k]; });
+  }
+  function proInTab(p, tab) {
+    return tab === 'all' ? true : tab === 'draft' ? p.status === 'Draft' : tab === 'sent' ? !!p.sentAt : tab === 'pending' ? p.status === 'Sent' && !p.expired
+      : tab === 'approved' ? p.status === 'Approved' : tab === 'rejected' ? p.status === 'Rejected' : tab === 'expired' ? p.status === 'Sent' && p.expired : p.status === 'Converted';
+  }
+  function proMinutes(n) {
+    n = Math.round(Number(n) || 0);
+    var h = Math.floor(n / 60), m = n % 60;
+    return n <= 0 ? '' : (h ? h + (h === 1 ? ' hour' : ' hours') : '') + (h && m ? ' ' : '') + (m ? m + ' min' : '');
+  }
+  function proLines(text) { return String(text || '').split(/\n/).map(function (x) { return x.replace(/^\s*[-•*]\s+/, '').replace(/\s+/g, ' ').trim(); }).filter(String); }
+  function proNum(v) { var n = Number(String(v === undefined || v === null ? '' : v).replace(/[₱,\s]/g, '')); return isFinite(n) && n > 0 ? n : 0; }
+  /** The same arithmetic the server does, so the totals on screen match what is saved. */
+  function proTotals(b) {
+    var r2 = function (n) { return Math.round(n * 100) / 100; };
+    var items = (b.items || []).filter(function (i) { return String(i.desc || '').trim(); }).map(function (i) {
+      var qty = String(i.qty === undefined || i.qty === null ? '' : i.qty).trim() === '' ? 1 : r2(proNum(i.qty)), price = r2(proNum(i.price));
+      return { desc: i.desc, qty: qty, unit: i.unit || '', price: price, subtotal: r2(qty * price) };
+    });
+    var subtotal = r2(items.reduce(function (s, i) { return s + i.subtotal; }, 0));
+    var discounts = (b.discounts || []).map(function (d) { var v = r2(proNum(d.value)), kind = d.kind === 'percent' ? 'percent' : 'amount'; return { label: d.label || 'Discount', kind: kind, value: v, amount: kind === 'percent' ? r2(subtotal * v / 100) : v }; }).filter(function (d) { return d.value > 0; });
+    var charges = (b.charges || []).map(function (c) { return { label: c.label || 'Additional charge', amount: r2(proNum(c.amount)) }; }).filter(function (c) { return c.amount > 0; });
+    var dt = r2(discounts.reduce(function (s, d) { return s + d.amount; }, 0)), ct = r2(charges.reduce(function (s, c) { return s + c.amount; }, 0));
+    return { items: items, discounts: discounts, charges: charges, subtotal: subtotal, discountTotal: dt, chargeTotal: ct, total: r2(subtotal - dt + ct) };
+  }
+  /** Works out clock times for the timetable from the starting time and each activity's length. Nothing is guessed when no time was given. */
+  function proSchedule(d) {
+    var days = {}, order = [];
+    (d.activities || []).forEach(function (a) { var k = a.day || 1; if (!days[k]) { days[k] = []; order.push(k); } days[k].push(a); });
+    order.sort(function (x, y) { return x - y; });
+    var mins = function (hhmm) { var m = /^(\d{2}):(\d{2})$/.exec(hhmm || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+    var show = function (n) { n = ((n % 1440) + 1440) % 1440; return clock(('0' + Math.floor(n / 60)).slice(-2) + ':' + ('0' + (n % 60)).slice(-2)); };
+    return order.map(function (k) {
+      var at = mins(d.startTime);
+      return { day: k, rows: days[k].map(function (a) {
+        var own = mins(a.start);
+        if (own !== null) at = own;
+        var from = at, time = '';
+        if (from !== null) { time = show(from) + (a.minutes ? ' – ' + show(from + a.minutes) : ''); at = from + (a.minutes || 0); }
+        return { time: time, length: proMinutes(a.minutes), title: a.title, facilitators: a.facilitators };
+      }) };
+    });
+  }
+  /** The wording of the six terms, written from the choices above them. The admin can change every word afterwards. */
+  function proStandardTerms(t) {
+    var n = Number(t.noticeDays) || 0, pct = Number(t.downPercent), days = function (k) { return k + (k === 1 ? ' day' : ' days'); };
+    if (!isFinite(pct)) pct = 50;
+    var methods = (t.methods && t.methods.length ? t.methods : CON_METHODS), how = methods.length > 1 ? methods.slice(0, -1).join(', ') + ' or ' + methods[methods.length - 1] : methods[0];
+    var paid = pct > 0 ? 'the downpayment' : 'any payment already made', Paid = paid.charAt(0).toUpperCase() + paid.substring(1);
+    var early = n > 0 ? 'If the Client cancels at least ' + days(n) + ' before the scheduled date, ' : 'If the Client cancels before the scheduled date, ';
+    var late = n > 0 ? ' If the Client cancels with less than ' + days(n) + '’ notice, ' + paid + ' is not refundable.' : '';
+    return {
+      payment: (pct >= 100 ? 'The total is paid in full upon confirmation of the schedule.' : pct <= 0 ? 'The total is paid in full on or before the last day of the event.'
+        : 'A downpayment of ' + pct + '% of the total is paid upon confirmation of the schedule, and the remaining ' + (100 - pct) + '% on or before the last day of the event.') + ' Payment may be made by ' + how + '.',
+      reservation: 'The schedule is reserved once this proposal is approved in writing' + (pct > 0 ? ' and the downpayment is received' : '') + '. This proposal is valid for ' + days(Number(t.validDays) || 30) + ' from the date it is sent. A service contract will follow upon approval.',
+      cancellation: 'A cancellation or a request to reschedule must be sent in writing' + (n > 0 ? ' at least ' + days(n) + ' before the scheduled date. ' : ' before the scheduled date. ') +
+        (t.deposit === 'nonrefundable' ? Paid + ' is not refundable if the Client cancels.' : t.deposit === 'refundable' ? early + paid + ' is refunded in full.' + late
+          : early + paid + ' is refunded less any costs already spent for the program (such as materials and reservations).' + late) +
+        ' If Sibol ng Buhay cancels, all payments received are refunded in full or the program is rescheduled, as the Client chooses.',
+      clientDuties: 'The Client provides the venue, the sound system and projector, and the meals of the participants and facilitators. When participants are below 18 years old, the Client secures the consent of their parents or guardians and provides accompanying adults who stay with the group throughout the program.',
+      providerDuties: 'Sibol ng Buhay provides the facilitators, the program design and the activity materials described in this proposal, and takes reasonable care in preparing and running the activities.'
+    };
+  }
+
+  /* ---------- the organization's letterhead: one place, read from Site Settings ---------- */
+  function proBrand(over) {
+    var v = function (k) { return over && over[k] !== undefined ? String(over[k]) : configValue(k); };
+    var logo = SNB.photoUrl(v('logo_url')) || '';
+    if (!logo) { var link = document.querySelector('link[rel="icon"][href^="data:image"]'); if (link) logo = link.getAttribute('href'); }
+    return { name: v('site_title') || 'Sibol ng Buhay', tagline: v('tagline'), logo: logo, email: v('contact_email'), site: safeUrl(v('public_site_url')) || '',
+      facebook: safeUrl(v('facebook_url')) || '', phone: v('contact_phone_display') || v('contact_phone'), address: v('contact_address'),
+      header: v('doc_header_layout') === 'center' ? 'center' : 'left', footer: v('doc_footer_layout') === 'line' ? 'line' : 'columns' };
+  }
+  /** If the logo link cannot be loaded, the site icon is used instead; with neither, the space is simply left out. */
+  function proFixLogos(scope) {
+    var link = document.querySelector('link[rel="icon"][href^="data:image"]'), spare = link ? link.getAttribute('href') : '';
+    Array.prototype.forEach.call(scope.querySelectorAll('.pdoc img'), function (im) {
+      var swap = function () { if (spare && im.getAttribute('src') !== spare) im.src = spare; else im.remove(); };
+      im.addEventListener('error', swap);
+      if (im.complete && !im.naturalWidth && im.getAttribute('src')) swap();
+    });
+  }
+  function proShort(url) { return String(url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''); }
+  function proHeadHtml(b, ref) {
+    return '<div class="pd-head">' + (b.logo ? '<img src="' + esc(b.logo) + '" alt="' + esc(b.name) + ' logo" referrerpolicy="no-referrer">' : '') +
+      '<div class="pd-org"><strong>' + esc(b.name) + '</strong>' + (b.tagline ? '<span>' + esc(b.tagline) + '</span>' : '') + '</div>' +
+      (ref ? '<div class="pd-ref">' + esc(ref) + '</div>' : '') + '</div>';
+  }
+  function proFootHtml(b) {
+    var parts = [[b.email, 'mail'], [b.site ? proShort(b.site) : '', 'language'], [b.facebook ? proShort(b.facebook) : '', 'thumb_up'], [b.phone, 'call'], [b.address, 'location_on']].filter(function (x) { return x[0]; });
+    return '<div class="pd-foot">' + parts.map(function (x) { return '<span>' + esc(x[0]) + '</span>'; }).join('') + '</div>';
+  }
+
+  /* ---------- the document: used for the preview on screen and for printing ---------- */
+  function proDoc(p, brandOver) {
+    var d = p.data || {}, b = proBrand(brandOver), bud = d.budget || {}, t = d.terms || {}, ref = proRef(p);
+    var para = function (text) { return String(text || '').split(/\n{2,}/).map(function (x) { return x.trim() ? '<p>' + esc(x.trim()).replace(/\n/g, '<br>') + '</p>' : ''; }).join(''); };
+    var ul = function (arr) { return arr && arr.length ? '<ul>' + arr.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; };
+    var facts = function (rows) {
+      rows = rows.filter(function (r) { return r[1]; });
+      return rows.length ? '<table class="pd-facts"><tbody>' + rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>' : '';
+    };
+    var n = 0, sec = function (title, body) { return body ? '<section class="pd-sec"><h2><span>' + (++n) + '</span>' + title + '</h2>' + body + '</section>' : ''; };
+    var sub = function (title, body) { return body ? '<div class="pd-sub"><h3>' + title + '</h3>' + body + '</div>' : ''; };
+    var dates = p.eventDate ? SNB.fmtDate(p.eventDate) + (d.endDate ? ' to ' + SNB.fmtDate(d.endDate) : '') : '';
+    var prepared = SNB.fmtDate(d.sentOn || String(p.createdAt || '').substring(0, 10) || SNB.todayIso());
+    var valid = p.validUntil ? SNB.fmtDate(p.validUntil) : (t.validDays || 30) + ' days from the date it is sent';
+
+    var cover = '<section class="pd-cover">' + (b.logo ? '<img class="pd-cover-logo" src="' + esc(b.logo) + '" alt="' + esc(b.name) + ' logo" referrerpolicy="no-referrer">' : '') +
+      '<div class="pd-cover-org">' + esc(b.name) + '</div>' + (b.tagline ? '<div class="pd-cover-tag">' + esc(b.tagline) + '</div>' : '') +
+      '<div class="pd-cover-rule"></div><div class="pd-cover-kind">Program Proposal</div><h1>' + esc(p.title || 'Untitled proposal') + '</h1>' +
+      (p.service ? '<div class="pd-cover-service">' + esc(p.service) + '</div>' : '') +
+      '<div class="pd-cover-for"><span>Prepared for</span><strong>' + esc(p.organization || '—') + '</strong>' + (p.clientName ? '<em>' + esc(p.clientName) + (d.clientPosition ? ', ' + esc(d.clientPosition) : '') + '</em>' : '') + '</div>' +
+      '<dl class="pd-cover-meta"><div><dt>Reference</dt><dd>' + esc(ref) + '</dd></div><div><dt>Date prepared</dt><dd>' + esc(prepared) + '</dd></div><div><dt>Valid until</dt><dd>' + esc(valid) + '</dd></div></dl></section>';
+
+    var acts = (d.activities || []).map(function (a, i) {
+      var meta = [proMinutes(a.minutes), a.facilitators ? 'Facilitator: ' + a.facilitators : ''].filter(String).join(' · ');
+      return '<div class="pd-act"><h3>' + (i + 1) + '. ' + esc(a.title || 'Activity') + '</h3>' + (meta ? '<p class="pd-act-meta">' + esc(meta) + '</p>' : '') + para(a.description) +
+        (a.objectives ? '<p><strong>Objective:</strong> ' + esc(a.objectives).replace(/\n/g, '<br>') + '</p>' : '') + (a.mechanics ? '<p><strong>Mechanics:</strong> ' + esc(a.mechanics).replace(/\n/g, '<br>') + '</p>' : '') +
+        (a.materials ? '<p><strong>Materials:</strong> ' + esc(a.materials) + '</p>' : '') + '</div>';
+    }).join('');
+    var sched = proSchedule(d), multi = sched.length > 1 || (sched[0] && sched[0].day > 1);
+    var timed = sched.some(function (g) { return g.rows.some(function (r) { return r.time; }); });
+    var table = sched.length ? '<table class="pd-table pd-sched"><thead><tr><th scope="col">' + (timed ? 'Time' : 'Length') + '</th><th scope="col">Activity</th><th scope="col">Facilitator</th></tr></thead><tbody>' +
+      sched.map(function (g) {
+        return (multi ? '<tr class="pd-day"><th scope="rowgroup" colspan="3">Day ' + g.day + '</th></tr>' : '') +
+          g.rows.map(function (r) { return '<tr><td>' + esc(timed ? r.time : r.length) + '</td><td>' + esc(r.title) + '</td><td>' + esc(r.facilitators || '') + '</td></tr>'; }).join('');
+      }).join('') + '</tbody></table>' + (d.totalMinutes ? '<p class="pd-note">Total program time: ' + esc(proMinutes(d.totalMinutes)) + '.</p>' : '') : '';
+
+    var money = (bud.items || []).length ? '<table class="pd-table pd-money"><thead><tr><th scope="col">Description</th><th scope="col" class="num">Qty</th><th scope="col">Unit</th><th scope="col" class="num">Unit price</th><th scope="col" class="num">Subtotal</th></tr></thead><tbody>' +
+      bud.items.map(function (i) { return '<tr><td>' + esc(i.desc) + '</td><td class="num">' + esc(i.qty) + '</td><td>' + esc(i.unit) + '</td><td class="num">' + SNB.peso(i.price) + '</td><td class="num">' + SNB.peso(i.subtotal) + '</td></tr>'; }).join('') +
+      '</tbody><tfoot>' + ((bud.discounts || []).length || (bud.charges || []).length ? '<tr><th scope="row" colspan="4">Subtotal</th><td class="num">' + SNB.peso(bud.subtotal) + '</td></tr>' : '') +
+      (bud.discounts || []).map(function (x) { return '<tr><th scope="row" colspan="4">Less: ' + esc(x.label) + (x.kind === 'percent' ? ' (' + esc(x.value) + '%)' : '') + '</th><td class="num">' + SNB.peso(-x.amount) + '</td></tr>'; }).join('') +
+      (bud.charges || []).map(function (x) { return '<tr><th scope="row" colspan="4">Add: ' + esc(x.label) + '</th><td class="num">' + SNB.peso(x.amount) + '</td></tr>'; }).join('') +
+      '<tr class="pd-grand"><th scope="row" colspan="4">Grand total</th><td class="num">' + SNB.peso(bud.total) + '</td></tr></tfoot></table>' : '';
+    var optional = (bud.optional || []).length ? '<table class="pd-table"><thead><tr><th scope="col">Optional service</th><th scope="col" class="num">Price</th></tr></thead><tbody>' +
+      bud.optional.map(function (o) { return '<tr><td>' + esc(o.label) + '</td><td class="num">' + (o.price ? SNB.peso(o.price) : 'On request') + '</td></tr>'; }).join('') + '</tbody></table>' : '';
+    var terms = [['Payment terms', t.payment], ['Reservation', t.reservation], ['Cancellation and rescheduling', t.cancellation], ['Responsibilities of the Client', t.clientDuties],
+      ['Responsibilities of Sibol ng Buhay', t.providerDuties], ['Other special arrangements', t.special]].map(function (x) { return sub(x[0], para(x[1])); }).join('');
+
+    var body = sec('Client information', facts([['Organization', p.organization], ['Type of organization', d.orgType], ['Contact person', [p.clientName, d.clientPosition].filter(String).join(', ')],
+        ['Email', p.clientEmail], ['Contact number', p.clientPhone], ['Address', d.clientAddress]])) +
+      sec('Program details', facts([['Proposal title', p.title], ['Type of service', p.service], ['Theme', d.theme], ['Proposed date', dates], ['Venue', d.venue], ['Participants', d.participants],
+        ['Duration', d.duration]]) + sub('Client requirements', para(d.requirements))) +
+      sec('Background and objectives', sub('Background and rationale', para(d.background)) + sub('Program overview', para(d.overview)) + sub('General objectives', ul(d.generalObjectives)) +
+        sub('Specific objectives', ul(d.specificObjectives)) + sub('Expected outcomes', ul(d.outcomes)) + sub('Target participants', para(d.targetParticipants))) +
+      sec('Activities', acts) + sec('Program schedule', table) +
+      sec('Deliverables', ul(d.deliverables) + sub('Included', ul(bud.inclusions)) + sub('Not included', ul(bud.exclusions))) +
+      sec('Investment', money + sub('Optional services', optional)) + sec('Terms and conditions', terms) +
+      '<section class="pd-sec pd-signs"><h2><span>' + (++n) + '</span>Prepared by and approval</h2><p class="pd-note">This proposal is not yet a contract. When it is approved, Sibol ng Buhay prepares a service contract for signing.</p>' +
+      '<div class="pd-sign-grid"><div><span class="pd-line"></span><strong>' + esc(d.repName || ' ') + '</strong><em>' + esc([d.repTitle, b.name].filter(String).join(', ')) + '</em><small>Prepared by</small></div>' +
+      '<div><span class="pd-line"></span><strong>' + esc(p.clientName || ' ') + '</strong><em>' + esc([d.clientPosition, p.organization].filter(String).join(', ')) + '</em><small>Approved by (signature over printed name, and date)</small></div></div></section>';
+
+    return '<div class="pdoc hl-' + b.header + ' fl-' + b.footer + '">' + cover +
+      '<table class="pd-sheet" role="presentation"><thead><tr><td>' + proHeadHtml(b, ref) + '</td></tr></thead>' +
+      '<tfoot><tr><td><div class="pd-foot-space" aria-hidden="true"></div></td></tr></tfoot><tbody><tr><td>' + body + '</td></tr></tbody></table>' + proFootHtml(b) + '</div>';
+  }
+  /** Opens the browser's print window with only the proposal on the page. "Save as PDF" there makes the file. */
+  function proPrint(p) {
+    var old = document.getElementById('print-root'); if (old) old.remove();
+    var holder = document.createElement('div'); holder.id = 'print-root'; holder.innerHTML = proDoc(p);
+    var ref = proRef(p).replace(/["\\\n]/g, ' ');
+    var style = document.createElement('style'); style.id = 'print-page-style';
+    style.textContent = '@page proposal { size: A4; margin: 14mm 15mm 17mm; @bottom-left { content: "' + ref + '"; font: 8pt Arial, sans-serif; color: #5f6b64; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt Arial, sans-serif; color: #5f6b64; } }' +
+      '@page proposal:first { @bottom-left { content: none; } @bottom-right { content: none; } }';
+    document.head.appendChild(style); document.body.appendChild(holder); proFixLogos(holder);
+    var title = document.title, done = false;
+    var clean = function () { if (done) return; done = true; document.documentElement.classList.remove('printing-doc'); holder.remove(); style.remove(); document.title = title; window.removeEventListener('afterprint', clean); };
+    document.title = (proRef(p) + ' Proposal - ' + (p.organization || 'Sibol ng Buhay')).replace(/[\\/:*?"<>|]+/g, ' ');
+    document.documentElement.classList.add('printing-doc');
+    window.addEventListener('afterprint', clean);
+    var wait = function () {
+      return Promise.all(Array.prototype.map.call(holder.querySelectorAll('img'), function (im) {
+        return im.complete ? null : new Promise(function (res) { im.addEventListener('load', res); im.addEventListener('error', res); setTimeout(res, 4000); });
+      }));
+    };
+    // twice: a logo that failed is replaced by the site icon, which then needs a moment to load
+    return wait().then(function () { return new Promise(function (res) { setTimeout(res, 120); }); }).then(wait).then(function () { window.print(); setTimeout(clean, 60000); });
+  }
+  function proView(p) {
+    var m = SNB.modal({ title: 'Proposal ' + proRef(p) + ': ' + (p.organization || ''), wide: true, className: 'pro-view', body: '<div class="pd-screen">' + proDoc(p) + '</div>',
+      footer: '<button type="button" class="btn btn-outline" data-close>Close</button><button type="button" class="btn" id="pro-print">' + icon('print') + ' Print / Save as PDF</button>' });
+    proFixLogos(m.el);
+    m.el.querySelector('#pro-print').addEventListener('click', function () {
+      proPrint(p).then(function () { if (p.id) api('adminProposalAction', p.id, 'printed').then(proReplace).catch(function () {}); });
+    });
+  }
+  function proReplace(res) { if (res && res.proposal) { if (!state.data.proposals) state.data.proposals = []; replaceIn(state.data.proposals, 'id', res.proposal); } if (state.view === 'proposals' || state.view === 'overview') renderView(); return res; }
+
+  /* ---------- list ---------- */
+  function proCard(p) {
+    var d = p.data || {}, btn = function (act, label, cls, busy) {
+      return '<button type="button" class="btn ' + (cls || 'btn-outline') + ' btn-sm" data-act="' + act + '" data-id="' + esc(p.id) + '"' + (busy ? ' data-busy="' + busy + '"' : '') + '>' + label + '</button>';
+    };
+    var item = function (act, ico, label, danger) { return moreItem('data-act="' + act + '" data-id="' + esc(p.id) + '"', ico, label, danger); };
+    var rows = [['Client', [p.clientName, d.clientPosition].filter(String).join(', ')], ['Service', p.service], ['Event date', p.eventDate ? SNB.fmtDate(p.eventDate) + (d.endDate ? ' – ' + SNB.fmtDate(d.endDate) : '') : ''],
+      ['Grand total', SNB.peso(p.total)], ['Sent', p.sentAt ? when(p.sentAt) : ''], ['Valid until', p.validUntil ? SNB.fmtDate(p.validUntil) : ''],
+      [p.status === 'Rejected' ? 'Rejected' : 'Approved', p.decidedAt ? when(p.decidedAt) + (p.decidedBy ? ' · recorded by ' + esc(p.decidedBy) : '') : ''], ['Client’s answer', p.decisionNote],
+      ['Contract', p.contractId ? String(p.contractId).toUpperCase() : ''], ['What changed in this version', p.revisionNote], ['Last edited', p.updatedAt ? when(p.updatedAt) + (p.updatedBy ? ' · ' + esc(p.updatedBy) : '') : '']]
+      .filter(function (r) { return r[1]; }).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (/^(Sent|Approved|Rejected|Last edited)$/.test(r[0]) ? r[1] : esc(r[1])) + '</dd></div>'; }).join('');
+    var actions = '', extra = '';
+    if (p.status === 'Draft') { actions = btn('edit-proposal', 'Edit', 'btn') + btn('view-proposal', 'Preview / PDF') + btn('send-proposal', 'Mark as sent…'); }
+    else if (p.status === 'Sent') { actions = btn('approve-proposal', 'Client approved…', 'btn') + btn('reject-proposal', 'Client declined…') + btn('view-proposal', 'View / PDF') + (p.clientEmail ? btn('email-proposal', 'Email the client') : '');
+      extra = item('extend-proposal', 'event_available', 'Extend the validity…') + item('revise-proposal', 'edit_note', 'Revise (new version)…') + item('withdraw-proposal', 'history', 'Back to draft'); }
+    else if (p.status === 'Approved') { actions = btn('contract-proposal', icon('description') + ' Create contract', 'btn') + btn('view-proposal', 'View / PDF');
+      extra = item('revise-proposal', 'edit_note', 'Revise (new version)…') + item('reopen-proposal', 'history', 'Undo the approval'); }
+    else if (p.status === 'Rejected') { actions = btn('revise-proposal', 'Revise (new version)…', 'btn') + btn('view-proposal', 'View / PDF'); extra = item('reopen-proposal', 'history', 'Undo: the client has not answered yet'); }
+    else { actions = btn('opencontract-proposal', 'Open the contract', 'btn') + btn('view-proposal', 'View / PDF'); }
+    extra += item('copy-proposal', 'content_copy', 'Use as a template') + (isFull() && p.status !== 'Converted' ? item('delete-proposal', 'delete', 'Delete this version', true) : '');
+    var older = proposals().filter(function (x) { return x.rootId === p.rootId && x.id !== p.id; }).sort(function (a, b) { return b.version - a.version; });
+    var history = older.length ? '<details class="pro-history"><summary>Earlier versions (' + older.length + ')</summary><ul>' + older.map(function (x) {
+      return '<li><span><strong>' + esc(proRef(x)) + '</strong> · ' + esc(proState(x)) + ' · ' + SNB.peso(x.total) + (x.sentAt ? ' · sent ' + when(x.sentAt) : '') + (x.revisionNote ? ' · ' + esc(x.revisionNote) : '') + '</span>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-act="view-proposal" data-id="' + esc(x.id) + '">View</button></li>';
+    }).join('') + '</ul></details>' : '';
+    return '<article class="con-card pro-card" id="pro-' + esc(p.id) + '"><div class="top">' + proBadge(p) + '<strong>' + esc(p.organization || '(no client yet)') + '</strong>' +
+      '<span style="color:var(--muted)">' + esc(p.title) + '</span><span style="margin-left:auto;font-size:.8rem;color:var(--muted)">' + esc(proRef(p)) + '</span></div>' +
+      '<dl>' + rows + '</dl><div class="row-actions">' + actions + more(extra, 'More actions for ' + proRef(p)) + '</div>' + history + '</article>';
+  }
+  function proList() {
+    var q = String(state.proQ || '').trim().toLowerCase(), all = proLatest();
+    var list = all.filter(function (p) { return proInTab(p, state.proTab); }).filter(function (p) {
+      return !q || [p.ref, p.organization, p.clientName, p.clientEmail, p.title, p.service, p.id].some(function (v) { return String(v || '').toLowerCase().indexOf(q) !== -1; });
+    });
+    var by = { 'new': function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); },
+      event: function (a, b) { return String(a.eventDate || '9999').localeCompare(String(b.eventDate || '9999')); },
+      client: function (a, b) { return String(a.organization || '').localeCompare(String(b.organization || '')); }, amount: function (a, b) { return b.total - a.total; } };
+    list.sort(by[state.proSort] || by['new']);
+    return list.length ? '<div class="con-list">' + list.map(proCard).join('') + '</div>'
+      : '<div class="empty">' + (all.length ? (q ? 'Nothing matches “' + esc(state.proQ.trim()) + '” in this tab.' : 'Nothing in this tab.') : 'No proposals yet. Start with “+ Create new proposal”, or use “Write proposal” on a booking inquiry to fill in the client’s details for you.') + '</div>';
+  }
+  function vProposals() {
+    if (!state.data.proposals) {
+      return pageHead('Proposal Management', 'Prepare program proposals and turn approved ones into contracts.') +
+        '<div class="panel"><div class="panel-body"><div class="empty">Proposals need the new file <strong>Proposals.gs</strong> and the latest Code.gs in the Apps Script project. Add them and deploy a new version.</div></div></div>';
+    }
+    var all = proLatest(), count = function (k) { return all.filter(function (p) { return proInTab(p, k); }).length; };
+    return pageHead('Proposal Management', 'Prepare a program proposal, save it as a PDF with the letterhead, record the client’s answer, and turn an approved proposal into a contract.',
+      '<button type="button" class="btn btn-sm" data-act="new-proposal" id="btn-new-proposal">+ Create new proposal</button>') +
+      '<div class="panel"><div class="panel-head pro-head"><div class="tabs" role="group" aria-label="Show proposals by status">' + PRO_TABS.map(function (t) {
+        return '<button type="button" class="chip ' + (state.proTab === t[0] ? 'active' : '') + '" aria-pressed="' + (state.proTab === t[0]) + '" data-protab="' + t[0] + '">' + t[1] + ' (' + count(t[0]) + ')</button>';
+      }).join('') + '</div><div class="pro-tools"><label class="sr-only" for="pro-q">Search proposals</label><input id="pro-q" type="search" placeholder="Search client, title or reference…" value="' + esc(state.proQ || '') + '" autocomplete="off">' +
+      '<label class="sr-only" for="pro-sort">Sort proposals</label><select id="pro-sort">' + PRO_SORTS.map(function (s) { return '<option value="' + s[0] + '"' + (state.proSort === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="panel-body" id="pro-list">' + proList() + '</div></div>';
+  }
+  root.addEventListener('input', function (e) { if (e.target.id === 'pro-q') { state.proQ = e.target.value; var box = document.getElementById('pro-list'); if (box) box.innerHTML = proList(); } });
+  root.addEventListener('change', function (e) { if (e.target.id === 'pro-sort') { state.proSort = e.target.value; var box = document.getElementById('pro-list'); if (box) box.innerHTML = proList(); } });
+
+  /* ---------- the seven-step form ---------- */
+  function proRowHtml(kind, r) {
+    r = r || {};
+    var inp = function (f, label, value, extra) { return '<input type="text" data-f="' + f + '" aria-label="' + label + '" placeholder="' + label + '" value="' + esc(value === undefined || value === null ? '' : value) + '"' + (extra || '') + '>'; };
+    var del = '<button type="button" class="icon-btn" data-prodel aria-label="Remove this row">×</button>';
+    if (kind === 'items') return '<div class="con-row pro-row rb">' + inp('desc', 'Description', r.desc, ' maxlength="200"') + inp('qty', 'Qty', r.qty, ' inputmode="decimal" maxlength="9"') + inp('unit', 'Unit', r.unit, ' maxlength="40"') +
+      inp('price', 'Unit price (₱)', r.price === 0 || r.price ? r.price : '', ' inputmode="decimal" maxlength="14"') + '<output class="pro-sub" aria-label="Subtotal">₱0.00</output>' + del + '</div>';
+    if (kind === 'discounts') return '<div class="con-row pro-row rd">' + inp('label', 'Discount name', r.label, ' maxlength="120"') +
+      '<select data-f="kind" aria-label="Discount type"><option value="amount"' + (r.kind !== 'percent' ? ' selected' : '') + '>Amount in ₱</option><option value="percent"' + (r.kind === 'percent' ? ' selected' : '') + '>Percent of subtotal</option></select>' +
+      inp('value', 'Value', r.value || '', ' inputmode="decimal" maxlength="14"') + del + '</div>';
+    if (kind === 'charges') return '<div class="con-row pro-row rc">' + inp('label', 'Charge name', r.label, ' maxlength="120"') + inp('amount', 'Amount (₱)', r.amount || '', ' inputmode="decimal" maxlength="14"') + del + '</div>';
+    if (kind === 'optional') return '<div class="con-row pro-row rc">' + inp('label', 'Optional service', r.label, ' maxlength="200"') + inp('price', 'Price (₱), or leave empty', r.price || '', ' inputmode="decimal" maxlength="14"') + del + '</div>';
+    // an activity
+    var ta = function (f, label, value, max) { return '<div class="field"><label>' + label + '<textarea data-f="' + f + '" maxlength="' + max + '">' + esc(value || '') + '</textarea></label></div>'; };
+    return '<div class="pro-act pro-row"><div class="pro-act-top"><span class="pro-act-no" aria-hidden="true"></span>' + inp('title', 'Activity name', r.title, ' maxlength="200"') +
+      '<button type="button" class="icon-btn" data-proup aria-label="Move this activity up">' + icon('arrow_upward') + '</button><button type="button" class="icon-btn" data-prodown aria-label="Move this activity down">' + icon('arrow_downward') + '</button>' + del + '</div>' +
+      '<div class="pro-act-grid"><label>Day<input type="number" min="1" max="14" data-f="day" value="' + esc(r.day || 1) + '"></label><label>Starts at (optional)<input type="time" data-f="start" value="' + esc(r.start || '') + '"></label>' +
+      '<label>Length in minutes<input type="number" min="0" max="1440" step="5" data-f="minutes" value="' + esc(r.minutes || '') + '"></label><label>Facilitator(s)<input type="text" data-f="facilitators" list="pro-fac-list" maxlength="200" value="' + esc(r.facilitators || '') + '"></label></div>' +
+      '<details' + (r.description || r.objectives || r.mechanics || r.materials ? ' open' : '') + '><summary>Description, objective, mechanics and materials</summary><div class="pro-act-more">' +
+      ta('description', 'Description', r.description, 1200) + ta('objectives', 'Objective', r.objectives, 800) + ta('mechanics', 'Mechanics', r.mechanics, 1200) +
+      '<div class="field"><label>Materials needed<input type="text" data-f="materials" maxlength="400" value="' + esc(r.materials || '') + '"></label></div></div></details></div>';
+  }
+  function proRows(kind, rows, addLabel) {
+    return '<div class="con-rows" data-prorows="' + kind + '">' + rows.map(function (r) { return proRowHtml(kind, r); }).join('') + '</div>' +
+      '<button type="button" class="btn btn-tonal btn-sm" data-proadd="' + kind + '" style="margin-top:.6rem">+ ' + addLabel + '</button>';
+  }
+  function proposalEditor(p, fromSub) {
+    p = p || {};
+    var d = p.data || {}, isNew = !p.id, team = teamMembers();
+    if (fromSub) {
+      var sd = fromSub.data || {};
+      p = { organization: fromSub.organization, clientName: fromSub.name, clientEmail: fromSub.email, clientPhone: fromSub.phone, service: fromSub.category, title: fromSub.category ? fromSub.category + ' for ' + (fromSub.organization || fromSub.name || '') : '',
+        eventDate: sd.date, submissionId: fromSub.id };
+      d = { endDate: sd.endDate, venue: sd.venueDetails, participants: sd.participants, requirements: fromSub.message };
+    }
+    var t = d.terms || {}, bud = d.budget || {}, methods = t.methods || CON_METHODS;
+    var std = proStandardTerms({ downPercent: t.downPercent === undefined ? 50 : t.downPercent, validDays: t.validDays || 30, noticeDays: t.noticeDays === undefined ? 7 : t.noticeDays, deposit: t.deposit || 'recommended', methods: methods });
+    var term = function (k) { return t[k] === undefined ? std[k] : t[k]; };
+    var services = PRO_SERVICES.slice();
+    state.data.posts.filter(function (x) { return x.type === 'program' && x.title; }).forEach(function (x) { if (services.indexOf(x.title) === -1) services.push(x.title); });
+    if (p.service && services.indexOf(p.service) === -1) services.unshift(p.service);
+    var reps = team.map(function (m) { return [m.name, m.name + (m.title ? ' — ' + m.title : '')]; });
+    if (d.repName && !team.some(function (m) { return m.name === d.repName; })) reps.unshift([d.repName, d.repName]);
+    reps.unshift(['', 'Choose who prepared it…']);
+    var area = function (name, label, value, hint, rows) { return fld(name, label, Array.isArray(value) ? value.join('\n') : (value || ''), { type: 'textarea', rows: rows || 96, full: true, hint: hint }); };
+    var names = facilitatorList().concat(team.map(function (m) { return m.name; }));
+    var pane = function (i, title, lead, inner) { return '<section class="pro-pane" data-propane="' + i + '"' + (i ? ' hidden' : '') + ' aria-labelledby="pro-step-h-' + i + '"><h4 id="pro-step-h-' + i + '">Step ' + (i + 1) + ' of 7: ' + title + '</h4>' + (lead ? '<p class="note" style="margin-top:0">' + lead + '</p>' : '') + inner + '</section>'; };
+    var m = SNB.modal({
+      title: (isNew ? 'New proposal' : 'Edit proposal ' + proRef(p)) + (p.organization ? ': ' + p.organization : ''), wide: true, className: 'pro-modal',
+      body: '<ol class="pro-steps" aria-label="Steps">' + PRO_STEPS.map(function (s, i) { return '<li><button type="button" data-prostep="' + i + '"' + (i ? '' : ' aria-current="step"') + '><span>' + (i + 1) + '</span>' + s + '</button></li>'; }).join('') + '</ol>' +
+        '<form id="pro-form" novalidate><datalist id="pro-fac-list">' + names.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>' +
+        pane(0, 'Client information', '', '<div class="form-grid">' +
+          fld('organization', 'Client or organization name *', p.organization || '', { max: 200, full: true, required: true }) +
+          fld('clientName', 'Contact person', p.clientName || '', { max: 120 }) + fld('clientPosition', 'Position', d.clientPosition || '', { max: 120 }) +
+          fld('clientEmail', 'Email address', p.clientEmail || '', { type: 'email', max: 200 }) + fld('clientPhone', 'Contact number', p.clientPhone || '', { max: 40 }) +
+          fld('clientAddress', 'Organization address', d.clientAddress || '', { max: 300, full: true }) +
+          fld('orgType', 'Type of organization', d.orgType || '', { max: 120, full: true, placeholder: 'e.g. Parish youth ministry, school organization' }) + '</div>') +
+        pane(1, 'Program information', '', '<div class="form-grid">' +
+          fld('title', 'Proposal title *', p.title || '', { max: 200, full: true, required: true }) +
+          fld('service', 'Type of service', p.service || '', { type: 'select', options: [['', 'Choose a service…']].concat(services) }) + fld('theme', 'Program theme', d.theme || '', { max: 200 }) +
+          fld('eventDate', 'Proposed event date', p.eventDate || '', { type: 'date' }) + fld('endDate', 'Last day (only if more than one day)', d.endDate || '', { type: 'date' }) +
+          fld('venue', 'Event venue', d.venue || '', { max: 200 }) + fld('participants', 'Number of participants', d.participants || '', { max: 60 }) +
+          fld('duration', 'Duration', d.duration || '', { max: 120, placeholder: 'e.g. One day, 8:00 AM to 5:00 PM' }) + fld('startTime', 'Program starts at (for the timetable)', d.startTime || '', { type: 'time' }) +
+          area('requirements', 'Client requirements', d.requirements, 'What the client asked for or needs.') + '</div>' +
+          '<div class="pro-suggest"><button type="button" class="btn btn-tonal btn-sm" id="pro-suggest">' + icon('auto_awesome') + ' Fill in suggested starting text for this service</button>' +
+          '<span class="hint">Adds draft objectives, activities and budget lines (without prices) to the empty parts of steps 3 to 5. Everything it adds can be changed; check every line before sending.</span></div>') +
+        pane(2, 'Program objectives and description', 'For the lists, write one item per line.', '<div class="form-grid">' +
+          area('background', 'Background and rationale', d.background, 'Why this program is being proposed for this client.') + area('overview', 'Program overview', d.overview) +
+          area('generalObjectives', 'General objectives', d.generalObjectives, 'One per line.', 70) + area('specificObjectives', 'Specific objectives', d.specificObjectives, 'One per line.') +
+          area('outcomes', 'Expected outcomes', d.outcomes, 'One per line.') + area('targetParticipants', 'Target participants', d.targetParticipants, '', 60) +
+          area('deliverables', 'Deliverables', d.deliverables, 'What the client receives. One per line.') + '</div>') +
+        pane(3, 'Activities and program flow', 'Add the activities in the order they happen. Use the arrows to rearrange. Times in the timetable are worked out from “Program starts at” (step 2) and each length; give an activity its own starting time after a break.',
+          proRows('activities', d.activities && d.activities.length ? d.activities : [{}], 'Add an activity') + '<div class="con-total"><span>Total program time</span><span id="pro-time" role="status">—</span></div>') +
+        pane(4, 'Budget and investment', 'Subtotals and the grand total are calculated for you.',
+          '<fieldset><legend>Cost items</legend><div class="con-row rb con-row-head" aria-hidden="true"><span>Description</span><span>Qty</span><span>Unit</span><span>Unit price (₱)</span><span>Subtotal</span><span></span></div>' +
+          proRows('items', bud.items && bud.items.length ? bud.items : [{}], 'Add a cost item') + '</fieldset>' +
+          '<fieldset><legend>Discounts</legend>' + proRows('discounts', bud.discounts || [], 'Add a discount') + '</fieldset>' +
+          '<fieldset><legend>Additional charges</legend>' + proRows('charges', bud.charges || [], 'Add a charge') + '</fieldset>' +
+          '<div class="pro-totals" role="status" aria-live="polite"><div><span>Subtotal</span><b id="pro-t-sub">₱0.00</b></div><div><span>Discounts</span><b id="pro-t-dis">₱0.00</b></div><div><span>Additional charges</span><b id="pro-t-chg">₱0.00</b></div><div class="grand"><span>Grand total</span><b id="pro-t-all">₱0.00</b></div></div>' +
+          '<div class="form-grid" style="margin-top:1rem">' + area('inclusions', 'Package inclusions', bud.inclusions, 'One per line.', 80) + area('exclusions', 'Not included', bud.exclusions, 'One per line.', 80) + '</div>' +
+          '<fieldset><legend>Optional services</legend>' + proRows('optional', bud.optional || [], 'Add an optional service') + '</fieldset>') +
+        pane(5, 'Terms and conditions', 'Set the choices first, then press the button to write the standard wording. You can change every word afterwards.', '<div class="form-grid">' +
+          fld('downPercent', 'Downpayment (%)', t.downPercent === undefined ? 50 : t.downPercent, { type: 'number' }) + fld('validDays', 'Proposal is valid for (days)', t.validDays || 30, { type: 'number' }) +
+          fld('noticeDays', 'Notice to cancel or reschedule (days)', t.noticeDays === undefined ? 7 : t.noticeDays, { type: 'number' }) + fld('deposit', 'If the client cancels, the downpayment is', t.deposit || 'recommended', { type: 'select', options: CON_DEPOSITS }) +
+          '<div class="field full"><span class="label" id="pro-m-label">Ways to pay</span><div class="con-checks" role="group" aria-labelledby="pro-m-label">' +
+          CON_METHODS.map(function (x) { return '<label><input type="checkbox" data-method="' + esc(x) + '"' + (methods.indexOf(x) !== -1 ? ' checked' : '') + '> ' + esc(x) + '</label>'; }).join('') + '</div></div>' +
+          '<div class="field full"><button type="button" class="btn btn-tonal btn-sm" id="pro-terms-write">' + icon('edit_note') + ' Write the standard wording from these choices</button></div>' +
+          area('payment', 'Payment terms', term('payment'), '', 80) + area('reservation', 'Reservation requirements', term('reservation'), '', 80) + area('cancellation', 'Cancellation and rescheduling', term('cancellation')) +
+          area('clientDuties', 'Client responsibilities', term('clientDuties'), '', 80) + area('providerDuties', 'Provider responsibilities', term('providerDuties'), '', 80) + area('special', 'Other special arrangements', t.special, 'Anything special agreed with this client.', 70) +
+          fld('repName', 'Prepared by', d.repName || '', { type: 'select', options: reps, hint: 'The list comes from the Team screen.' }) + fld('repTitle', 'Title', d.repTitle || '', { max: 120 }) + '</div>') +
+        pane(6, 'Review and generate', 'This is the proposal as it will be printed. Go back to any step to change it.', '<div class="pd-screen" id="pro-preview" tabindex="0" role="region" aria-label="Preview of the proposal"></div>') +
+        '</form>',
+      footer: '<button type="button" class="btn btn-outline" id="pro-back">Back</button><button type="button" class="btn btn-outline" id="pro-next">Next</button><span style="flex:1"></span>' +
+        '<button type="button" class="btn btn-outline" id="pro-save-print" data-busy="Saving…">' + icon('print') + ' Save and print / PDF</button><button type="submit" form="pro-form" class="btn" id="pro-save" data-busy="Saving…">Save draft</button>'
+    });
+    var form = m.el.querySelector('#pro-form'), step = 0;
+    var rowsOf = function (kind) {
+      return Array.prototype.map.call(form.querySelectorAll('[data-prorows="' + kind + '"] > .pro-row'), function (row) {
+        var out = {};
+        row.querySelectorAll('[data-f]').forEach(function (el) { out[el.getAttribute('data-f')] = el.value.trim(); });
+        return out;
+      });
+    };
+    var read = function () {
+      var v = values(form);
+      return { id: p.id || '', submissionId: p.submissionId || '', organization: v.organization, clientName: v.clientName, clientPosition: v.clientPosition, clientEmail: v.clientEmail, clientPhone: v.clientPhone,
+        clientAddress: v.clientAddress, orgType: v.orgType, title: v.title, service: v.service, theme: v.theme, eventDate: v.eventDate, endDate: v.endDate, venue: v.venue, participants: v.participants,
+        duration: v.duration, startTime: v.startTime, requirements: v.requirements, background: v.background, overview: v.overview, generalObjectives: v.generalObjectives, specificObjectives: v.specificObjectives,
+        outcomes: v.outcomes, targetParticipants: v.targetParticipants, deliverables: v.deliverables, activities: rowsOf('activities'),
+        budget: { items: rowsOf('items'), discounts: rowsOf('discounts'), charges: rowsOf('charges'), optional: rowsOf('optional'), inclusions: v.inclusions, exclusions: v.exclusions },
+        terms: { downPercent: v.downPercent, validDays: v.validDays, noticeDays: v.noticeDays, deposit: v.deposit, payment: v.payment, reservation: v.reservation, cancellation: v.cancellation,
+          clientDuties: v.clientDuties, providerDuties: v.providerDuties, special: v.special,
+          methods: Array.prototype.filter.call(form.querySelectorAll('[data-method]'), function (el) { return el.checked; }).map(function (el) { return el.getAttribute('data-method'); }) },
+        repName: v.repName, repTitle: v.repTitle };
+    };
+    /** The form as a proposal, for the preview (the server does the same tidy-up when it is saved). */
+    var local = function () {
+      var i = read(), tot = proTotals(i.budget);
+      var acts = i.activities.filter(function (a) { return a.title || a.description; }).map(function (a) {
+        return { title: a.title, description: a.description, objectives: a.objectives, mechanics: a.mechanics, facilitators: a.facilitators, materials: a.materials,
+          minutes: Math.max(0, Math.round(Number(a.minutes) || 0)), day: Math.min(14, Math.max(1, Math.round(Number(a.day) || 1))), start: a.start };
+      });
+      tot.inclusions = proLines(i.budget.inclusions); tot.exclusions = proLines(i.budget.exclusions);
+      tot.optional = i.budget.optional.filter(function (o) { return o.label; }).map(function (o) { return { label: o.label, price: proNum(o.price) }; });
+      return { id: p.id, ref: p.ref, version: p.version || 1, status: 'Draft', title: i.title, organization: i.organization, clientName: i.clientName, clientEmail: i.clientEmail, clientPhone: i.clientPhone,
+        service: i.service, eventDate: i.eventDate, total: tot.total, createdAt: p.createdAt,
+        data: { clientPosition: i.clientPosition, clientAddress: i.clientAddress, orgType: i.orgType, endDate: i.endDate > i.eventDate ? i.endDate : '', startTime: i.startTime, venue: i.venue, participants: i.participants,
+          duration: i.duration, theme: i.theme, requirements: i.requirements, background: i.background, overview: i.overview, generalObjectives: proLines(i.generalObjectives), specificObjectives: proLines(i.specificObjectives),
+          outcomes: proLines(i.outcomes), targetParticipants: i.targetParticipants, deliverables: proLines(i.deliverables), activities: acts,
+          totalMinutes: acts.reduce(function (s, a) { return s + a.minutes; }, 0), budget: tot, terms: i.terms, repName: i.repName, repTitle: i.repTitle } };
+    };
+    var sums = function () {
+      var tot = proTotals({ items: rowsOf('items'), discounts: rowsOf('discounts'), charges: rowsOf('charges') });
+      Array.prototype.forEach.call(form.querySelectorAll('[data-prorows="items"] > .pro-row'), function (row) {
+        var qty = row.querySelector('[data-f="qty"]').value.trim(), price = proNum(row.querySelector('[data-f="price"]').value);
+        row.querySelector('.pro-sub').textContent = SNB.peso(Math.round((qty === '' ? 1 : proNum(qty)) * price * 100) / 100);
+      });
+      m.el.querySelector('#pro-t-sub').textContent = SNB.peso(tot.subtotal); m.el.querySelector('#pro-t-dis').textContent = SNB.peso(-tot.discountTotal);
+      m.el.querySelector('#pro-t-chg').textContent = SNB.peso(tot.chargeTotal); m.el.querySelector('#pro-t-all').textContent = SNB.peso(tot.total);
+      var mins = 0, no = 0;
+      Array.prototype.forEach.call(form.querySelectorAll('[data-prorows="activities"] > .pro-row'), function (row) {
+        mins += Math.max(0, Math.round(Number(row.querySelector('[data-f="minutes"]').value) || 0));
+        row.querySelector('.pro-act-no').textContent = ++no;
+      });
+      m.el.querySelector('#pro-time').textContent = proMinutes(mins) || '—';
+    };
+    var go = function (i) {
+      step = Math.max(0, Math.min(6, i));
+      form.querySelectorAll('[data-propane]').forEach(function (el) { el.hidden = Number(el.getAttribute('data-propane')) !== step; });
+      m.el.querySelectorAll('[data-prostep]').forEach(function (bt) { if (Number(bt.getAttribute('data-prostep')) === step) bt.setAttribute('aria-current', 'step'); else bt.removeAttribute('aria-current'); });
+      m.el.querySelector('#pro-back').disabled = step === 0; m.el.querySelector('#pro-next').hidden = step === 6;
+      if (step === 6) { m.el.querySelector('#pro-preview').innerHTML = proDoc(local()); proFixLogos(m.el); }
+      var body = m.el.querySelector('.modal-body'); if (body) body.scrollTop = 0;
+      var head = form.querySelector('[data-propane="' + step + '"] h4'); if (head) { head.setAttribute('tabindex', '-1'); head.focus(); }
+    };
+    m.el.querySelector('.pro-steps').addEventListener('click', function (e) { var bt = e.target.closest('[data-prostep]'); if (bt) go(Number(bt.getAttribute('data-prostep'))); });
+    m.el.querySelector('#pro-back').addEventListener('click', function () { go(step - 1); });
+    m.el.querySelector('#pro-next').addEventListener('click', function () { go(step + 1); });
+    form.addEventListener('input', sums); form.addEventListener('change', sums);
+    form.elements.repName.addEventListener('change', function () { var who = team.filter(function (x) { return x.name === form.elements.repName.value; })[0]; if (who) form.elements.repTitle.value = who.title; });
+    form.addEventListener('click', function (e) {
+      var add = e.target.closest('[data-proadd]'), del = e.target.closest('[data-prodel]'), up = e.target.closest('[data-proup]'), down = e.target.closest('[data-prodown]');
+      if (add) {
+        var kind = add.getAttribute('data-proadd'), holder = form.querySelector('[data-prorows="' + kind + '"]');
+        if (holder.children.length >= ({ activities: 40, items: 30, discounts: 5, charges: 5, optional: 10 })[kind]) { SNB.toast('That is the most rows this part can hold.'); return; }
+        var last = holder.lastElementChild, day = kind === 'activities' && last ? last.querySelector('[data-f="day"]').value : 1;
+        holder.insertAdjacentHTML('beforeend', proRowHtml(kind, kind === 'activities' ? { day: day } : {}));
+        holder.lastElementChild.querySelector('input').focus(); sums();
+      } else if (del) {
+        var row = del.closest('.pro-row'), next = row.nextElementSibling || row.previousElementSibling;
+        row.remove(); sums();
+        if (next) next.querySelector('input').focus();
+      } else if (up || down) {
+        var act = (up || down).closest('.pro-row'), other = up ? act.previousElementSibling : act.nextElementSibling;
+        if (other) { if (up) act.parentNode.insertBefore(act, other); else act.parentNode.insertBefore(other, act); (act.querySelector(up ? '[data-proup]' : '[data-prodown]')).focus(); sums(); }
+      }
+    });
+    m.el.querySelector('#pro-terms-write').addEventListener('click', function () {
+      var i = read(), w = proStandardTerms(i.terms);
+      var changed = ['payment', 'reservation', 'cancellation', 'clientDuties', 'providerDuties'].some(function (k) { return form.elements[k].value.trim() && form.elements[k].value.trim() !== w[k]; });
+      var write = function () { ['payment', 'reservation', 'cancellation', 'clientDuties', 'providerDuties'].forEach(function (k) { form.elements[k].value = w[k]; }); SNB.toast('Standard wording written. Read it through and adjust it for this client.'); };
+      if (!changed) { write(); return; }
+      SNB.confirm('Replace the wording?', 'The five terms below will be rewritten from the choices above. “Other special arrangements” is left as it is.', 'Replace').then(function (ok) { if (ok) write(); });
+    });
+    m.el.querySelector('#pro-suggest').addEventListener('click', function () {
+      var tpl = proTemplateFor(form.elements.service.value);
+      if (!tpl) { SNB.toast('Choose the type of service first.', 'error'); form.elements.service.focus(); return; }
+      var filled = [], put = function (name, lines, label) { if (!form.elements[name].value.trim() && lines.length) { form.elements[name].value = lines.join('\n'); filled.push(label); } };
+      put('generalObjectives', tpl.general, 'general objectives'); put('specificObjectives', tpl.specific, 'specific objectives'); put('outcomes', tpl.outcomes, 'expected outcomes');
+      put('deliverables', PRO_COMMON.deliverables, 'deliverables'); put('inclusions', PRO_COMMON.inclusions, 'inclusions'); put('exclusions', PRO_COMMON.exclusions, 'exclusions');
+      var empty = function (kind, f) { return rowsOf(kind).every(function (r) { return !r[f]; }); };
+      if (empty('activities', 'title')) { form.querySelector('[data-prorows="activities"]').innerHTML = tpl.activities.map(function (a) { return proRowHtml('activities', { title: a[0], minutes: a[1], day: 1 }); }).join(''); filled.push('activities'); }
+      if (empty('items', 'desc')) { form.querySelector('[data-prorows="items"]').innerHTML = PRO_COMMON.budget.map(function (x) { return proRowHtml('items', { desc: x }); }).join(''); filled.push('budget lines (no prices)'); }
+      sums();
+      SNB.toast(filled.length ? 'Suggested text added to: ' + filled.join(', ') + '. Please review every line; nothing was priced.' : 'Nothing was added: those parts already have your own text.');
+    });
+    var save = function (button, then) {
+      var input = read();
+      if (!input.organization) { go(0); SNB.toast('Enter the client or organization name.', 'error'); form.elements.organization.focus(); return; }
+      if (!input.title) { go(1); SNB.toast('Enter the proposal title.', 'error'); form.elements.title.focus(); return; }
+      if (input.endDate && input.eventDate && input.endDate < input.eventDate) { go(1); SNB.toast('The last day cannot be before the first day.', 'error'); return; }
+      SNB.withButton(button, api('adminSaveProposal', input)).then(function (saved) {
+        if (!state.data.proposals) state.data.proposals = [];
+        replaceIn(state.data.proposals, 'id', saved);
+        m.close(); state.view = 'proposals'; render();
+        then(saved);
+      }).catch(fail);
+    };
+    form.addEventListener('submit', function (e) { e.preventDefault(); save(m.el.querySelector('#pro-save'), function (saved) { SNB.toast('Draft ' + proRef(saved) + ' saved. Use “Mark as sent…” after you send it to the client.'); }); });
+    m.el.querySelector('#pro-save-print').addEventListener('click', function () { save(m.el.querySelector('#pro-save-print'), function (saved) { proView(saved); }); });
+    sums(); go(0);
+    form.elements.organization.focus();
+  }
+
+  /* ---------- actions ---------- */
+  function proAsk(opts) {
+    return new Promise(function (resolve) {
+      var m = SNB.modal({ title: opts.title, body: '<form id="pro-ask">' + (opts.lead ? '<p style="margin-top:0">' + opts.lead + '</p>' : '') + (opts.field || '') + '</form>',
+        footer: '<button type="button" class="btn btn-outline" data-close>Back</button><button type="submit" form="pro-ask" class="btn" id="pro-ask-ok">' + esc(opts.ok) + '</button>', onClose: function () { resolve(null); } });
+      m.el.querySelector('#pro-ask').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = values(e.target);
+        if (opts.check) { var bad = opts.check(v); if (bad) { SNB.toast(bad, 'error'); return; } }
+        resolve(v); m.close();
+      });
+    });
+  }
+  /** Fills the existing contract form from an approved proposal. Nothing is saved until the admin presses Save there. */
+  function proToContract(p) {
+    var d = p.data || {}, bud = d.budget || {}, t = d.terms || {}, multi = (d.activities || []).some(function (a) { return a.day > 1; });
+    var first = function (text) { return String(text || '').split(/\n/)[0].substring(0, 300); };
+    var quote = (bud.items || []).map(function (i) { return { desc: i.desc, unit: (i.qty + ' ' + (i.unit || '')).trim() + ' × ' + SNB.peso(i.price), amount: i.subtotal }; })
+      .concat((bud.charges || []).map(function (c) { return { desc: c.label, unit: '', amount: c.amount }; }))
+      .concat((bud.discounts || []).map(function (x) { return { desc: 'Discount: ' + x.label + (x.kind === 'percent' ? ' (' + x.value + '%)' : ''), unit: '', amount: -x.amount }; }));
+    contractEditor({ organization: p.organization, clientName: p.clientName, clientPosition: d.clientPosition, clientEmail: p.clientEmail, clientPhone: p.clientPhone, title: p.title, submissionId: p.submissionId,
+      proposalId: p.id, proposalRef: proRef(p),
+      data: { theme: d.theme, audience: first(d.targetParticipants).substring(0, 200), overview: [d.background, d.overview].filter(String).join('\n\n'),
+        objectives: (d.generalObjectives || []).concat(d.specificObjectives || []).slice(0, 20),
+        modules: (d.activities || []).slice(0, 40).map(function (a) { return [multi ? 'Day ' + a.day : '', a.title, first(a.objectives || a.description)]; }),
+        date: p.eventDate, endDate: d.endDate, time: timeText(d.startTime, '', ''), venue: d.venue, participants: d.participants, quote: quote,
+        terms: { downPercent: t.downPercent, methods: t.methods, validDays: t.validDays, noticeDays: t.noticeDays, deposit: t.deposit, additional: t.special || '' },
+        repName: d.repName, repTitle: d.repTitle } });
+  }
+  function proposalAction(t, act, id) {
+    if (act === 'new-proposal') { var sub = id ? state.data.submissions.filter(function (s) { return s.id === id; })[0] : null; proposalEditor(null, sub); return; }
+    var p = proFind(id);
+    if (!p) return;
+    var run = function (action, opts, toast, button) {
+      return SNB.withButton(button || t, api('adminProposalAction', id, action, opts || {})).then(function (res) { proReplace(res); if (toast) SNB.toast(toast); return res; }).catch(fail);
+    };
+    var noteField = function (label, hint, required) { return '<div class="field"><label for="f-note">' + label + '</label><textarea id="f-note" name="note" maxlength="500" style="min-height:80px"' + (required ? ' required' : '') + '></textarea><span class="hint">' + hint + '</span></div>'; };
+    if (act === 'edit-proposal') proposalEditor(p);
+    else if (act === 'view-proposal') proView(p);
+    else if (act === 'send-proposal') {
+      var days = ((p.data || {}).terms || {}).validDays || 30;
+      SNB.confirm('Mark ' + proRef(p) + ' as sent?', 'Do this after you have sent the PDF to the client. The proposal is then locked (to change it later, use “Revise”), and it stays valid for ' + days + ' days from today.', 'Mark as sent').then(function (ok) {
+        if (ok) run('send', {}, 'Marked as sent. Record the client’s answer here when it arrives.');
+      });
+    } else if (act === 'email-proposal') {
+      var b = proBrand(), hello = p.clientName ? 'Hello ' + p.clientName + ',' : 'Hello,';
+      var bodyText = hello + '\n\nThank you for your interest in ' + b.name + '. Attached is our proposal for “' + p.title + '” (reference ' + proRef(p) + ')' + (p.validUntil ? ', valid until ' + SNB.fmtDate(p.validUntil) : '') +
+        '.\n\nPlease let us know if you approve it or if you would like any changes.\n\nThank you,\n' + ((p.data || {}).repName || b.name) + '\n' + b.name + (b.phone ? '\n' + b.phone : '');
+      window.location.href = 'mailto:' + encodeURIComponent(p.clientEmail) + '?subject=' + encodeURIComponent('Program proposal ' + proRef(p) + ' — ' + b.name) + '&body=' + encodeURIComponent(bodyText);
+      SNB.toast('Your email opens with the message written. Attach the PDF before sending.');
+    } else if (act === 'approve-proposal' || act === 'reject-proposal') {
+      var yes = act === 'approve-proposal';
+      proAsk({ title: (yes ? 'Client approved ' : 'Client declined ') + proRef(p), lead: yes ? 'Record that <strong>' + esc(p.organization) + '</strong> approved this proposal' + (p.expired ? ' (its validity date has passed, so check that the amounts still hold)' : '') + '. You can then create the contract from it.'
+        : 'Record that <strong>' + esc(p.organization) + '</strong> declined this proposal. You can revise it afterwards.',
+        field: noteField(yes ? 'How was it approved? (optional)' : 'Reason, if they gave one (optional)', yes ? 'For example: “Approved by Fr. Santos by email on March 3.”' : 'Kept with the proposal for your records.'), ok: yes ? 'Record approval' : 'Record as declined' })
+        .then(function (v) { if (v) run(yes ? 'approve' : 'reject', { note: v.note }, yes ? 'Approved. Press “Create contract” when you are ready.' : 'Recorded as declined.'); });
+    } else if (act === 'revise-proposal') {
+      proAsk({ title: 'Revise ' + proRef(p), lead: 'This makes a new version (Rev. ' + (p.version + 1) + ') as a draft with the same content, for you to change. The version you have now is kept exactly as it is.',
+        field: noteField('What is changing? *', 'Shown in the version history, for example “Client asked for one day instead of two.”', true), ok: 'Create new version',
+        check: function (v) { return v.note ? '' : 'Write a short note about what is changing.'; } })
+        .then(function (v) { if (v) run('revise', { note: v.note }).then(function (res) { if (res && res.proposal) { SNB.toast('Rev. ' + res.proposal.version + ' created as a draft.'); proposalEditor(res.proposal); } }); });
+    } else if (act === 'extend-proposal') {
+      proAsk({ title: 'Extend ' + proRef(p), lead: 'The proposal stays open for this many more days, counted from today.',
+        field: '<div class="field"><label for="f-days">Days from today</label><input id="f-days" name="days" type="number" min="1" max="365" value="14" required></div>', ok: 'Extend',
+        check: function (v) { var n = Number(v.days); return n >= 1 && n <= 365 ? '' : 'Enter a number of days from 1 to 365.'; } })
+        .then(function (v) { if (v) run('extend', { days: Number(v.days) }, 'Validity extended.'); });
+    } else if (act === 'withdraw-proposal') {
+      SNB.confirm('Move back to draft?', 'Use this if it was marked as sent by mistake, or to correct it before the client answers. It can be edited again.', 'Back to draft').then(function (ok) { if (ok) run('withdraw', {}, 'It is a draft again.'); });
+    } else if (act === 'reopen-proposal') {
+      SNB.confirm('Undo the recorded answer?', 'The proposal goes back to “Pending approval”, as if the client had not answered yet.', 'Undo').then(function (ok) { if (ok) run('reopen', {}, 'Back to pending approval.'); });
+    } else if (act === 'copy-proposal') {
+      run('copy').then(function (res) { if (res && res.proposal) { SNB.toast('A new draft was made from it. Fill in the new client’s details.'); proposalEditor(res.proposal); } });
+    } else if (act === 'contract-proposal') {
+      proToContract(p);
+    } else if (act === 'opencontract-proposal') {
+      state.view = 'contracts'; state.conTab = 'all'; render();
+      var card = document.getElementById('con-' + p.contractId); if (card) { card.scrollIntoView({ block: 'center' }); card.classList.add('flash'); }
+    } else if (act === 'delete-proposal') {
+      var only = proposals().filter(function (x) { return x.rootId === p.rootId; }).length === 1;
+      SNB.confirm('Delete ' + proRef(p) + '?', (only ? 'The proposal is removed from the sheet.' : 'Only this version is removed; the other versions stay.') + ' This cannot be undone.', 'Delete', true).then(function (ok) {
+        if (!ok) return;
+        return api('adminProposalAction', id, 'delete').then(function () { removeFrom(state.data.proposals, 'id', id); render(); SNB.toast('Proposal deleted.'); });
+      }).catch(fail);
+    }
+  }
+
+  /* ---------- Document branding: the letterhead used on proposals ---------- */
+  var BRAND_FIELDS = [['site_title', 'Organization name'], ['tagline', 'Tagline'], ['logo_url', 'Official logo'], ['contact_email', 'Email address'], ['public_site_url', 'Website'],
+    ['facebook_url', 'Facebook page'], ['contact_phone_display', 'Contact number'], ['contact_address', 'Office address']];
+  function vBranding() {
+    var has = function (k) { return state.data.config.some(function (c) { return c.key === k; }); };
+    var layouts = has('doc_header_layout') && has('doc_footer_layout');
+    var input = function (k, label, type, hint) { return fld(k, label, configValue(k), { type: type || 'text', max: 300, full: k === 'contact_address' || k === 'logo_url', hint: hint }); };
+    return pageHead('Document Branding', 'The letterhead printed on every proposal. These are the same organization details the website uses, so a change here also shows on the website.') +
+      '<div class="brand-grid"><div class="panel"><div class="panel-head"><h2>' + icon('badge') + ' Organization details</h2></div><div class="panel-body"><form id="brand-form"><div class="form-grid">' +
+      input('site_title', 'Organization name') + input('tagline', 'Tagline') +
+      '<div class="field full"><label for="f-logo_url">Official logo (link)</label><input id="f-logo_url" name="logo_url" type="url" maxlength="300" value="' + esc(configValue('logo_url')) + '">' +
+      '<div class="upload-row"><button type="button" class="btn btn-outline btn-sm" id="brand-upload">' + icon('upload') + ' Upload or replace the logo</button><input type="file" id="brand-file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Choose the logo file"><span class="upload-status" id="brand-upload-status" role="status"></span></div>' +
+      '<span class="hint">PNG with a transparent background works best. The file is used exactly as you upload it: it is not resized, recolored or redrawn.</span></div>' +
+      input('contact_email', 'Email address', 'email') + input('contact_phone_display', 'Contact number') + input('public_site_url', 'Website', 'url') + input('facebook_url', 'Facebook page', 'url') + input('contact_address', 'Office address') +
+      (layouts ? fld('doc_header_layout', 'Header layout', configValue('doc_header_layout') === 'center' ? 'center' : 'left', { type: 'select', options: [['left', 'Logo and name on the left'], ['center', 'Logo and name centered']] }) +
+        fld('doc_footer_layout', 'Footer layout', configValue('doc_footer_layout') === 'line' ? 'line' : 'columns', { type: 'select', options: [['columns', 'Contact details spread across the page'], ['line', 'Contact details on one centered line']] })
+        : '<p class="note full" style="grid-column:1/-1">Header and footer layout choices appear here after you run <strong>applyWordingFixes</strong> once in the Apps Script editor.</p>') +
+      '</div><p style="margin:1.2rem 0 0"><button type="submit" class="btn" id="brand-save" data-busy="Saving…">Save branding</button></p></form></div></div>' +
+      '<div class="panel"><div class="panel-head"><h2>' + icon('visibility') + ' Preview</h2></div><div class="panel-body"><div class="pd-screen brand-preview" id="brand-preview" role="region" aria-label="Preview of the letterhead" tabindex="0"></div>' +
+      '<p class="note" style="margin-bottom:0">Top: the cover page. Below it: the header and footer that repeat on every page. Nothing is saved until you press “Save branding”.</p></div></div></div>';
+  }
+  function brandPreview() {
+    var form = document.getElementById('brand-form'), box = document.getElementById('brand-preview');
+    if (!form || !box) return;
+    var v = values(form), b = proBrand(v);
+    var sample = { ref: 'SNB-P-' + SNB.todayIso().substring(0, 4) + '-000', version: 1, title: 'Sample proposal title', organization: 'Name of the client', service: '', createdAt: SNB.todayIso(), data: { terms: { validDays: 30 } } };
+    var doc = proDoc(sample, v), cover = doc.substring(doc.indexOf('<section class="pd-cover">'), doc.indexOf('</section>') + 10);
+    box.innerHTML = '<div class="pdoc hl-' + b.header + ' fl-' + b.footer + '">' + cover + '<div class="brand-page">' + proHeadHtml(b, sample.ref) + '<div class="brand-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' + proFootHtml(b) + '</div></div>';
+    proFixLogos(box);
+  }
+  root.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('#brand-form')) brandPreview(); });
+  root.addEventListener('change', function (e) {
+    if (e.target.closest && e.target.closest('#brand-form') && e.target.id !== 'brand-file') brandPreview();
+    if (e.target.id !== 'brand-file') return;
+    var file = e.target.files && e.target.files[0], status = document.getElementById('brand-upload-status'), btn = document.getElementById('brand-upload');
+    e.target.value = '';
+    if (!file) return;
+    if (['image/png', 'image/jpeg', 'image/webp'].indexOf(file.type) === -1) { SNB.toast('Please choose a PNG, JPEG or WebP image.', 'error'); return; }
+    if (file.size > 3.5 * 1024 * 1024) { SNB.toast('That file is too large. Please use a logo under 3.5 MB.', 'error'); return; }
+    var reader = new FileReader();
+    status.textContent = 'Uploading…'; btn.disabled = true;
+    reader.onload = function () {
+      // The original file is sent as it is, so the logo keeps its exact colors, shape and transparency.
+      api('adminUploadImage', { name: file.name, mime: file.type, data: String(reader.result).split(',')[1] }).then(function (res) {
+        var box = document.getElementById('f-logo_url'); if (box) { box.value = res.url; brandPreview(); }
+        status.textContent = 'Logo uploaded. Press “Save branding” to use it.';
+      }).catch(function (err) { status.textContent = ''; fail(err); }).then(function () { btn.disabled = false; });
+    };
+    reader.onerror = function () { status.textContent = ''; btn.disabled = false; SNB.toast('The file could not be read.', 'error'); };
+    reader.readAsDataURL(file);
+  });
+  root.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#brand-upload')) document.getElementById('brand-file').click(); });
+  root.addEventListener('submit', function (e) {
+    if (e.target.id !== 'brand-form') return;
+    e.preventDefault();
+    var v = values(e.target), out = {};
+    BRAND_FIELDS.map(function (f) { return f[0]; }).concat(['doc_header_layout', 'doc_footer_layout']).forEach(function (k) { if (v[k] !== undefined) out[k] = v[k]; });
+    if (!out.site_title) { SNB.toast('Enter the organization name.', 'error'); return; }
+    if (out.contact_phone_display !== undefined) out.contact_phone = phoneForDialing(out.contact_phone_display);
+    SNB.withButton(document.getElementById('brand-save'), api('adminSaveConfig', out)).then(function (res) {
+      state.data.config = res.config; renderView(); brandPreview();
+      SNB.toast('Branding saved. New proposals and PDFs use it from now on.');
+    }).catch(fail);
+  });
 
   /* ---------- Team ----------
    * The people shown under "Meet the Team" on the About page: add a new member, change a photo or
@@ -5622,7 +6464,7 @@ function snbStartAdmin() {
     };
     var tabs = SETTING_TABS.map(function (t) { return { id: t[0], label: t[1], fields: t[2].filter(function (k) { return rows[k]; }).map(function (k) { shown[k] = true; return field(rows[k]); }).join('') }; });
     // Anything in the Sheet that is not placed on a tab above still gets a box, so no setting is ever out of reach.
-    var rest = state.data.config.filter(function (c) { return !shown[c.key] && RETIRED_SETTINGS.indexOf(c.key) === -1; }).map(field).join('');
+    var rest = state.data.config.filter(function (c) { return !shown[c.key] && RETIRED_SETTINGS.indexOf(c.key) === -1 && BRANDING_ONLY_SETTINGS.indexOf(c.key) === -1; }).map(field).join('');
     if (rest) tabs.push({ id: 'other', label: 'Other', fields: rest });
     var sec = slidesSection();
     var extra = {
@@ -5646,6 +6488,7 @@ function snbStartAdmin() {
   // used by the website; the phone number for dialing is worked out from the number as displayed; the
   // facilitator nicknames are edited in the Team screen.
   var RETIRED_SETTINGS = ['hero_image_url', 'google_form_url', 'contact_phone', 'facilitators'];
+  var BRANDING_ONLY_SETTINGS = ['doc_header_layout', 'doc_footer_layout'];   // edited on the Document Branding screen, so not repeated here
   // Clearer wording for settings whose label in older Sheets describes the previous design.
   var SETTING_LABELS = {
     hero_title: 'Home page headline (leave empty to use “Growing Together. Leading with Purpose.”)',
@@ -5927,6 +6770,8 @@ function snbStartAdmin() {
     }
     if (t.hasAttribute('data-qtab')) { state.queueTab = a('data-qtab'); renderView(); return; }
     if (t.hasAttribute('data-contab')) { state.conTab = a('data-contab'); renderView(); return; }
+    if (t.hasAttribute('data-protab')) { state.proTab = a('data-protab'); renderView(); return; }
+    if (/-proposal$/.test(a('data-act') || '')) { proposalAction(t, a('data-act'), id); return; }
     if (/-contract$/.test(a('data-act') || '')) { contractAction(t, a('data-act'), id); return; }
     if (/-member$/.test(a('data-act') || '')) { teamAction(t, a('data-act'), Number(a('data-index'))); return; }
     if (t.hasAttribute('data-ptype')) { state.postType = a('data-ptype'); renderView(); return; }
