@@ -587,8 +587,16 @@ button.car-slide img { width: 100%; height: 100%; object-fit: cover; }
 .gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
 .gallery button:hover img { transform: scale(1.05); }
 .album + .album { margin-top: clamp(2rem, 5vw, 3.25rem); }
+.gallery.strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.gallery button.more { position: relative; cursor: pointer; }
+.gallery .more-count { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(5, 60, 34, .72); color: #fff; font-size: clamp(1.1rem, 2.4vw, 1.6rem); font-weight: 700; letter-spacing: .01em; }
+.more-row { display: flex; align-items: center; justify-content: center; gap: .6rem 1.2rem; flex-wrap: wrap; margin-top: clamp(1.5rem, 4vw, 2.25rem); }
+.more-row span { color: var(--muted); font-size: .9rem; }
+@media (max-width: 900px) { .gallery.strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .album-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem 1.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .album-head h3 { margin: 0; font-size: 1.25rem; }
+.album-head h3:focus { outline: none; }
+.album-head h3:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 4px; }
 .album-head span { color: var(--muted); font-size: .9rem; }
 .lightbox .modal-body { background: #14251c; padding: 1rem; }
 .lightbox img { max-height: 74vh; margin: 0 auto; border-radius: 10px; animation: fade .3s ease; }
@@ -2201,7 +2209,7 @@ var SNB = (function () {
 
   var state = {
     page: 'home', id: '',
-    evTab: 'all', evCat: '', evQuery: '', storyCat: '', storyView: (function () { try { return localStorage.getItem('snb_story_view') || 'slides'; } catch (e) { return 'slides'; } })(),
+    evTab: 'all', evCat: '', evQuery: '', evMore: 0, galShown: 3, storyCat: '', storyView: (function () { try { return localStorage.getItem('snb_story_view') || 'slides'; } catch (e) { return 'slides'; } })(),
     calMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
     calSel: SNB.todayIso(), picked: '', service: ''
   };
@@ -2975,12 +2983,18 @@ var SNB = (function () {
     var all = byType('event');
     var up = all.filter(isUpcoming).sort(function (a, b) { return String(a.date || '9999').localeCompare(String(b.date || '9999')); });
     var past = eventsNewestFirst().filter(function (p) { return !isUpcoming(p); });
-    var list = state.evTab === 'upcoming' ? up : state.evTab === 'past' ? past : up.concat(past);
-    if (state.evCat) list = list.filter(function (p) { return p.category === state.evCat; });
     var q = state.evQuery.trim().toLowerCase();
-    if (q) list = list.filter(function (p) { return [p.title, p.location, p.category, p.summary].join(' ').toLowerCase().indexOf(q) !== -1; });
-    var status = '<p class="sr-only" role="status">' + list.length + ' ' + (list.length === 1 ? 'activity' : 'activities') + ' shown</p>';
-    if (list.length) return status + '<div class="grid c3">' + list.map(postCard).join('') + '</div>';
+    var keep = function (p) {
+      return (!state.evCat || p.category === state.evCat) && (!q || [p.title, p.location, p.category, p.summary].join(' ').toLowerCase().indexOf(q) !== -1);
+    };
+    up = state.evTab === 'past' ? [] : up.filter(keep);
+    past = state.evTab === 'upcoming' ? [] : past.filter(keep);
+    // Upcoming activities are always all shown. Past ones come about six at a time, newest first, so the page stays short as
+    // the years add up. The first batch is 6, 5 or 4, whichever makes the cards end on a full row of three.
+    var shown = past.slice(0, 6 - (up.length % 3) + 6 * state.evMore), left = past.length - shown.length, list = up.concat(shown), total = up.length + past.length;
+    var status = '<p class="sr-only" role="status">' + list.length + (left ? ' of ' + total : '') + ' ' + (total === 1 ? 'activity' : 'activities') + ' shown</p>';
+    if (list.length) return status + '<div class="grid c3">' + list.map(postCard).join('') + '</div>' +
+      (left ? '<div class="more-row"><button type="button" class="btn btn-outline" data-act="ev-more">' + icon('expand_more') + ' Show ' + Math.min(6, left) + ' more past ' + (Math.min(6, left) === 1 ? 'activity' : 'activities') + '</button><span>' + list.length + ' of ' + total + ' shown</span></div>' : '');
     if (q || state.evCat) return status + emptyState('search_off', 'No activities match your search. Try a different word or clear the filters.');
     return status + emptyState('event', state.evTab === 'upcoming' ? 'No public activities are scheduled yet. Check back soon, or send us an inquiry to plan one for your group.' : 'No activities to show here yet.');
   }
@@ -3045,15 +3059,28 @@ var SNB = (function () {
       toolbar + body + olderBtn + shareStory());
   };
 
-  R.gallery = function (s) {
-    var html = albums().map(function (a) {
-      var pics = a.pics.map(function (u, i) {
-        return '<button type="button" data-light="' + esc(a.id) + '" data-index="' + i + '" aria-label="Open photo ' + (i + 1) + ' of ' + a.pics.length + ': ' + esc(a.title) + '">' +
-          img(sized(u, 480, true), '', 'width="480" height="480" onerror="this.parentNode.hidden=true"') + '</button>';
+  /*
+   * Event Highlights: the newest albums first, each as one short strip of photos. The last tile of a strip
+   * says how many more there are and opens the whole album in the photo viewer; older albums wait behind a button.
+   */
+  var GALLERY_STRIP = 6;
+  function galleryAlbums() {
+    var all = albums(), shown = all.slice(0, state.galShown), left = all.length - shown.length;
+    return shown.map(function (a) {
+      var extra = a.pics.length - GALLERY_STRIP;
+      var pics = a.pics.slice(0, GALLERY_STRIP).map(function (u, i) {
+        var more = extra > 0 && i === GALLERY_STRIP - 1;
+        return '<button type="button"' + (more ? ' class="more"' : '') + ' data-light="' + esc(a.id) + '" data-index="' + i + '" aria-label="' +
+          (more ? '+' + extra + ' more photos. Open all ' + a.pics.length + ' photos: ' : 'Open photo ' + (i + 1) + ' of ' + a.pics.length + ': ') + esc(a.title) + '">' +
+          // a photo that cannot load hides its tile, except the "+N" tile: that one is the way into the rest of the album
+          img(sized(u, 480, true), '', 'width="480" height="480" onerror="' + (more ? 'this.hidden=true' : 'this.parentNode.hidden=true') + '"') + (more ? '<span class="more-count" aria-hidden="true">+' + extra + '</span>' : '') + '</button>';
       }).join('');
-      return '<div class="album"><div class="album-head"><h3>' + esc(a.title) + '</h3><span>' + esc([SNB.fmtDate(a.date), a.pics.length + ' photos'].filter(Boolean).join(' · ')) + '</span></div><div class="gallery">' + pics + '</div></div>';
-    }).join('');
-    return html ? wrapSection(s, 'sand', head(s) + html) : '';
+      return '<div class="album"><div class="album-head"><h3 tabindex="-1">' + esc(a.title) + '</h3><span>' + esc([SNB.fmtDate(a.date), a.pics.length + ' photos'].filter(Boolean).join(' · ')) + '</span></div><div class="gallery strip">' + pics + '</div></div>';
+    }).join('') + (left ? '<div class="more-row"><button type="button" class="btn btn-outline" data-act="gal-more">' + icon('expand_more') + ' Show ' + Math.min(3, left) + ' older ' + (Math.min(3, left) === 1 ? 'album' : 'albums') + '</button><span>' + shown.length + ' of ' + all.length + ' albums shown</span></div>' : '');
+  }
+  R.gallery = function (s) {
+    var html = galleryAlbums();
+    return html ? wrapSection(s, 'sand', head(s) + '<div id="gal-results">' + html + '</div>') : '';
   };
 
   /* ---------- dynamic: calendar ---------- */
@@ -4105,6 +4132,16 @@ var SNB = (function () {
     } else if (a('data-act') === 'snow') {
       try { localStorage.setItem('snb_snow', snowPaused() ? 'on' : 'off'); } catch (err) { /* not remembered in private mode */ }
       syncSnow();
+    } else if (a('data-act') === 'ev-more') {
+      var evBox = document.getElementById('ev-results'), evHad = evBox.querySelectorAll('.grid > *').length;
+      state.evMore += 1; evBox.innerHTML = eventResults();
+      var evNew = evBox.querySelectorAll('.grid > *')[evHad]; evNew = evNew && (evNew.matches('a,button') ? evNew : evNew.querySelector('a,button'));
+      if (evNew) evNew.focus({ preventScroll: true });
+    } else if (a('data-act') === 'gal-more') {
+      var galBox = document.getElementById('gal-results'), galHad = galBox.querySelectorAll('.album').length;
+      state.galShown += 3; galBox.innerHTML = galleryAlbums();
+      var galNew = galBox.querySelectorAll('.album')[galHad]; galNew = galNew && galNew.querySelector('h3');
+      if (galNew) galNew.focus({ preventScroll: true });
     } else if (a('data-act') === 'print-contract') {
       contractPrintTop(); window.print();
     } else if (a('data-act') === 'ics') {
@@ -4131,7 +4168,7 @@ var SNB = (function () {
       t.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
       t.innerHTML = icon(paused ? 'play_arrow' : 'pause');
     } else if (t.hasAttribute('data-evtab')) {
-      state.evTab = a('data-evtab'); rerender(a('data-sec'));
+      state.evTab = a('data-evtab'); state.evMore = 0; rerender(a('data-sec'));
       var again = document.querySelector('[data-evtab="' + state.evTab + '"]');
       if (again) again.focus();
     } else if (t.hasAttribute('data-storyview')) {
@@ -4206,10 +4243,10 @@ var SNB = (function () {
   });
 
   document.addEventListener('change', function (e) {
-    if (e.target.matches('[data-evcat]')) { state.evCat = e.target.value; document.getElementById('ev-results').innerHTML = eventResults(); }
+    if (e.target.matches('[data-evcat]')) { state.evCat = e.target.value; state.evMore = 0; document.getElementById('ev-results').innerHTML = eventResults(); }
   });
   document.addEventListener('input', function (e) {
-    if (e.target.id === 'ev-search') { state.evQuery = e.target.value; document.getElementById('ev-results').innerHTML = eventResults(); }
+    if (e.target.id === 'ev-search') { state.evQuery = e.target.value; state.evMore = 0; document.getElementById('ev-results').innerHTML = eventResults(); }
     else if (e.target.getAttribute('aria-invalid') === 'true' && e.target.closest('#booking-form')) setFieldError(e.target, '');
   });
 
