@@ -362,6 +362,65 @@ button.chip.active, button.chip[aria-pressed="true"] { background: var(--green);
 .collage.two .b { grid-area: 5 / 6 / 13 / 13; }
 .collage::before { content: ''; position: absolute; right: -6%; top: -5%; width: 46%; aspect-ratio: 1; border-radius: 50%; background: var(--mint-soft); z-index: 0; }
 .collage figure { position: relative; z-index: 1; }
+
+/* ---------- Home banner in the style of the organization's cover: green wash, graph paper, doodles, clouds, coloured drawings ---------- */
+.hero-home.cover { position: relative; isolation: isolate; background: linear-gradient(to bottom, rgba(255,255,255,0) 62%, #fff 100%), linear-gradient(112deg, #86f27f 0%, #b4f6a4 26%, #dcfad1 52%, #f1fcec 78%, #f6fdf2 100%); padding-bottom: clamp(5.5rem, 12vw, 9.5rem); }
+.hero-home.cover .cover-paper { position: absolute; inset: 0 0 0 38%; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(rgba(120, 156, 214, .34) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(120, 156, 214, .34) 1.5px, transparent 1.5px); background-size: 58px 58px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 100%), linear-gradient(to bottom, #000 70%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 100%), linear-gradient(to bottom, #000 70%, transparent 100%); mask-composite: intersect; }
+.hero-home.cover .cover-doodles { position: absolute; left: 0; top: 0; bottom: 0; width: clamp(200px, 15.5vw, 300px); z-index: -1; pointer-events: none; opacity: .72; display: none; }
+.hero-home.cover .cover-doodles svg { position: absolute; left: 0; bottom: clamp(1rem, 4vw, 3rem); width: 100%; height: auto; max-height: 100%; overflow: visible; }
+.hero-home.cover .cover-clouds { position: absolute; left: 0; right: 0; bottom: -1px; height: clamp(96px, 15vw, 230px); z-index: 3; pointer-events: none; }
+.hero-home.cover .cover-clouds svg { display: block; width: 100%; height: 100%; }
+.hero-home.cover .grid2 { align-items: end; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); }
+.hero-home.cover .hero-copy { position: relative; z-index: 4; align-self: center; padding-bottom: clamp(0rem, 3vw, 2.5rem); }
+.hero-home.cover h1 { font-size: clamp(2.3rem, 3.6vw, 3.5rem); }
+.hero-home.cover .eyebrow { color: #04532e; }
+.hero-home.cover h1 { color: #10231a; }
+.hero-home.cover h1 em { color: #04532e; background: linear-gradient(transparent 70%, rgba(255, 255, 255, .78) 70%, rgba(255, 255, 255, .78) 93%, transparent 93%); }
+.hero-home.cover .lead { color: #1f3a2b; }
+.hero-home.cover .btn-outline { background: rgba(255, 255, 255, .7); }
+.hero-home.cover .hero-meta { border-top-color: rgba(4, 83, 46, .28); color: #1f3a2b; }
+.hero-home.cover .hero-meta .ms { color: #04532e; }
+.stage { position: relative; width: 100%; max-width: 590px; aspect-ratio: 1 / .94; margin-left: auto; margin-bottom: clamp(-5.5rem, -6vw, -2rem); z-index: 2; }
+.stage .deco { position: absolute; display: block; pointer-events: none; z-index: 1; }
+.stage .deco svg { display: block; width: 100%; height: auto; overflow: visible; }
+.stage .dot { border-radius: 50%; aspect-ratio: 1; }
+.stage .dot.purple { background: #9b7be8; } .stage .dot.blue { background: #1e88e5; } .stage .dot.orange { background: #fbb03b; }
+.stage .d1 { left: 37%; top: -3%; width: 15%; } .stage .d2 { left: 47%; top: 14%; width: 8.5%; } .stage .d3 { left: 4%; top: 34%; width: 18%; }
+.stage .d4 { right: 3%; top: 32%; width: 17%; } .stage .d5 { right: 5%; top: 55%; width: 7.5%; } .stage .d6 { right: -9%; top: 41%; width: 7.5%; } .stage .d7 { left: 0; top: 66%; width: 7.5%; }
+.stage .sun { left: -3%; top: 0; width: 25%; }
+.stage .rocket { left: -6%; top: 43%; width: 36%; z-index: 3; }
+.stage .kite { right: -5%; top: -3%; width: 21%; transform-origin: 30% 62%; }
+.stage .plane { right: -13%; bottom: 13%; width: 26%; z-index: 3; }
+.stage .stage-cut { position: absolute; left: 12%; right: 8%; bottom: 0; margin: 0; z-index: 2; }
+.stage .stage-cut img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 18px rgba(16, 60, 34, .16)); }
+.stage .collage { position: absolute; left: 13%; right: 9%; top: 7%; max-width: none; width: auto; margin: 0; z-index: 2; }
+.stage .collage::before { display: none; }
+.stage .collage figure { border-radius: 50%; border: 6px solid #fff; box-shadow: 0 14px 30px rgba(16, 60, 34, .2); }
+.stage .collage .a { grid-area: 1 / 2 / 11 / 12; } .stage .collage .b { grid-area: 7 / 8 / 12 / 13; } .stage .collage .c { grid-area: 8 / 1 / 13 / 6; }
+.stage .collage.one .a { grid-area: 1 / 1 / 13 / 13; } .stage .collage.two .a { grid-area: 1 / 1 / 11 / 11; } .stage .collage.two .b { grid-area: 6 / 7 / 13 / 13; }
+.stage.enter > .deco { animation: rise-in .9s var(--ease) both; }
+.stage.enter > .sun { animation-delay: .1s; } .stage.enter > .rocket { animation-delay: .3s; } .stage.enter > .kite { animation-delay: .45s; } .stage.enter > .plane { animation-delay: .6s; }
+.stage.enter > .stage-cut { animation: photo-in .8s var(--ease) .15s both; }
+@keyframes cover-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+@keyframes cover-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-6px, -9px); } }
+@keyframes cover-spin { to { transform: rotate(360deg); } }
+.stage .kite svg { animation: cover-sway 6s ease-in-out infinite; transform-origin: 22% 64%; }
+.stage .plane svg { animation: cover-drift 5s ease-in-out infinite; }
+.stage .rocket svg { animation: cover-drift 7s ease-in-out infinite reverse; }
+.stage .sun svg { animation: cover-spin 48s linear infinite; }
+/* wide screens: the doodles take the left edge, as on the cover, and the text starts just after them */
+@media (min-width: 1280px) { .hero-home.cover .cover-doodles { display: block; } .hero-home.cover .hero-copy { margin-left: max(0px, calc(clamp(200px, 15.5vw, 300px) + 12px - (100vw - 1180px) / 2)); } }
+@media (max-width: 900px) {
+  .hero-home.cover { padding-bottom: clamp(4.5rem, 20vw, 7rem); }
+  .hero-home.cover .cover-paper { inset: 44% 0 0 0; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 74%, transparent 100%); -webkit-mask-composite: source-over; mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 74%, transparent 100%); mask-composite: add; }
+  .hero-home.cover .grid2 { align-items: stretch; grid-template-columns: minmax(0, 1fr); }
+  .stage { margin-bottom: clamp(-3.5rem, -9vw, -1.5rem) !important; }
+  .stage { max-width: 460px; margin: 1rem auto 0; width: 92%; }
+  .stage .plane { right: -6%; } .stage .rocket { left: -4%; } .stage .kite { right: -2%; } .stage .d6 { right: -3%; }
+}
+@media (prefers-reduced-motion: reduce) { .stage .deco svg { animation: none !important; } }
 @media (max-width: 900px) {
   .hero-home .grid2 { grid-template-columns: 1fr; }
   .collage { margin-inline: auto; max-width: 440px; }
@@ -1168,7 +1227,8 @@ table.log td { font-size: .88rem; }
 .cmap-side h3 { margin: .35rem 0 .6rem; font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
 .cmap-side p { margin: 0 0 1rem; color: var(--muted); }
 .cmap-side .chips { margin-bottom: 1rem; }
-.cmap-side .chip { cursor: pointer; }
+/* These buttons change by themselves as the map moves from town to town. A colour fade would pass, for a moment, through text that is hard to read, so they switch at once. */
+.cmap-side .chip { cursor: pointer; transition: none; }
 .cmap-note { display: flex; align-items: center; gap: .3rem; font-weight: 600; color: var(--ink) !important; font-size: .95rem; }
 .cmap-note .ms { font-size: 20px; color: var(--green); }
 .cmap-side .actions { margin-top: 0; }
@@ -2404,24 +2464,67 @@ var SNB = (function () {
     plane: '<svg viewBox="0 0 260 120" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 100c44 16 70-44 112-30s24 44 62 6" stroke-dasharray="2 9"/><g transform="translate(176 22) rotate(-8)"><path d="M3 20 61 3 41 45 29 28Z"/><path d="M61 3 29 28"/><path d="M29 28l1 13 8-7"/></g></svg>'
   };
 
+  /*
+   * Home banner, following the organization's own cover design: bright green fading to white, graph paper on the
+   * right, line doodles on the left, clouds along the bottom, and the photo standing among a sun, a rocket, a kite,
+   * a paper plane and coloured circles. Every drawing is decoration only (hidden from screen readers).
+   *
+   * The photo is the cut-out named in Site Settings (a PNG with a transparent background, the team as on the cover);
+   * without one, the Home photos are shown in round frames in the same place.
+   */
+  var COVER = {
+    sun: '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g fill="#F9C22E" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round">' +
+      [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(function (a) { return '<path d="M60 3c3.2 6 3.2 12 0 18-3.2-6-3.2-12 0-18z" transform="rotate(' + a + ' 60 60)"/>'; }).join('') +
+      '<circle cx="60" cy="60" r="25" stroke-width="2.6"/></g></svg>',
+    kite: '<svg viewBox="0 0 150 240" aria-hidden="true" focusable="false"><g stroke="#1d1d1b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">' +
+      '<path d="M22 36 116 6 80 76Z" fill="#F9B233"/><path d="M116 6 138 100 80 76Z" fill="#7CB342"/><path d="M138 100 30 152 80 76Z" fill="#17A7C7"/><path d="M30 152 22 36 80 76Z" fill="#E53935"/>' +
+      '<path d="M30 152c-12 22 10 34-2 54s-12 20-6 28" fill="none"/><path d="M24 178l-11-6 2 13zM24 178l11 6-2-13z" fill="#F9B233"/><path d="M26 210l-11-5 3 12zM26 210l11 5-3-12z" fill="#7CB342"/></g></svg>',
+    rocket: '<svg viewBox="0 0 210 150" aria-hidden="true" focusable="false"><g transform="rotate(-16 105 75)" stroke="#1d1d1b" stroke-width="2.8" stroke-linejoin="round">' +
+      '<path d="M122 36C140 12 168 8 190 10L162 44Z" fill="#F9C22E"/><path d="M122 104c18 24 46 28 68 26l-28-34Z" fill="#F9C22E"/>' +
+      '<path d="M18 70C58 28 120 26 162 40v60C120 114 58 112 18 70Z" fill="#19A7CE"/><path d="M18 70c14-15 30-24 46-30v60C48 94 32 85 18 70Z" fill="#F9C22E"/>' +
+      '<path d="M162 46l16 6v36l-16 6Z" fill="#0E7FA3"/><circle cx="104" cy="70" r="17" fill="#fff"/><circle cx="104" cy="70" r="9.5" fill="#BEE9F5" stroke-width="2.2"/></g></svg>',
+    plane: '<svg viewBox="0 0 210 170" aria-hidden="true" focusable="false"><g stroke="#1d1d1b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">' +
+      '<path d="M176 96c8 34-22 60-70 62" fill="none" stroke-dasharray="7 9"/><path d="M8 8 202 52 92 118 74 76Z" fill="#F9C22E"/><path d="M74 76 92 118 110 82Z" fill="#E3A008"/><path d="M74 76 202 52M74 76 8 8" fill="none"/></g></svg>',
+    doodles: '<svg viewBox="0 0 300 760" fill="none" stroke="#7CB342" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      '<path d="M2 96c26-34 70-52 92-34 16 14-6 34-18 22-16-16 30-52 70-58s78-16 84-26"/>' +                                             // loop squiggle, top
+      '<path d="M178 152 240 166 248 232 190 268 132 186Z"/><path d="M178 152 190 268M132 186l116 46"/>' +                              // kite outline
+      '<path d="M190 268c-40 20-6 52-46 62s-60 34-58 60 30 26 14 56-70 20-96 44"/><path d="M146 318l-14-8 2 16zM146 318l14 8-2-16zM46 432l-14-6 4 15zM46 432l14 6-4-15z"/>' +
+      '<path d="M262 60c1.6 12 6 16.400 18 18-12 1.600-16.400 6-18 18-1.600-12-6-16.400-18-18 12-1.600 16.400-6 18-18z"/>' +                        // sparkle
+      '<path d="M178 442c-26-18-12-34 0-22 12-12 26 4 0 22z" stroke="#29B6C8"/>' +                                                       // heart
+      '<path d="M18 742C50 660 86 590 120 512M44 676c-22-8-30-30-22-52 20 8 30 30 22 52zM70 618c-20-12-24-36-12-56 18 12 24 36 12 56zM92 566c22-2 40-18 44-40-22 2-40 18-44 40zM62 640c24 2 44-10 54-30-24-2-44 10-54 30z"/>' + // branch
+      '<g transform="translate(-58 0)"><path d="M198 628c-30-70 40-116 104-104 62 12 66 62 30 72-22 6-22 28-2 40 26 16 6 50-40 48s-78-24-92-56z"/><circle cx="236" cy="566" r="11"/><circle cx="282" cy="548" r="11"/><circle cx="222" cy="604" r="10"/><circle cx="232" cy="640" r="10"/><circle cx="262" cy="664" r="10"/>' +
+      '<path d="M252 680 352 634M336 630l22 6-6 20"/></g></svg>',
+    clouds: '<svg viewBox="0 0 1600 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">' +
+      '<g class="hills"><path d="M0 190V150C150 96 330 92 470 136c50 16 96 34 130 54Z" fill="#8BC34A"/><path d="M40 190c60-52 190-78 320-58 80 12 150 36 196 58Z" fill="#AED581"/><path d="M420 190c40-36 110-58 190-52 70 6 120 28 150 52Z" fill="#62C0A8"/></g>' +
+      '<g fill="#fff"><path d="M470 190c-4-26 18-46 44-40 4-34 46-50 74-30 14-38 70-50 100-18 20-44 86-52 114-12 30-30 84-22 100 16 30-44 104-44 128 6 30-36 96-28 110 18 30-30 88-20 98 22 34-22 82-4 86 32 30-22 78-10 86 24 26-16 62-8 72 16 28-20 78-8 78 26V190Z"/></g>' +
+      '<g fill="none" stroke="#BFE3F2" stroke-width="3" stroke-linecap="round"><path d="M660 150q9-9 18 0q9-9 18 0M900 138q9-9 18 0q9-9 18 0M1150 158q9-9 18 0q9-9 18 0M1390 150q9-9 18 0q9-9 18 0M790 174q7-7 14 0q7-7 14 0M1270 176q7-7 14 0q7-7 14 0"/></g></svg>'
+  };
   function homeHero() {
     var title = cfg.hero_title || DEFAULTS.heroTitle;
     var text = cfg.hero_subtitle || DEFAULTS.heroText;
     var cut = title.indexOf('. ');
     var titleHtml = cut === -1 ? esc(title) : esc(title.substring(0, cut + 1)) + ' <em>' + esc(title.substring(cut + 2)) + '</em>';
-    var pics = heroPhotos();
-    var collage = pics.length ? '<div class="collage enter ' + (pics.length === 1 ? 'one' : pics.length === 2 ? 'two' : '') + '">' +
-      pics.map(function (p, i) {
-        return '<figure class="' + 'abc'.charAt(i) + '">' + img(sized(p.url, i === 0 ? 900 : 640, true), p.alt, (i === 0 ? 'loading="eager" fetchpriority="high" ' : '') + 'width="640" height="640" onerror="this.parentNode.remove()"') + '</figure>';
-      }).join('') + '<span class="art kite">' + ART.kite + '</span><span class="art plane">' + ART.plane + '</span></div>' : '';
-    return '<section class="hero-home" id="home-hero"><div class="wrap grid2"><div class="hero-copy enter">' +
+    var cutout = safeUrl(cfg.hero_cutout), pics = cutout ? [] : heroPhotos();
+    // A cut-out must stay a PNG: never ask Google for the lighter JPEG here, it would fill the transparent part with black.
+    var photo = cutout
+      ? '<figure class="stage-cut">' + img(sized(cutout, 1100), 'The Sibol ng Buhay team', 'loading="eager" fetchpriority="high" width="1100" height="1040" onerror="this.closest(\'.stage\').classList.add(\'no-photo\');this.parentNode.remove()"') + '</figure>'
+      : pics.length ? '<div class="collage enter ' + (pics.length === 1 ? 'one' : pics.length === 2 ? 'two' : '') + '">' +
+        pics.map(function (p, i) {
+          return '<figure class="' + 'abc'.charAt(i) + '">' + img(sized(p.url, i === 0 ? 900 : 640, true), p.alt, (i === 0 ? 'loading="eager" fetchpriority="high" ' : '') + 'width="640" height="640" onerror="this.parentNode.remove()"') + '</figure>';
+        }).join('') + '</div>' : '';
+    var deco = function (cls, svg) { return '<span class="deco ' + cls + '" aria-hidden="true">' + (svg || '') + '</span>'; };
+    var stage = '<div class="stage enter' + (cutout ? ' has-cut' : '') + '">' +
+      deco('dot purple d1') + deco('dot purple d2') + deco('dot blue d3') + deco('dot orange d4') + deco('dot blue d5') + deco('dot purple d6') + deco('dot orange d7') +
+      deco('sun', COVER.sun) + deco('rocket', COVER.rocket) + deco('kite', COVER.kite) + photo + deco('plane', COVER.plane) + '</div>';
+    return '<section class="hero-home cover" id="home-hero"><span class="cover-paper" aria-hidden="true"></span><span class="cover-doodles" aria-hidden="true">' + COVER.doodles + '</span>' +
+      '<div class="wrap grid2"><div class="hero-copy enter">' +
       '<span class="eyebrow">' + esc(cfg.site_title || 'Sibol ng Buhay') + '</span>' +
       '<h1>' + titleHtml + '</h1><p class="lead">' + esc(text) + '</p>' +
       '<div class="actions">' + navLink('expertise', 'Explore Our Programs', 'btn', ' id="hero-cta-programs"') +
       inquireLink('', 'Work With Us', 'btn btn-outline') + '</div>' +
       '<div class="hero-meta">' + (cfg.contact_address ? '<span>' + icon('location_on') + esc(cfg.contact_address) + '</span>' : '') +
       '<span>' + icon('groups') + 'For schools, parishes, youth groups and organizations</span></div>' +
-      '</div>' + collage + '</div></section>';
+      '</div>' + stage + '</div><span class="cover-clouds" aria-hidden="true">' + COVER.clouds + '</span></section>';
   }
 
   function welcomeStrip(s) {
@@ -5025,7 +5128,7 @@ function snbStartAdmin() {
   /* ---------- Site Settings: tabs ---------- */
   var SETTING_TABS = [
     ['identity', 'Who we are', ['site_title', 'tagline', 'logo_url', 'footer_copyright', 'mission', 'vision', 'objectives']],
-    ['home', 'Home page', ['hero_title', 'hero_subtitle', 'hero_photos', 'cta_title', 'cta_text', 'served_orgs', 'promo_video', 'snow_effect']],
+    ['home', 'Home page', ['hero_title', 'hero_subtitle', 'hero_cutout', 'hero_photos', 'cta_title', 'cta_text', 'served_orgs', 'promo_video', 'snow_effect']],
     ['contact', 'Contact and social', ['contact_address', 'contact_email', 'contact_phone_display', 'messenger_url', 'viber_url', 'facebook_url', 'instagram_url', 'x_url', 'youtube_url']],
     ['area', 'Service area', ['service_areas', 'nearby_areas']],
     ['notify', 'Notifications', ['notify_email', 'public_site_url']],
@@ -6292,6 +6395,30 @@ function snbStartAdmin() {
     reader.readAsDataURL(file);
   });
   root.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#brand-upload')) document.getElementById('brand-file').click(); });
+  /* Site Settings: an image setting can be filled by uploading the file as it is (no resizing, no re-saving), which keeps a transparent PNG transparent. */
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-cfg-upload]');
+    if (b) root.querySelector('[data-cfg-file="' + b.getAttribute('data-cfg-upload') + '"]').click();
+  });
+  root.addEventListener('change', function (e) {
+    var key = e.target.getAttribute && e.target.getAttribute('data-cfg-file');
+    if (!key) return;
+    var file = e.target.files && e.target.files[0], status = document.getElementById('cfg-up-' + key), btn = root.querySelector('[data-cfg-upload="' + key + '"]');
+    e.target.value = '';
+    if (!file) return;
+    if (['image/png', 'image/jpeg', 'image/webp'].indexOf(file.type) === -1) { SNB.toast('Please choose a PNG, JPEG or WebP image.', 'error'); return; }
+    if (file.size > 3.5 * 1024 * 1024) { SNB.toast('That file is too large. Please use an image under 3.5 MB.', 'error'); return; }
+    var reader = new FileReader();
+    status.textContent = 'Uploading…'; btn.disabled = true;
+    reader.onload = function () {
+      api('adminUploadImage', { name: file.name, mime: file.type, data: String(reader.result).split(',')[1] }).then(function (res) {
+        var box = document.getElementById('cfg-' + key); if (box) { box.value = res.url; box.dispatchEvent(new Event('input', { bubbles: true })); }
+        status.textContent = 'Uploaded. Press “Save changes” to use it.';
+      }).catch(function (err) { status.textContent = ''; fail(err); }).then(function () { btn.disabled = false; });
+    };
+    reader.onerror = function () { status.textContent = ''; btn.disabled = false; SNB.toast('The file could not be read.', 'error'); };
+    reader.readAsDataURL(file);
+  });
   root.addEventListener('submit', function (e) {
     if (e.target.id !== 'brand-form') return;
     e.preventDefault();
@@ -6940,6 +7067,9 @@ function snbStartAdmin() {
       return '<div class="field ' + (long || c.type === 'image' || c.type === 'url' ? 'full' : '') + '"><label for="cfg-' + esc(c.key) + '">' + esc(label) + '</label>' +
         (long ? '<textarea id="cfg-' + esc(c.key) + '" data-cfg="' + esc(c.key) + '" style="min-height:120px">' + esc(c.value) + '</textarea>'
           : '<input id="cfg-' + esc(c.key) + '" data-cfg="' + esc(c.key) + '" type="' + (c.type === 'email' ? 'email' : c.type === 'url' || c.type === 'image' ? 'url' : 'text') + '" value="' + esc(c.value) + '">') +
+        (c.type === 'image' ? '<div class="upload-row"><button type="button" class="btn btn-outline btn-sm" data-cfg-upload="' + esc(c.key) + '">' + icon('add_photo_alternate') + ' Upload an image</button>' +
+          '<input type="file" accept="image/png,image/webp,image/jpeg" hidden data-cfg-file="' + esc(c.key) + '" aria-label="Choose an image to upload"><span class="upload-status" role="status" id="cfg-up-' + esc(c.key) + '"></span></div>' +
+          '<span class="hint">The file is uploaded exactly as it is, so a transparent background stays transparent. Up to 3.5 MB. Press “Save changes” afterwards.</span>' : '') +
         preview + '</div>';
     };
     var tabs = SETTING_TABS.map(function (t) { return { id: t[0], label: t[1], fields: t[2].filter(function (k) { return rows[k]; }).map(function (k) { shown[k] = true; return field(rows[k]); }).join('') }; });
@@ -6973,6 +7103,7 @@ function snbStartAdmin() {
   var SETTING_LABELS = {
     hero_title: 'Home page headline (leave empty to use “Growing Together. Leading with Purpose.”)',
     hero_subtitle: 'Home page text under the headline (leave empty to use the standard text)',
+    hero_cutout: 'Home banner cut-out photo: a PNG with a transparent background, like the team on your cover. Leave empty to show the Home photos in round frames instead.',
     contact_phone_display: 'Phone number, written the way you want it shown (for example 0919 405 4061)'
   };
   function slidesSection() { return state.data.sections.filter(function (x) { return x.type === 'slides'; })[0] || null; }
