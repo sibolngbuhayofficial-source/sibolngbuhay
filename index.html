@@ -1647,6 +1647,54 @@ table.log td { font-size: .88rem; }
   .cdoc2 .pd-table thead { display: table-header-group; }
   .cdoc2 .pd-table tfoot { display: table-row-group; }
 }
+/* proposal form: guiding questions, AI ideas window, blank planning sheet */
+.pro-guide { margin: 0 0 1rem; border: 1px dashed var(--line); border-radius: 12px; padding: .55rem .9rem; background: #fbfcfb; }
+.pro-guide summary { cursor: pointer; font-weight: 600; font-size: .92rem; color: #056839; display: flex; align-items: center; gap: .4rem; min-height: 32px; }
+.pro-guide summary .ms { font-size: 1.15rem; }
+.pro-guide ul { margin: .4rem 0 .3rem; padding-left: 1.25rem; display: grid; gap: .3rem; font-size: .9rem; color: #33433a; }
+.pro-ai { margin: 0 0 1rem; }
+.ai-steps { padding-left: 1.3rem; display: grid; gap: .5rem; }
+.ai-steps code { background: #eef3ef; padding: .05rem .35rem; border-radius: 4px; font-size: .9em; }
+.ai-facts { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.ai-facts th, .ai-facts td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.ai-facts th { width: 38%; font-weight: 600; color: #33433a; }
+.ai-facts em { color: #5f6b64; }
+.ai-warn { display: flex; gap: .5rem; align-items: flex-start; margin: 1rem 0 .6rem; padding: .7rem .9rem; border-radius: 12px; background: #fff4d6; color: #5c4300; font-size: .92rem; }
+.ai-group { border: 1px solid var(--line-soft); border-radius: 14px; padding: .4rem .9rem .6rem; margin: 0 0 .8rem; min-width: 0; }
+.ai-group legend { font-weight: 700; font-size: .92rem; padding: 0 .4rem; }
+.ai-item { display: flex; gap: .65rem; align-items: flex-start; padding: .5rem 0; border-bottom: 1px solid var(--line-soft); cursor: pointer; font-weight: 400 !important; line-height: 1.45; }
+.ai-item:last-child { border-bottom: 0; }
+.ai-item input { width: 20px; height: 20px; flex: none; margin-top: .1rem; accent-color: var(--green); }
+.ai-item small { display: block; color: #4d5c54; font-size: .86rem; margin-top: .15rem; }
+.ai-min { color: #4d5c54; font-size: .86rem; white-space: nowrap; }
+.pblank .pb-title { border-left: 4px solid #056839; background: #f3f7f4; border-radius: 0 12px 12px 0; padding: .9rem 1.1rem 1rem; margin: 0 0 1.4rem; }
+.pblank .pb-title > span { text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; font-weight: 700; color: #056839; }
+.pblank .pb-title p { margin: .3rem 0 .4rem; font-size: .86rem; color: #4d5c54; }
+.pblank .pb-ask { margin: 0 0 .7rem; padding-left: 1.15rem; color: #4d5c54; font-size: .8rem; font-style: italic; display: grid; gap: .1rem; }
+.pblank .pb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.6rem; }
+.pblank .pb-f { display: flex; align-items: flex-end; gap: .5rem; min-height: 2.15rem; }
+.pblank .pb-f.wide { grid-column: 1 / -1; }
+.pblank .pb-f span { font-size: .84rem; font-weight: 600; color: #33433a; white-space: nowrap; }
+.pblank .pb-f i { flex: 1; border-bottom: 1px solid #9aa8a0; min-width: 2rem; }
+.pblank .pb-line { display: block; height: 1.95rem; border-bottom: 1px solid #b9c4bd; }
+.pblank .pb-area h3 { font-size: .84rem; margin: .9rem 0 0; color: #33433a; }
+.pblank .pb-table td { height: 2.05rem; }
+.pblank .pb-checks { display: flex; flex-wrap: wrap; gap: .35rem 1.3rem; font-size: .86rem; margin: .7rem 0 .2rem; align-items: center; }
+.pblank .pb-checks b { font-weight: 600; color: #33433a; }
+.pblank .pb-box { display: inline-block; width: .85rem; height: .85rem; border: 1px solid #33433a; border-radius: 2px; margin-right: .4rem; vertical-align: -.1rem; }
+@media screen and (max-width: 640px) { .pblank .pb-grid { grid-template-columns: 1fr; } .pblank .pb-f span { white-space: normal; } }
+@media print {
+  #print-root .pblank .pb-f, #print-root .pblank .pb-area, #print-root .pblank .pb-title, #print-root .pblank .pb-checks, #print-root .pblank .pb-ask { break-inside: avoid; page-break-inside: avoid; }
+  #print-root .pblank .pb-ask { break-after: avoid; page-break-after: avoid; }
+  /* a little tighter on paper, so the whole sheet is four pages */
+  #print-root .pblank .pd-sec { margin-bottom: 5mm; }
+  #print-root .pblank .pb-f { min-height: 7.2mm; }
+  #print-root .pblank .pb-line { height: 6.9mm; }
+  #print-root .pblank .pb-table td { height: 7.4mm; }
+  #print-root .pblank .pb-title { margin-bottom: 5mm; padding: 3mm 4mm; }
+  #print-root .pblank .pb-ask { font-size: 8pt; margin-bottom: 1.5mm; }
+  #print-root .pblank .pb-area h3 { margin-top: 2.5mm; }
+}
 /* The page setup (A4, margins, page numbers) for a contract opened by a client is added by the page itself while that contract is on screen; a named page on the document forced an extra sheet. */
 </style>
 
@@ -4825,7 +4873,7 @@ function snbStartAdmin() {
     queue: ['New inquiries and stories from the website arrive under “New”.', 'For an inquiry: reply to the person (“Reply by email” has ready-made texts), then press “Mark as replied”.', 'Once a date is agreed, press “Confirm & add to calendar”. Use “Create contract” to prepare the agreement.', 'For a story: “Approve & publish” puts it under Stories of Sibol; “Reject” keeps it off the website.'],
     events: ['“New event” adds an activity. Choose “Publish now”, “Schedule” for later, or “Draft” to finish it another day.', 'An event with a date in the future shows as upcoming on the website; after the date it moves to past events by itself.', '“Hide” takes an event off the website without deleting it. “Delete” is under the ⋯ button.'],
     contracts: ['A contract is what both sides sign. It usually comes from an approved proposal: “Create contract” on the proposal fills it in for you.', '“+ New contract” starts one from scratch, and “Create contract” on an inquiry fills in the client’s details. That is fine for a repeat client or a simple booking.', 'Check the preview, then send it. The client receives a private link and signs online.', 'A contract can be changed only while it is a draft. To change a sent one, use “Withdraw to edit”.'],
-    proposals: ['“+ Create new proposal” opens seven short steps. You can save a draft at any step and finish later.', 'Step 7 shows the finished proposal. “Print / Save as PDF” opens your browser’s print window: choose “Save as PDF” as the printer.', 'Send the PDF to the client yourself, then press “Mark as sent…”. A sent proposal is locked; “Revise” makes a new version and keeps the old one.', 'When the client answers, record it with “Client approved…” or “Client declined…”. An approved proposal shows “Create contract”.'],
+    proposals: ['“+ Create new proposal” opens seven short steps. You can save a draft at any step and finish later.', 'Not sure what to write? Each step has “Questions to ask”. “Blank form (for notes)” prints the same steps as an empty sheet to write on during a meeting. In steps 3 and 4, “Brainstorm ideas with AI” drafts objectives and activities for you to edit (a full admin switches it on once).', 'Step 7 shows the finished proposal. “Print / Save as PDF” opens your browser’s print window: choose “Save as PDF” as the printer.', 'Send the PDF to the client yourself, then press “Mark as sent…”. A sent proposal is locked; “Revise” makes a new version and keeps the old one.', 'When the client answers, record it with “Client approved…” or “Client declined…”. An approved proposal shows “Create contract”.'],
     branding: ['These details make the letterhead on every proposal and contract: the logo, the name and the contact details in the footer.', 'They are the same details the website uses, so there is only one place to keep them correct.', 'Upload the official logo file here. It is used exactly as it is.'],
     content: ['Announcements appear on the Home page; Programs are your five services; Stories are the reviews you approved.', 'Use the tabs to see one kind at a time, and “Edit” to change an item.', '“Unpublish” hides an item without deleting it. “Delete” is under the ⋯ button.', 'Please do not delete a Program: the Contact page and the footer list them.'],
     pages: ['Choose a page, then “Edit” a section to change its heading, text or picture.', '“Hide” takes a section off the page and “Show” brings it back; nothing is lost.', 'Some sections are filled from another screen (Team, Programs, Site Settings). Their row or editor tells you where.'],
@@ -5417,6 +5465,21 @@ function snbStartAdmin() {
     return /camp|outdoor/.test(s) ? PRO_TEMPLATES.camp : /team|leader/.test(s) ? PRO_TEMPLATES.team : /retreat|recollect|guide/.test(s) ? PRO_TEMPLATES.retreat
       : /holistic|formation/.test(s) ? PRO_TEMPLATES.holistic : /plan|organi/.test(s) ? PRO_TEMPLATES.planning : null;
   }
+  /*
+   * Questions a facilitator can ask the client (or themselves) at each step. Shown in the form under
+   * "Not sure what to write?" and printed on the blank planning sheet. They are prompts only.
+   */
+  var PRO_GUIDE = [
+    ['Who is the group, and who is the person we will talk to?', 'What kind of organization is it: a parish youth ministry, a school organization, a small organization?', 'Has the group had a program like this before? What went well, and what did not?'],
+    ['What made them ask for a program now? Is there an occasion or a concern behind it?', 'When and where will it be held? Does the venue have a sound system and a projector?', 'How many will join, and how old are they?', 'How long can the program be: half a day, one day, overnight?', 'Is there a theme, or anything that must be included or avoided?'],
+    ['What is happening in the group that this program should help with?', 'By the end, what should the participants know, feel or be able to do?', 'How will the client tell that the program was worth it?', 'Who exactly are the participants: their age, their role, and how well they know one another?'],
+    ['How do we open, and help everyone settle in?', 'Which activity serves each objective in step 3?', 'Where do the breaks and meals fall?', 'When do the participants reflect on and talk about what happened?', 'How do we close, and what does each person take home?', 'Who leads each part, and what materials are needed?'],
+    ['How many facilitators are needed? (The ideal is 1 for every 15 to 20 participants.)', 'Which materials do we bring, and how many sets?', 'Who covers the transportation, meals and lodging of the facilitators?', 'Was any discount or extra service agreed with the client?', 'What is included, and what does the client provide (venue, sound system, projector, meals)?'],
+    ['How much is the downpayment, and when is the balance due?', 'How many days of notice are needed to cancel or move the date?', 'How long is this proposal valid?', 'Is there any special arrangement agreed with this client?']
+  ];
+  function proGuideHtml(i) {
+    return PRO_GUIDE[i] ? '<details class="pro-guide"><summary>' + icon('help') + ' Not sure what to write? Questions to ask</summary><ul>' + PRO_GUIDE[i].map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul></details>' : '';
+  }
   function proposals() { return (state.data && state.data.proposals) || []; }
   function proFind(id) { return proposals().filter(function (p) { return p.id === id; })[0]; }
   function proRef(p) { return (p.ref || 'Not saved yet') + (p.version > 1 ? ' Rev. ' + p.version : ''); }
@@ -5587,6 +5650,39 @@ function snbStartAdmin() {
       '<table class="pd-sheet" role="presentation"><thead><tr><td>' + proHeadHtml(b, ref) + '</td></tr></thead>' +
       '<tfoot><tr><td><div class="pd-foot-space" aria-hidden="true"></div></td></tr></tfoot><tbody><tr><td>' + body + '</td></tr></tbody></table>' + proFootHtml(b) + '</div>';
   }
+  /* ---------- blank planning sheet: the seven steps as an empty form, to write on during a meeting ---------- */
+  function proBlankDoc() {
+    var b = proBrand(), n = 0;
+    var lines = function (k) { return new Array(k + 1).join('<span class="pb-line"></span>'); };
+    var f = function (label, wide) { return '<div class="pb-f' + (wide ? ' wide' : '') + '"><span>' + label + '</span><i></i></div>'; };
+    var grid = function (inner) { return '<div class="pb-grid">' + inner + '</div>'; };
+    var area = function (label, k) { return '<div class="pb-area"><h3>' + label + '</h3>' + lines(k) + '</div>'; };
+    var ask = function (i) { return '<ul class="pb-ask">' + PRO_GUIDE[i].map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>'; };
+    var checks = function (label, list) { return '<div class="pb-checks"><b>' + label + '</b>' + list.map(function (x) { return '<span><i class="pb-box"></i>' + esc(x) + '</span>'; }).join('') + '</div>'; };
+    var table = function (cols, rows) {
+      return '<table class="pd-table pb-table"><thead><tr>' + cols.map(function (c) { return '<th scope="col"' + (c[1] ? ' style="width:' + c[1] + '"' : '') + '>' + c[0] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        new Array(rows + 1).join('<tr>' + cols.map(function () { return '<td></td>'; }).join('') + '</tr>') + '</tbody></table>';
+    };
+    var sec = function (title, inner) { return '<section class="pd-sec"><h2><span>' + (++n) + '</span>' + title + '</h2>' + inner + '</section>'; };
+    var body = '<div class="pb-title"><span>Proposal planning sheet</span><p>For your own notes while talking with the client. Afterwards, type it into Proposal Management in the dashboard. This sheet is not sent to the client.</p>' +
+        grid(f('Date') + f('Facilitator') + f('Inquiry or reference no.', true)) + '</div>' +
+      sec('Client information', ask(0) + grid(f('Client or organization', true) + f('Contact person') + f('Position') + f('Email') + f('Contact number') + f('Address', true) + f('Type of organization', true))) +
+      sec('Program information', ask(1) + grid(f('Proposal title', true)) + checks('Type of service', PRO_SERVICES) + grid(f('Theme', true) + f('Proposed date') + f('Last day, if more than one') + f('Venue', true) + f('Number of participants') + f('Program starts at') + f('Duration', true)) + area('What the client asked for', 3)) +
+      sec('Objectives and description', ask(2) + area('Background and rationale: why this program, for this group', 4) + area('General objectives', 2) + area('Specific objectives', 5) + area('Expected outcomes', 4) + area('Target participants', 2)) +
+      sec('Activities and program flow', ask(3) + table([['Time or length', '17%'], ['Activity', '38%'], ['Facilitator', '20%'], ['Materials', '25%']], 10)) +
+      sec('Budget and investment', ask(4) + table([['Description', '44%'], ['Qty', '9%'], ['Unit', '13%'], ['Unit price (₱)', '17%'], ['Subtotal (₱)', '17%']], 6) +
+        grid(f('Discount') + f('Additional charges') + f('Grand total (₱)', true)) + area('Included', 2) + area('Not included', 2)) +
+      sec('Terms and conditions', ask(5) + grid(f('Downpayment (%)') + f('Proposal valid for (days)') + f('Notice to cancel or move (days)', true)) + checks('Ways to pay', CON_METHODS) + area('Special arrangements', 3)) +
+      sec('Other notes', lines(10));
+    return '<div class="pdoc pblank hl-' + b.header + ' fl-' + b.footer + '"><table class="pd-sheet" role="presentation"><thead><tr><td>' + proHeadHtml(b, 'Planning sheet') + '</td></tr></thead>' +
+      '<tfoot><tr><td><div class="pd-foot-space" aria-hidden="true"></div></td></tr></tfoot><tbody><tr><td>' + body + '</td></tr></tbody></table>' + proFootHtml(b) + '</div>';
+  }
+  function proBlank() {
+    var m = SNB.modal({ title: 'Blank proposal form (for notes)', wide: true, className: 'pro-view', body: '<div class="pd-screen" tabindex="0" role="region" aria-label="Blank proposal form">' + proBlankDoc() + '</div>',
+      footer: '<button type="button" class="btn btn-outline" data-close>Close</button><span style="flex:1"></span><button type="button" class="btn" id="pro-blank-print">' + icon('print') + ' Print / Save as PDF</button>' });
+    proFixLogos(m.el);
+    m.el.querySelector('#pro-blank-print').addEventListener('click', function () { docPrint(proBlankDoc(), 'Proposal planning sheet - Sibol ng Buhay', 'Proposal planning sheet', false); });
+  }
   /**
    * Opens the browser's print window with only one document (a proposal or a contract) on the page.
    * "Save as PDF" there makes the file. `ref` is printed bottom-left on every page after the first.
@@ -5671,7 +5767,7 @@ function snbStartAdmin() {
     }
     var all = proLatest(), count = function (k) { return all.filter(function (p) { return proInTab(p, k); }).length; };
     return pageHead('Proposal Management', 'Prepare a program proposal, save it as a PDF with the letterhead, record the client’s answer, and turn an approved proposal into a contract.',
-      '<button type="button" class="btn btn-sm" data-act="new-proposal" id="btn-new-proposal">+ Create new proposal</button>') +
+      '<button type="button" class="btn btn-outline btn-sm" data-act="blank-proposal" id="btn-blank-proposal">' + icon('description') + ' Blank form (for notes)</button><button type="button" class="btn btn-sm" data-act="new-proposal" id="btn-new-proposal">+ Create new proposal</button>') +
       '<div class="panel"><div class="panel-head pro-head"><div class="tabs" role="group" aria-label="Show proposals by status">' + PRO_TABS.map(function (t) {
         return '<button type="button" class="chip ' + (state.proTab === t[0] ? 'active' : '') + '" aria-pressed="' + (state.proTab === t[0]) + '" data-protab="' + t[0] + '">' + t[1] + ' (' + count(t[0]) + ')</button>';
       }).join('') + '</div><div class="pro-tools"><label class="sr-only" for="pro-q">Search proposals</label><input id="pro-q" type="search" placeholder="Search client, title or reference…" value="' + esc(state.proQ || '') + '" autocomplete="off">' +
@@ -5727,7 +5823,9 @@ function snbStartAdmin() {
     reps.unshift(['', 'Choose who prepared it…']);
     var area = function (name, label, value, hint, rows) { return fld(name, label, Array.isArray(value) ? value.join('\n') : (value || ''), { type: 'textarea', rows: rows || 96, full: true, hint: hint }); };
     var names = facilitatorList().concat(team.map(function (m) { return m.name; }));
-    var pane = function (i, title, lead, inner) { return '<section class="pro-pane" data-propane="' + i + '"' + (i ? ' hidden' : '') + ' aria-labelledby="pro-step-h-' + i + '"><h4 id="pro-step-h-' + i + '">Step ' + (i + 1) + ' of 7: ' + title + '</h4>' + (lead ? '<p class="note" style="margin-top:0">' + lead + '</p>' : '') + inner + '</section>'; };
+    var pane = function (i, title, lead, inner) { return '<section class="pro-pane" data-propane="' + i + '"' + (i ? ' hidden' : '') + ' aria-labelledby="pro-step-h-' + i + '"><h4 id="pro-step-h-' + i + '">Step ' + (i + 1) + ' of 7: ' + title + '</h4>' + (lead ? '<p class="note" style="margin-top:0">' + lead + '</p>' : '') + proGuideHtml(i) + inner + '</section>'; };
+    var aiBox = '<div class="pro-suggest pro-ai"><button type="button" class="btn btn-tonal btn-sm" data-proai>' + icon('auto_awesome') + ' Brainstorm ideas with AI</button>' +
+      '<span class="hint">Asks Google’s Gemini for draft objectives and activities, using only the program details from step 2. You choose what to keep. The client’s name and contact details are never sent.</span></div>';
     var m = SNB.modal({
       title: (isNew ? 'New proposal' : 'Edit proposal ' + proRef(p)) + (p.organization ? ': ' + p.organization : ''), wide: true, className: 'pro-modal',
       body: '<ol class="pro-steps" aria-label="Steps">' + PRO_STEPS.map(function (s, i) { return '<li><button type="button" data-prostep="' + i + '"' + (i ? '' : ' aria-current="step"') + '><span>' + (i + 1) + '</span>' + s + '</button></li>'; }).join('') + '</ol>' +
@@ -5747,13 +5845,13 @@ function snbStartAdmin() {
           area('requirements', 'Client requirements', d.requirements, 'What the client asked for or needs.') + '</div>' +
           '<div class="pro-suggest"><button type="button" class="btn btn-tonal btn-sm" id="pro-suggest">' + icon('auto_awesome') + ' Fill in suggested starting text for this service</button>' +
           '<span class="hint">Adds draft objectives, activities and budget lines (without prices) to the empty parts of steps 3 to 5. Everything it adds can be changed; check every line before sending.</span></div>') +
-        pane(2, 'Program objectives and description', 'For the lists, write one item per line.', '<div class="form-grid">' +
+        pane(2, 'Program objectives and description', 'For the lists, write one item per line.', aiBox + '<div class="form-grid">' +
           area('background', 'Background and rationale', d.background, 'Why this program is being proposed for this client.') + area('overview', 'Program overview', d.overview) +
           area('generalObjectives', 'General objectives', d.generalObjectives, 'One per line.', 70) + area('specificObjectives', 'Specific objectives', d.specificObjectives, 'One per line.') +
           area('outcomes', 'Expected outcomes', d.outcomes, 'One per line.') + area('targetParticipants', 'Target participants', d.targetParticipants, '', 60) +
           area('deliverables', 'Deliverables', d.deliverables, 'What the client receives. One per line.') + '</div>') +
         pane(3, 'Activities and program flow', 'Add the activities in the order they happen. Use the arrows to rearrange. Times in the timetable are worked out from “Program starts at” (step 2) and each length; give an activity its own starting time after a break.',
-          proRows('activities', d.activities && d.activities.length ? d.activities : [{}], 'Add an activity') + '<div class="con-total"><span>Total program time</span><span id="pro-time" role="status">—</span></div>') +
+          aiBox + proRows('activities', d.activities && d.activities.length ? d.activities : [{}], 'Add an activity') + '<div class="con-total"><span>Total program time</span><span id="pro-time" role="status">—</span></div>') +
         pane(4, 'Budget and investment', 'Subtotals and the grand total are calculated for you.',
           '<fieldset><legend>Cost items</legend><div class="con-row rb con-row-head" aria-hidden="true"><span>Description</span><span>Qty</span><span>Unit</span><span>Unit price (₱)</span><span>Subtotal</span><span></span></div>' +
           proRows('items', bud.items && bud.items.length ? bud.items : [{}], 'Add a cost item') + '</fieldset>' +
@@ -5877,6 +5975,80 @@ function snbStartAdmin() {
       sums();
       SNB.toast(filled.length ? 'Suggested text added to: ' + filled.join(', ') + '. Please review every line; nothing was priced.' : 'Nothing was added: those parts already have your own text.');
     });
+    /* ---------- Brainstorm ideas with AI: a window that shows drafts; only what is ticked goes into the form ---------- */
+    var proIdeas = function () {
+      var ready = state.data.proposalAi;
+      if (ready !== true) {
+        SNB.modal({ title: 'Brainstorm ideas with AI', body: ready === null || ready === undefined
+          ? '<p style="margin-top:0">This needs the latest <strong>Proposals.gs</strong> and <strong>Code.gs</strong> in the Apps Script project. Paste them and deploy a new version.</p>'
+          : '<p style="margin-top:0">The AI helper is not switched on yet. It uses Google’s Gemini and needs a key from the organization’s Google account. A full admin does this once:</p>' +
+            '<ol class="ai-steps"><li>Open <strong>Google AI Studio</strong> (aistudio.google.com) with the Sibol ng Buhay Google account and choose <strong>Get API key</strong> → <strong>Create API key</strong>. Copy the key.</li>' +
+            '<li>Open the Apps Script project → <strong>Project Settings</strong> (the gear) → <strong>Script Properties</strong> → <strong>Add script property</strong>.</li>' +
+            '<li>Property: <code>GEMINI_API_KEY</code> &nbsp; Value: paste the key → <strong>Save script properties</strong>.</li><li>Reload this dashboard.</li></ol>' +
+            '<p class="note">Keep the key private: do not put it in a chat, an email or the website. Until it is set up, the form works as usual, with “Fill in suggested starting text” in step 2 and the questions under “Not sure what to write?”.</p>',
+          footer: '<button type="button" class="btn" data-close>Close</button>' });
+        return;
+      }
+      var i = read();
+      var facts = [['Type of service', i.service], ['Kind of group', i.orgType], ['Number of participants', i.participants], ['Length of the program', i.duration], ['Theme', i.theme], ['Who the participants are', i.targetParticipants]];
+      var im = SNB.modal({ title: 'Brainstorm ideas with AI', wide: true, className: 'ai-modal',
+        body: '<p class="note" style="margin-top:0">Only the details below are sent to Google’s Gemini. The client’s name, contact person, email, phone and address are never sent. What comes back is a draft: nothing is added to the proposal unless you tick it.</p>' +
+          '<table class="ai-facts"><tbody>' + facts.map(function (f) { return '<tr><th scope="row">' + f[0] + '</th><td>' + (f[1] ? esc(f[1]) : '<em>not filled in yet</em>') + '</td></tr>'; }).join('') + '</tbody></table>' +
+          '<div class="field" style="margin-top:.9rem"><label for="ai-note">Anything else to consider (optional)</label><textarea id="ai-note" maxlength="500" rows="3"></textarea>' +
+          '<span class="hint">For example: “Mostly first-time leaders. They want more time for sharing.” Do not type names, phone numbers or email addresses.</span></div>' +
+          '<div id="ai-out" role="region" aria-live="polite" aria-label="Ideas"></div>',
+        footer: '<button type="button" class="btn btn-outline" data-close>Close</button><span style="flex:1"></span>' +
+          '<button type="button" class="btn" id="ai-go" data-busy="Thinking…">' + icon('auto_awesome') + ' Get ideas</button><button type="button" class="btn" id="ai-add" hidden>Add the ticked ideas to the form</button>' });
+      var out = im.el.querySelector('#ai-out'), goBtn = im.el.querySelector('#ai-go'), addBtn = im.el.querySelector('#ai-add'), ideas = null;
+      var GROUPS = [['background', 'Background and rationale', 'p'], ['overview', 'Program overview', 'p'], ['generalObjectives', 'General objectives', 'l'], ['specificObjectives', 'Specific objectives', 'l'],
+        ['outcomes', 'Expected outcomes', 'l'], ['targetParticipants', 'Target participants', 'p'], ['activities', 'Activities (added after the ones already in step 4)', 'a']];
+      var itemsOf = function (g) { var v = ideas[g[0]]; return g[2] === 'p' ? (v ? [v] : []) : (v || []); };
+      var show = function () {
+        var n = 0;
+        out.innerHTML = '<p class="ai-warn" role="note">' + icon('edit_note') + ' These are AI drafts. Read every line, untick what does not fit, and change the wording afterwards. No prices are suggested.</p>' +
+          GROUPS.map(function (g) {
+            var items = itemsOf(g); if (!items.length) return '';
+            return '<fieldset class="ai-group"><legend>' + g[1] + '</legend>' + items.map(function (it, k) {
+              var id = 'ai-i-' + (n++);
+              var text = g[2] === 'a' ? '<strong>' + esc(it.title) + '</strong>' + (it.minutes ? ' <span class="ai-min">' + esc(proMinutes(it.minutes)) + '</span>' : '') + (it.description ? '<small>' + esc(it.description) + '</small>' : '') : esc(it);
+              return '<label class="ai-item" for="' + id + '"><input type="checkbox" id="' + id + '" checked data-ai="' + g[0] + '" data-k="' + k + '"><span>' + text + '</span></label>';
+            }).join('') + '</fieldset>';
+          }).join('');
+        goBtn.className = 'btn btn-outline'; goBtn.innerHTML = 'Try again'; addBtn.hidden = false;
+        var first = out.querySelector('input'); if (first) first.focus();
+      };
+      goBtn.addEventListener('click', function () {
+        SNB.withButton(goBtn, api('adminProposalIdeas', { service: i.service, orgType: i.orgType, participants: i.participants, duration: i.duration, theme: i.theme, targetParticipants: i.targetParticipants, note: im.el.querySelector('#ai-note').value }))
+          .then(function (res) { ideas = res.ideas; show(); }).catch(fail);
+      });
+      addBtn.addEventListener('click', function () {
+        var picked = {}, count = 0;
+        out.querySelectorAll('input[data-ai]:checked').forEach(function (el) { var key = el.getAttribute('data-ai'); (picked[key] = picked[key] || []).push(Number(el.getAttribute('data-k'))); count++; });
+        if (!count) { SNB.toast('Tick at least one idea, or press Close.', 'error'); return; }
+        var added = [], textAdded = false;
+        GROUPS.forEach(function (g) {
+          var ks = picked[g[0]]; if (!ks) return;
+          var items = itemsOf(g).filter(function (x, k) { return ks.indexOf(k) !== -1; });
+          if (g[2] === 'a') {
+            var holder = form.querySelector('[data-prorows="activities"]'), day = 1;
+            Array.prototype.forEach.call(holder.querySelectorAll(':scope > .pro-row'), function (row) {
+              var blank = Array.prototype.every.call(row.querySelectorAll('[data-f]'), function (el) { var f = el.getAttribute('data-f'); return f === 'day' || !el.value.trim(); });
+              if (blank) row.remove(); else day = row.querySelector('[data-f="day"]').value || day;
+            });
+            var room = 40 - holder.children.length; if (items.length > room) { items = items.slice(0, Math.max(0, room)); SNB.toast('Step 4 can hold 40 activities; only some were added.'); }
+            holder.insertAdjacentHTML('beforeend', items.map(function (a) { return proRowHtml('activities', { title: a.title, minutes: a.minutes, description: a.description, objectives: a.objectives, mechanics: a.mechanics, materials: a.materials, day: day }); }).join(''));
+            if (items.length) added.push(items.length + (items.length === 1 ? ' activity' : ' activities'));
+          } else {
+            var el = form.elements[g[0]], have = el.value.replace(/\s+$/, '');
+            el.value = (have ? have + (g[2] === 'p' ? '\n\n' : '\n') : '') + items.join('\n');
+            added.push(g[1].toLowerCase()); textAdded = true;
+          }
+        });
+        sums(); im.close(); go(textAdded ? 2 : 3);
+        SNB.toast('Added as drafts: ' + added.join(', ') + '. Read every line and change what does not fit this client.');
+      });
+    };
+    form.addEventListener('click', function (e) { if (e.target.closest('[data-proai]')) proIdeas(); });
     var save = function (button, then) {
       var input = read();
       if (!input.organization) { go(0); SNB.toast('Enter the client or organization name.', 'error'); form.elements.organization.focus(); return; }
@@ -5925,6 +6097,7 @@ function snbStartAdmin() {
         repName: d.repName, repTitle: d.repTitle } });
   }
   function proposalAction(t, act, id) {
+    if (act === 'blank-proposal') { proBlank(); return; }
     if (act === 'new-proposal') { var sub = id ? state.data.submissions.filter(function (s) { return s.id === id; })[0] : null; proposalEditor(null, sub); return; }
     var p = proFind(id);
     if (!p) return;
