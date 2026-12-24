@@ -393,6 +393,8 @@ button.chip.active, button.chip[aria-pressed="true"] { background: var(--green);
 .stage .rocket { left: -6%; top: 43%; width: 36%; z-index: 3; }
 .stage .kite { right: -5%; top: -3%; width: 21%; transform-origin: 30% 62%; }
 .stage .plane { right: -13%; bottom: 13%; width: 26%; z-index: 3; }
+/* With the team cut-out, the rocket stands in front of the lower left of the photo (as on the cover) and hides where the back row is cut off. */
+.stage.has-cut .rocket { left: 3.5%; top: 47%; width: 36%; }
 .stage .stage-cut { position: absolute; left: 12%; right: 8%; bottom: 0; margin: 0; z-index: 2; }
 .stage .stage-cut img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 18px rgba(16, 60, 34, .16)); }
 .stage .collage { position: absolute; left: 13%; right: 9%; top: 7%; max-width: none; width: auto; margin: 0; z-index: 2; }
@@ -420,7 +422,16 @@ button.chip.active, button.chip[aria-pressed="true"] { background: var(--green);
   .stage { max-width: 460px; margin: 1rem auto 0; width: 92%; }
   .stage .plane { right: -6%; } .stage .rocket { left: -4%; } .stage .kite { right: -2%; } .stage .d6 { right: -3%; }
 }
-@media (prefers-reduced-motion: reduce) { .stage .deco svg { animation: none !important; } }
+/* Phones and computers set to "reduce motion" (many phones are, often through battery saving): the drawings still move,
+   but only just: a slower, smaller sway in place. Nothing travels across the screen. */
+@keyframes cover-sway-calm { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes cover-drift-calm { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-3px, -4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .stage .kite svg { animation: cover-sway-calm 9s ease-in-out infinite !important; }
+  .stage .plane svg { animation: cover-drift-calm 8s ease-in-out infinite !important; }
+  .stage .rocket svg { animation: cover-drift-calm 11s ease-in-out infinite reverse !important; }
+  .stage .sun svg { animation: cover-spin 90s linear infinite !important; }
+}
 @media (max-width: 900px) {
   .hero-home .grid2 { grid-template-columns: 1fr; }
   .collage { margin-inline: auto; max-width: 440px; }
