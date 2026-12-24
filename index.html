@@ -1644,7 +1644,10 @@ table.log td { font-size: .88rem; }
   .cdoc2 .cd-scroll { overflow: visible; }
   .cdoc2 .pd-sec h2, .cdoc2 .pd-sub h3 { break-after: avoid; page-break-after: avoid; }
   .cdoc2 .cd-terms li, .cdoc2 .pd-table tr, .cdoc2 .pd-facts tr, .cdoc2 .cd-sign > div, .cdoc2 .cd-parties > div, .cdoc2 .cd2-title { break-inside: avoid; page-break-inside: avoid; }
-  /* the signatures and the fingerprint line under them stay on one sheet, so the last page is never a single stray line */
+  /* The empty space under the last section must not count as content: when the text ended close to the bottom of a
+     sheet, that space alone spilled over and produced one more sheet with only the letterhead and footer on it. */
+  .pdoc .pd-sheet > tbody > tr > td > :last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+  /* the signatures and the fingerprint line under them stay together on one sheet */
   .cdoc2 .pd-sec:has(.cd-sign) { break-inside: avoid; page-break-inside: avoid; }
   .cdoc2 .pd-table thead { display: table-header-group; }
   .cdoc2 .pd-table tfoot { display: table-row-group; }
@@ -1699,6 +1702,17 @@ table.log td { font-size: .88rem; }
   #print-root .pblank .pb-title { margin-bottom: 5mm; padding: 3mm 4mm; }
   #print-root .pblank .pb-ask { font-size: 8pt; margin-bottom: 1.5mm; }
   #print-root .pblank .pb-area h3 { margin-top: 2.5mm; }
+}
+.paper-note { flex: 1 1 100%; font-size: .84rem; color: #4d5c54; line-height: 1.4; }
+@media print {
+  .pblank .pb-keep { break-inside: avoid; page-break-inside: avoid; }
+  /* Plain printing (iPhone, iPad, Safari): nothing is fixed to the sheet, so nothing can land on top of the text. */
+  html.print-plain #print-root .pd-foot, html.print-plain .cdoc2 .pd-foot { position: static !important; margin: 8mm 0 0 !important; padding: 2.5mm 0 0 !important; break-inside: avoid; page-break-inside: avoid; }
+  html.print-plain #print-root .pd-foot-space, html.print-plain .cdoc2 .pd-foot-space { display: none !important; }
+  /* the blank planning sheet is for the team's own notes: its letterhead is enough, and a contact line could end up alone on an extra sheet */
+  html.print-plain #print-root .pblank .pd-foot { display: none !important; }
+  html.print-plain #print-root, html.print-plain .contract-page .wrap { padding: 0 6mm !important; }
+  html.print-plain #print-root .pd-sec h2, html.print-plain .cdoc2 .pd-sec h2 { break-inside: avoid; page-break-inside: avoid; }
 }
 /* The page setup (A4, margins, page numbers) for a contract opened by a client is added by the page itself while that contract is on screen; a named page on the document forced an extra sheet. */
 </style>
@@ -1789,6 +1803,14 @@ var SNB = (function () {
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
     'September', 'October', 'November', 'December'];
   var pending = 0;
+  /*
+   * iPhone, iPad and Safari print differently from Chrome on a computer: they do not repeat a footer on
+   * every sheet (they draw it once, on top of the text), they have no "Page X of Y", and they choose the
+   * paper themselves. On those devices the documents print in a plain way instead: the letterhead once at
+   * the top, the contact line once at the end. The class only changes printing, never the screen.
+   */
+  var plainPrint = /^Apple/.test(navigator.vendor || '') || /\bplainprint=1\b/.test(location.search);
+  if (plainPrint) document.documentElement.classList.add('print-plain');
 
   function esc(value) {
     return String(value === null || value === undefined ? '' : value)
@@ -2116,7 +2138,7 @@ var SNB = (function () {
   }
 
   return {
-    contractDoc: contractDoc, contractIsV2: contractIsV2, peso: peso,
+    contractDoc: contractDoc, contractIsV2: contractIsV2, peso: peso, plainPrint: plainPrint,
     mapUrl: mapUrl, mapEmbedUrl: mapEmbedUrl, photoUrl: photoUrl, notAPhoto: notAPhoto,
     MONTHS: MONTHS, esc: esc, safeUrl: safeUrl, md: md, inline: inline, fmtDate: fmtDate, todayIso: todayIso,
     initials: initials, toast: toast, call: call, withButton: withButton, modal: modal, confirm: confirmBox, shownOnContactInstead: shownOnContactInstead
@@ -5668,7 +5690,10 @@ function snbStartAdmin() {
       return '<table class="pd-table pb-table"><thead><tr>' + cols.map(function (c) { return '<th scope="col"' + (c[1] ? ' style="width:' + c[1] + '"' : '') + '>' + c[0] + '</th>'; }).join('') + '</tr></thead><tbody>' +
         new Array(rows + 1).join('<tr>' + cols.map(function () { return '<td></td>'; }).join('') + '</tr>') + '</tbody></table>';
     };
-    var sec = function (title, inner) { return '<section class="pd-sec"><h2><span>' + (++n) + '</span>' + title + '</h2>' + inner + '</section>'; };
+    var sec = function (title, inner) {
+      var cut = inner.indexOf('</ul>') + 5, head = inner.indexOf('<ul class="pb-ask">') === 0 ? inner.slice(0, cut) : '';
+      return '<section class="pd-sec"><div class="pb-keep"><h2><span>' + (++n) + '</span>' + title + '</h2>' + head + '</div>' + inner.slice(head.length) + '</section>';
+    };
     var body = '<div class="pb-title"><span>Proposal planning sheet</span><p>For your own notes while talking with the client. Afterwards, type it into Proposal Management in the dashboard. This sheet is not sent to the client.</p>' +
         grid(f('Date') + f('Facilitator') + f('Inquiry or reference no.', true)) + '</div>' +
       sec('Client information', ask(0) + grid(f('Client or organization', true) + f('Contact person') + f('Position') + f('Email') + f('Contact number') + f('Address', true) + f('Type of organization', true))) +
@@ -5702,6 +5727,7 @@ function snbStartAdmin() {
   }
   function paperPick() {
     var now = paperNow();
+    if (SNB.plainPrint) return '<span class="paper-note">On an iPhone, iPad or Safari, choose the paper in the print screen. The letterhead prints once at the top and the contact line once at the end. For the letterhead and page numbers on every sheet, print from Chrome or Edge on a computer.</span>';
     return '<label class="paper-pick">Paper <select data-paper>' + PAPERS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === now ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>';
   }
   document.addEventListener('change', function (e) {
