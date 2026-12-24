@@ -1644,10 +1644,15 @@ table.log td { font-size: .88rem; }
   .cdoc2 .cd-scroll { overflow: visible; }
   .cdoc2 .pd-sec h2, .cdoc2 .pd-sub h3 { break-after: avoid; page-break-after: avoid; }
   .cdoc2 .cd-terms li, .cdoc2 .pd-table tr, .cdoc2 .pd-facts tr, .cdoc2 .cd-sign > div, .cdoc2 .cd-parties > div, .cdoc2 .cd2-title { break-inside: avoid; page-break-inside: avoid; }
+  /* the signatures and the fingerprint line under them stay on one sheet, so the last page is never a single stray line */
+  .cdoc2 .pd-sec:has(.cd-sign) { break-inside: avoid; page-break-inside: avoid; }
   .cdoc2 .pd-table thead { display: table-header-group; }
   .cdoc2 .pd-table tfoot { display: table-row-group; }
 }
 /* proposal form: guiding questions, AI ideas window, blank planning sheet */
+.paper-pick { display: inline-flex; align-items: center; gap: .45rem; font-size: .9rem; font-weight: 600; color: var(--ink); }
+.paper-pick select { min-height: 42px; padding: .35rem .6rem; border-radius: 10px; border: 1px solid var(--line); background: #fff; font: inherit; font-weight: 400; max-width: 100%; }
+@media screen and (max-width: 640px) { .paper-pick { width: 100%; } .paper-pick select { flex: 1; min-width: 0; } }
 .pro-guide { margin: 0 0 1rem; border: 1px dashed var(--line); border-radius: 12px; padding: .55rem .9rem; background: #fbfcfb; }
 .pro-guide summary { cursor: pointer; font-weight: 600; font-size: .92rem; color: #056839; display: flex; align-items: center; gap: .4rem; min-height: 32px; }
 .pro-guide summary .ms { font-size: 1.15rem; }
@@ -5388,7 +5393,7 @@ function snbStartAdmin() {
     else if (act === 'link-contract') conShowLink(c, c.status === 'Signed' ? 'This link opens the signed copy.' : 'This link opens the contract for the client to read and sign.');
     else if (act === 'view-contract') {
       var cm = SNB.modal({ title: (c.status === 'Signed' ? 'Signed contract: ' : 'Contract: ') + c.organization, wide: true, className: 'pro-view', body: '<div class="pd-screen">' + SNB.contractDoc(c) + '</div>',
-        footer: '<button type="button" class="btn btn-outline" data-close>Close</button><button type="button" class="btn" id="con-print">' + icon('print') + ' Print / Save as PDF</button>' });
+        footer: '<button type="button" class="btn btn-outline" data-close>Close</button><span style="flex:1"></span>' + paperPick() + '<button type="button" class="btn" id="con-print">' + icon('print') + ' Print / Save as PDF</button>' });
       proFixLogos(cm.el);
       cm.el.querySelector('#con-print').addEventListener('click', function () {
         var no = String(c.id).toUpperCase();
@@ -5679,7 +5684,7 @@ function snbStartAdmin() {
   }
   function proBlank() {
     var m = SNB.modal({ title: 'Blank proposal form (for notes)', wide: true, className: 'pro-view', body: '<div class="pd-screen" tabindex="0" role="region" aria-label="Blank proposal form">' + proBlankDoc() + '</div>',
-      footer: '<button type="button" class="btn btn-outline" data-close>Close</button><span style="flex:1"></span><button type="button" class="btn" id="pro-blank-print">' + icon('print') + ' Print / Save as PDF</button>' });
+      footer: '<button type="button" class="btn btn-outline" data-close>Close</button><span style="flex:1"></span>' + paperPick() + '<button type="button" class="btn" id="pro-blank-print">' + icon('print') + ' Print / Save as PDF</button>' });
     proFixLogos(m.el);
     m.el.querySelector('#pro-blank-print').addEventListener('click', function () { docPrint(proBlankDoc(), 'Proposal planning sheet - Sibol ng Buhay', 'Proposal planning sheet', false); });
   }
@@ -5687,13 +5692,31 @@ function snbStartAdmin() {
    * Opens the browser's print window with only one document (a proposal or a contract) on the page.
    * "Save as PDF" there makes the file. `ref` is printed bottom-left on every page after the first.
    */
+  /* Paper for printed documents. Chosen next to each Print button and remembered on this device, because the paper on hand differs from day to day. */
+  var PAPERS = [['a4', 'A4', 'A4'], ['letter', 'Letter / short bond (8.5 × 11 in)', '8.5in 11in'], ['long', 'Long bond (8.5 × 13 in)', '8.5in 13in']];
+  var paperChoice = '';
+  function paperNow() {
+    var v = paperChoice;
+    if (!v) { try { v = localStorage.getItem('snb_paper') || ''; } catch (err) { v = ''; } }
+    return PAPERS.some(function (x) { return x[0] === v; }) ? v : 'a4';
+  }
+  function paperPick() {
+    var now = paperNow();
+    return '<label class="paper-pick">Paper <select data-paper>' + PAPERS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === now ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>';
+  }
+  document.addEventListener('change', function (e) {
+    if (!e.target || !e.target.matches || !e.target.matches('select[data-paper]')) return;
+    paperChoice = e.target.value;
+    try { localStorage.setItem('snb_paper', paperChoice); } catch (err) { /* private mode: kept until the page is closed */ }
+  });
   function proPrint(p) { return docPrint(proDoc(p), proRef(p) + ' Proposal - ' + (p.organization || 'Sibol ng Buhay'), proRef(p), true); }
   function docPrint(html, fileTitle, refText, hasCover) {
     var old = document.getElementById('print-root'); if (old) old.remove();
     var holder = document.createElement('div'); holder.id = 'print-root'; holder.innerHTML = html;
     var ref = String(refText || '').replace(/["\\\n]/g, ' ');
     var style = document.createElement('style'); style.id = 'print-page-style';
-    style.textContent = '@page proposal { size: A4; margin: 14mm 15mm 17mm; @bottom-left { content: "' + ref + '"; font: 8pt Arial, sans-serif; color: #5f6b64; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt Arial, sans-serif; color: #5f6b64; } }' +
+    var paper = PAPERS.filter(function (x) { return x[0] === paperNow(); })[0];
+    style.textContent = '@page proposal { size: ' + paper[2] + '; margin: 14mm 15mm 17mm; @bottom-left { content: "' + ref + '"; font: 8pt Arial, sans-serif; color: #5f6b64; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt Arial, sans-serif; color: #5f6b64; } }' +
       (hasCover ? '@page proposal:first { @bottom-left { content: none; } @bottom-right { content: none; } }' : '');
     document.head.appendChild(style); document.body.appendChild(holder); proFixLogos(holder);
     var title = document.title, done = false, scrollY0 = window.pageYOffset || 0;
@@ -5711,7 +5734,7 @@ function snbStartAdmin() {
   }
   function proView(p) {
     var m = SNB.modal({ title: 'Proposal ' + proRef(p) + ': ' + (p.organization || ''), wide: true, className: 'pro-view', body: '<div class="pd-screen">' + proDoc(p) + '</div>',
-      footer: '<button type="button" class="btn btn-outline" data-close>Close</button><button type="button" class="btn" id="pro-print">' + icon('print') + ' Print / Save as PDF</button>' });
+      footer: '<button type="button" class="btn btn-outline" data-close>Close</button><span style="flex:1"></span>' + paperPick() + '<button type="button" class="btn" id="pro-print">' + icon('print') + ' Print / Save as PDF</button>' });
     proFixLogos(m.el);
     m.el.querySelector('#pro-print').addEventListener('click', function () {
       proPrint(p).then(function () { if (p.id) api('adminProposalAction', p.id, 'printed').then(proReplace).catch(function () {}); });
